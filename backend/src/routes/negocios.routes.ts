@@ -8,6 +8,7 @@ import {
   actualizarNegocioHandler,
   eliminarNegocioHandler,
   obtenerNegocioPorIdHandler,
+  cambiarEstadoNegocioHandler,
   crearServicioHandler,
   crearSucursalHandler,
   actualizarSucursalHandler,
@@ -94,6 +95,13 @@ export const negociosRoutes = async (fastify: FastifyInstance) => {
       preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])],
     },
     actualizarNegocioHandler,
+  );
+  fastify.patch(
+    "/negocios/:id/estado",
+    {
+      preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])],
+    },
+    cambiarEstadoNegocioHandler,
   );
   fastify.delete(
     "/negocios/:id",

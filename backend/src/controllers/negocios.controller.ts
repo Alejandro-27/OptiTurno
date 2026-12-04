@@ -35,12 +35,14 @@ import {
   listarSolicitudesNegocioService,
   aprobarSolicitudNegocioService,
   rechazarSolicitudNegocioService,
+  cambiarEstadoNegocioService,
 } from "../services/negocios.service.js";
 import { usuariosService } from "../services/usuarios.service.js";
 import { idParamsSchema, sucursalParamsSchema } from "../schemas/common.js";
 import {
   crearSolicitudNegocioSchema,
   actualizarEstadoSolicitudSchema,
+  cambiarEstadoNegocioSchema,
 } from "../schemas/negocios.schemas";
 
 // Crear usuarios
@@ -281,6 +283,17 @@ export const obtenerNegocioPorIdHandler = async (
   const { id } = validarParams(idParamsSchema, request.params);
   const negocio = await obtenerNegocioPorIdService(id, request.usuario!);
   return reply.status(200).send(negocio);
+};
+
+// Cambia el estado activo/inactivo de un negocio (solo superadmin)
+export const cambiarEstadoNegocioHandler = async (
+  request: FastifyRequest,
+  reply: FastifyReply,
+) => {
+  const { id } = validarParams(idParamsSchema, request.params);
+  const campos = validarCuerpo(cambiarEstadoNegocioSchema, request.body);
+  const resultado = await cambiarEstadoNegocioService(id, campos.activo);
+  return reply.status(200).send(resultado);
 };
 
 export const listarUsuariosNegocioHandler = async (

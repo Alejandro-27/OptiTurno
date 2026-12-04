@@ -8,6 +8,8 @@ import {
   Pencil,
   Trash2,
   Mail,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { repositorios } from "../data/index";
 import type {
@@ -65,6 +67,9 @@ export default function AdminNegocios() {
   const [solicitudes, setSolicitudes] = useState<SolicitudNegocioDTO[]>([]);
   const [solicitudesCargando, setSolicitudesCargando] = useState(false);
 
+  // IDs de negocios que se están activando/desactivando (estado de carga por fila)
+  const [togglingIds, setTogglingIds] = useState<Set<string>>(new Set());
+
   const recargarSolicitudes = useCallback(async () => {
     setSolicitudesCargando(true);
     try {
@@ -110,6 +115,45 @@ export default function AdminNegocios() {
           "error",
         );
       }
+    }
+  };
+
+  const handleToggleEstado = async (
+    negocioId: string,
+    nuevoEstado: boolean,
+  ) => {
+    setTogglingIds((prev) => new Set([...prev, negocioId]));
+    try {
+      const actualizado = await repositorios.negocios.cambiarEstadoNegocio(
+        negocioId,
+        nuevoEstado,
+      );
+      setNegocios((prev) =>
+        prev.map((n) =>
+          n.id === negocioId
+            ? {
+                ...actualizado,
+                sucursales: actualizado.sucursales.map((s) => ({ ...s })),
+              }
+            : n,
+        ),
+      );
+      mostrarToast(
+        nuevoEstado ? "Comercio activado." : "Comercio desactivado.",
+        "exito",
+      );
+    } catch (err) {
+      if (esErrorInline(err)) {
+        setErrorText(
+          mensajeDeError(err, "No se pudo cambiar el estado del comercio."),
+        );
+      }
+    } finally {
+      setTogglingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(negocioId);
+        return next;
+      });
     }
   };
 
@@ -477,6 +521,32 @@ export default function AdminNegocios() {
                             className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
                           >
                             <Trash2 size={14} />
+                          </button>
+                          <button
+                            onClick={() => handleToggleEstado(n.id, !n.activo)}
+                            disabled={togglingIds.has(n.id)}
+                            title={
+                              n.activo
+                                ? "Desactivar comercio"
+                                : "Activar comercio"
+                            }
+                            className={`p-1.5 rounded-md transition-colors ${
+                              togglingIds.has(n.id)
+                                ? "opacity-50 cursor-not-allowed"
+                                : n.activo
+                                  ? "text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-500/10"
+                                  : "text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                            }`}
+                          >
+                            {togglingIds.has(n.id) ? (
+                              <span className="relative flex items-center justify-center w-4 h-4">
+                                <span className="absolute inset-0 rounded-full border-2 border-current border-t-transparent animate-spin"></span>
+                              </span>
+                            ) : n.activo ? (
+                              <Eye size={14} />
+                            ) : (
+                              <EyeOff size={14} />
+                            )}
                           </button>
                         </td>
                       </tr>

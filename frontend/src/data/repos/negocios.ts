@@ -23,6 +23,7 @@ import {
   listarSolicitudesNegocio as listarSolicitudesNegocioApi,
   aprobarSolicitudNegocio as aprobarSolicitudNegocioApi,
   rechazarSolicitudNegocio as rechazarSolicitudNegocioApi,
+  cambiarEstadoNegocio as cambiarEstadoNegocioApi,
 } from "../../api/negocios.api";
 
 export interface NegociosRepositorio {
@@ -33,6 +34,7 @@ export interface NegociosRepositorio {
     id: string,
     input: ActualizarNegocioInputDTO,
   ): Promise<NegocioAdminDTO>;
+  cambiarEstadoNegocio(id: string, activo: boolean): Promise<NegocioAdminDTO>;
   eliminarNegocio(id: string, permanente?: boolean): Promise<void>;
   crearSucursal(input: CrearSucursalInputDTO): Promise<SucursalAdminDTO>;
   actualizarSucursal(
@@ -158,6 +160,15 @@ export const negociosRepositorioMock: NegociosRepositorio = {
       sucursales: negocio.sucursales.map((s) => ({ ...s })),
     };
   },
+  async cambiarEstadoNegocio(id, activo) {
+    const negocio = NEGOCIOS_MOCK.find((n) => n.id === id);
+    if (!negocio) throw new Error("El negocio no existe.");
+    negocio.activo = activo;
+    negocio.sucursales.forEach((s) => {
+      s.activo = activo;
+    });
+    return { ...negocio };
+  },
   async eliminarNegocio(id, permanente = false) {
     const negocio = NEGOCIOS_MOCK.find((n) => n.id === id);
     if (!negocio) throw new Error("El negocio no existe.");
@@ -267,6 +278,9 @@ export const negociosRepositorioApi: NegociosRepositorio = {
   },
   async actualizarNegocio(id, input) {
     return actualizarNegocioApi(id, input);
+  },
+  async cambiarEstadoNegocio(id, activo) {
+    return cambiarEstadoNegocioApi(id, activo);
   },
   async eliminarNegocio(id, permanente = false) {
     return eliminarNegocioApi(id, permanente);

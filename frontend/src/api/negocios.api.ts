@@ -159,6 +159,18 @@ export const actualizarNegocio = async (
   return data;
 };
 
+// Cambia el estado activo/inactivo de un negocio (solo superadmin)
+export const cambiarEstadoNegocio = async (
+  id: string,
+  activo: boolean,
+): Promise<NegocioAdminDTO> => {
+  const { data } = await apiClient.patch<NegocioAdminDTO>(
+    `/negocios/${id}/estado`,
+    { activo },
+  );
+  return data;
+};
+
 // Elimina (soft delete) un negocio y sus sucursales (solo superadmin)
 // Si permanente=true, elimina definitivamente de la base de datos
 export const eliminarNegocio = async (

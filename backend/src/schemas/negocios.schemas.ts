@@ -122,3 +122,8 @@ export const actualizarEstadoSolicitudSchema = z.object({
   estado: z.enum(["aprobada", "rechazada"]),
   motivo_rechazo: z.string().trim().optional(),
 });
+
+// PATCH /negocios/:id/estado — alternar activo/inactivo (solo superadmin)
+export const cambiarEstadoNegocioSchema = z.object({
+  activo: z.boolean(),
+});

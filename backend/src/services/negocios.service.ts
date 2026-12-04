@@ -450,6 +450,46 @@ export const obtenerNegocioPorIdService = async (
   return data;
 };
 
+// Cambia el estado activo/inactivo de un negocio (solo superadmin)
+export const cambiarEstadoNegocioService = async (
+  negocioId: string,
+  activo: boolean,
+) => {
+  const { data: negocio, error: errNegocio } = await supabase
+    .from("negocios")
+    .select("id, activo, admin_usuario_id")
+    .eq("id", negocioId)
+    .maybeSingle();
+
+  if (errNegocio) throw errNegocio;
+  if (!negocio) {
+    throw { status: 404, message: "El negocio no existe." };
+  }
+
+  const { data, error } = await supabase
+    .from("negocios")
+    .update({ activo, updated_at: new Date().toISOString() })
+    .eq("id", negocioId)
+    .select(
+      "id, nombre, slug, categoria, activo, admin_usuario_id, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
+    )
+    .single();
+
+  if (error) throw error;
+  if (!data) {
+    throw { status: 404, message: "El negocio no existe." };
+  }
+
+  // Desactivar/activar las sucursales en cascada
+  await supabase
+    .from("sucursales")
+    .update({ activo, updated_at: new Date().toISOString() })
+    .eq("negocio_id", negocioId);
+
+  await invalidar(CLAVES.negociosAdmin, CLAVES.sucursales);
+  return data;
+};
+
 // Actualiza un negocio (solo superadmin)
 export const actualizarNegocioService = async (
   negocioId: string,

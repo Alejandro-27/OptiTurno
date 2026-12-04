@@ -331,6 +331,10 @@ export interface CrearNegocioInputDTO {
   responsable_password?: string;
 }
 
+export interface CambiarEstadoNegocioInputDTO {
+  activo: boolean;
+}
+
 export interface ActualizarNegocioInputDTO {
   nombre?: string;
   slug?: string;
