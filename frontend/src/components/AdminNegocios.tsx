@@ -7,9 +7,14 @@ import {
   ChevronRight,
   Pencil,
   Trash2,
+  Mail,
 } from "lucide-react";
 import { repositorios } from "../data/index";
-import type { NegocioAdminDTO, SucursalAdminDTO } from "../api/dto";
+import type {
+  NegocioAdminDTO,
+  SucursalAdminDTO,
+  SolicitudNegocioDTO,
+} from "../api/dto";
 import { esErrorInline, mensajeDeError } from "../api/dto";
 import { useToast } from "../contexts/toast";
 import AdminTableSkeleton from "./skeletons/AdminTableSkeleton";
@@ -54,6 +59,59 @@ export default function AdminNegocios() {
   }>({ abierto: false, negocioId: null, negocioNombre: null, sucursal: null });
   const [sucursalEliminar, setSucursalEliminar] =
     useState<SucursalAdminDTO | null>(null);
+
+  // Estados de solicitudes de negocio (superadmin)
+  const [solicitudesTab, setSolicitudesTab] = useState<boolean>(false);
+  const [solicitudes, setSolicitudes] = useState<SolicitudNegocioDTO[]>([]);
+  const [solicitudesCargando, setSolicitudesCargando] = useState(false);
+
+  const recargarSolicitudes = useCallback(async () => {
+    setSolicitudesCargando(true);
+    try {
+      const data = await repositorios.negocios.listarSolicitudesNegocio();
+      setSolicitudes(data);
+    } catch (err) {
+      if (esErrorInline(err)) {
+        mostrarToast(
+          mensajeDeError(err, "No se pudieron cargar las solicitudes."),
+          "error",
+        );
+      }
+    } finally {
+      setSolicitudesCargando(false);
+    }
+  }, [mostrarToast]);
+
+  const aprobarSolicitud = async (id: string) => {
+    try {
+      await repositorios.negocios.aprobarSolicitudNegocio(id);
+      mostrarToast("Solicitud aprobada. Negocio creado.", "exito");
+      await recargar();
+      await recargarSolicitudes();
+    } catch (err) {
+      if (esErrorInline(err)) {
+        mostrarToast(
+          mensajeDeError(err, "No se pudo aprobar la solicitud."),
+          "error",
+        );
+      }
+    }
+  };
+
+  const rechazarSolicitud = async (id: string, motivo: string) => {
+    try {
+      await repositorios.negocios.rechazarSolicitudNegocio(id, motivo);
+      mostrarToast("Solicitud rechazada.", "exito");
+      await recargarSolicitudes();
+    } catch (err) {
+      if (esErrorInline(err)) {
+        mostrarToast(
+          mensajeDeError(err, "No se pudo rechazar la solicitud."),
+          "error",
+        );
+      }
+    }
+  };
 
   const recargar = useCallback(async () => {
     try {
@@ -148,8 +206,168 @@ export default function AdminNegocios() {
         </button>
       </div>
 
-      {cargando ? (
-        <AdminTableSkeleton columnas={4} />
+      {/* Pestañas: Negocios / Solicitudes pendientes */}
+      <div className="flex gap-2 border-b border-border-subtle dark:border-slate-800/80 pb-2">
+        <button
+          onClick={() => setSolicitudesTab(false)}
+          className={`px-4 py-2 text-xs font-bold border-b-2 transition-colors ${
+            solicitudesTab
+              ? "text-slate-500 border-transparent"
+              : "text-indigo-600 dark:text-indigo-400 border-indigo-600 dark:border-indigo-400"
+          }`}
+        >
+          Negocios
+        </button>
+        <button
+          onClick={() => {
+            setSolicitudesTab(true);
+            recargarSolicitudes();
+          }}
+          className={`px-4 py-2 text-xs font-bold border-b-2 transition-colors ${
+            solicitudesTab
+              ? "text-indigo-600 dark:text-indigo-400 border-indigo-600 dark:border-indigo-400"
+              : "text-slate-500 border-transparent"
+          }`}
+        >
+          <Mail size={14} /> Solicitudes pendientes
+          {solicitudes.filter((s) => s.estado === "pendiente").length > 0 && (
+            <span className="ml-2 px-1.5 py-0.5 bg-rose-600 text-white text-[9px] rounded-full">
+              {solicitudes.filter((s) => s.estado === "pendiente").length}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {solicitudesTab ? (
+        <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-xl transition-colors duration-200">
+          <div className="p-4 border-b border-slate-100 dark:border-slate-800/80">
+            <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              Solicitudes de comercios para usar OptiTurno
+            </h4>
+            <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+              Los usuarios solicitan ser responsables de un nuevo negocio.
+              Apruebe para crear el negocio automáticamente o rechace con un
+              motivo.
+            </p>
+          </div>
+          <div className="overflow-x-auto custom-scrollbar">
+            <table className="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr className="bg-slate-50 dark:bg-slate-950/80 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider border-b border-border-subtle dark:border-slate-800/80">
+                  <th className="p-3">Solicitante</th>
+                  <th className="p-3">Negocio solicitado</th>
+                  <th className="p-3 text-center">Estado</th>
+                  <th className="p-3 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/30">
+                {solicitudesCargando ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="p-8 text-center text-xs text-slate-500"
+                    >
+                      Cargando solicitudes...
+                    </td>
+                  </tr>
+                ) : solicitudes.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="p-8 text-center text-xs text-slate-500"
+                    >
+                      No hay solicitudes de negocios.
+                    </td>
+                  </tr>
+                ) : (
+                  solicitudes.map((s) => (
+                    <tr
+                      key={s.id}
+                      className="hover:bg-slate-50/80 dark:hover:bg-slate-800/10 transition-colors"
+                    >
+                      <td className="p-3">
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                            {s.usuarios?.nombre || "Usuario"}
+                          </p>
+                          <p className="text-[9px] text-slate-400 dark:text-slate-500 font-mono truncate">
+                            {s.usuarios?.email || s.usuario_id}
+                          </p>
+                        </div>
+                      </td>
+                      <td className="p-3">
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                            {s.nombre_negocio}
+                          </p>
+                          {s.slug_sugerido && (
+                            <p className="text-[9px] text-slate-400 dark:text-slate-500 font-mono truncate">
+                              /{s.slug_sugerido}
+                            </p>
+                          )}
+                          {s.direccion_sede && (
+                            <p className="text-[9px] text-slate-400 dark:text-slate-500 truncate">
+                              {s.direccion_sede}
+                            </p>
+                          )}
+                        </div>
+                      </td>
+                      <td className="p-3 text-center">
+                        <span
+                          className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-bold border ${
+                            s.estado === "pendiente"
+                              ? "text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10"
+                              : s.estado === "aprobada"
+                                ? "text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+                                : "text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10"
+                          }`}
+                        >
+                          {s.estado === "pendiente"
+                            ? "Pendiente"
+                            : s.estado === "aprobada"
+                              ? "Aprobada"
+                              : "Rechazada"}
+                        </span>
+                        {s.estado === "rechazada" && s.motivo_rechazo && (
+                          <p className="text-[9px] text-rose-500 dark:text-rose-400 mt-1">
+                            {s.motivo_rechazo}
+                          </p>
+                        )}
+                      </td>
+                      <td className="p-3 text-right whitespace-nowrap">
+                        {s.estado === "pendiente" ? (
+                          <div className="flex gap-1 justify-end">
+                            <button
+                              onClick={() => {
+                                const motivo = window.prompt(
+                                  "Motivo de rechazo (opcional):",
+                                );
+                                rechazarSolicitud(s.id, motivo || undefined);
+                              }}
+                              className="px-2 py-1.5 rounded text-[9px] text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-200 dark:border-rose-800 transition-colors"
+                            >
+                              Rechazar
+                            </button>
+                            <button
+                              onClick={() => aprobarSolicitud(s.id)}
+                              className="px-2 py-1.5 rounded text-[9px] text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-800 transition-colors"
+                            >
+                              Aprobar
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-[9px] text-slate-400">
+                            Procesada
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
       ) : (
         <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-xl transition-colors duration-200">
           <div className="p-4 border-b border-slate-100 dark:border-slate-800/80">
@@ -167,138 +385,143 @@ export default function AdminNegocios() {
             </div>
           </div>
 
-          <div className="overflow-x-auto custom-scrollbar">
-            <table className="w-full text-left border-collapse min-w-[640px]">
-              <thead>
-                <tr className="bg-slate-50 dark:bg-slate-950/80 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider border-b border-border-subtle dark:border-slate-800/80">
-                  <th className="p-4 w-1/3">Negocio</th>
-                  <th className="p-4">Sucursales</th>
-                  <th className="p-4 text-center">Estado</th>
-                  <th className="p-4 w-[140px] text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/30">
-                {filtered.map((n) => (
-                  <React.Fragment key={n.id}>
-                    <tr
-                      className={`hover:bg-slate-50/80 dark:hover:bg-slate-800/10 group transition-colors ${
-                        expandido === n.id
-                          ? "bg-indigo-50/50 dark:bg-indigo-500/10"
-                          : ""
-                      }`}
-                    >
-                      <td className="p-4">
-                        <div className="flex items-center gap-3">
-                          <button
-                            onClick={() => handleToggleExpandir(n.id)}
-                            aria-expanded={expandido === n.id}
-                            className="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-shrink-0"
-                            title={
-                              expandido === n.id
-                                ? "Ocultar sucursales"
-                                : "Ver sucursales"
-                            }
+          {cargando ? (
+            <AdminTableSkeleton columnas={4} />
+          ) : (
+            <div className="overflow-x-auto custom-scrollbar">
+              <table className="w-full text-left border-collapse min-w-[640px]">
+                <thead>
+                  <tr className="bg-slate-50 dark:bg-slate-950/80 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider border-b border-border-subtle dark:border-slate-800/80">
+                    <th className="p-4 w-1/3">Negocio</th>
+                    <th className="p-4">Sucursales</th>
+                    <th className="p-4 text-center">Estado</th>
+                    <th className="p-4 w-[140px] text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/30">
+                  {filtered.map((n) => (
+                    <React.Fragment key={n.id}>
+                      <tr
+                        className={`hover:bg-slate-50/80 dark:hover:bg-slate-800/10 group transition-colors ${
+                          expandido === n.id
+                            ? "bg-indigo-50/50 dark:bg-indigo-500/10"
+                            : ""
+                        }`}
+                      >
+                        <td className="p-4">
+                          <div className="flex items-center gap-3">
+                            <button
+                              onClick={() => handleToggleExpandir(n.id)}
+                              aria-expanded={expandido === n.id}
+                              className="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-shrink-0"
+                              title={
+                                expandido === n.id
+                                  ? "Ocultar sucursales"
+                                  : "Ver sucursales"
+                              }
+                            >
+                              {expandido === n.id ? (
+                                <ChevronDown size={16} />
+                              ) : (
+                                <ChevronRight size={16} />
+                              )}
+                            </button>
+                            <div className="w-9 h-9 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-extrabold text-xs flex-shrink-0">
+                              {n.nombre
+                                .split(" ")
+                                .map((w) => w[0])
+                                .slice(0, 2)
+                                .join("")
+                                .toUpperCase()}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                                {n.nombre}
+                              </p>
+                              <p className="text-[10px] text-slate-400 font-mono">
+                                /{n.slug}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="p-4">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-border-subtle dark:border-slate-700">
+                            {n.sucursales.length} sucursal(es)
+                          </span>
+                        </td>
+                        <td className="p-4 text-center">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                              n.activo
+                                ? "text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+                                : "text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10"
+                            }`}
                           >
-                            {expandido === n.id ? (
-                              <ChevronDown size={16} />
-                            ) : (
-                              <ChevronRight size={16} />
-                            )}
+                            {n.activo ? "Activo" : "Inactivo"}
+                          </span>
+                        </td>
+                        <td className="p-4 text-right whitespace-nowrap">
+                          <button
+                            onClick={() =>
+                              setNegocioForm({ abierto: true, negocio: n })
+                            }
+                            title="Editar negocio"
+                            className="p-1.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors"
+                          >
+                            <Pencil size={14} />
                           </button>
-                          <div className="w-9 h-9 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-extrabold text-xs flex-shrink-0">
-                            {n.nombre
-                              .split(" ")
-                              .map((w) => w[0])
-                              .slice(0, 2)
-                              .join("")
-                              .toUpperCase()}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
-                              {n.nombre}
-                            </p>
-                            <p className="text-[10px] text-slate-400 font-mono">
-                              /{n.slug}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="p-4">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-border-subtle dark:border-slate-700">
-                          {n.sucursales.length} sucursal(es)
-                        </span>
-                      </td>
-                      <td className="p-4 text-center">
-                        <span
-                          className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                            n.activo
-                              ? "text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
-                              : "text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10"
-                          }`}
-                        >
-                          {n.activo ? "Activo" : "Inactivo"}
-                        </span>
-                      </td>
-                      <td className="p-4 text-right whitespace-nowrap">
-                        <button
-                          onClick={() =>
-                            setNegocioForm({ abierto: true, negocio: n })
+                          <button
+                            onClick={() => setNegocioEliminar(n)}
+                            title="Desactivar negocio"
+                            className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </td>
+                      </tr>
+
+                      {expandido === n.id && (
+                        <AdminNegocioExpandido
+                          negocio={n}
+                          usuarios={usuariosNegocio[n.id] || []}
+                          cargandoEquipo={cargandoEquipo}
+                          onNuevaSucursal={() =>
+                            setSucursalForm({
+                              abierto: true,
+                              negocioId: n.id,
+                              negocioNombre: n.nombre,
+                              sucursal: null,
+                            })
                           }
-                          title="Editar negocio"
-                          className="p-1.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors"
-                        >
-                          <Pencil size={14} />
-                        </button>
-                        <button
-                          onClick={() => setNegocioEliminar(n)}
-                          title="Desactivar negocio"
-                          className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
-                        >
-                          <Trash2 size={14} />
-                        </button>
+                          onEditarSucursal={(s) =>
+                            setSucursalForm({
+                              abierto: true,
+                              negocioId: n.id,
+                              negocioNombre: n.nombre,
+                              sucursal: s,
+                            })
+                          }
+                          onEliminarSucursal={(s) => setSucursalEliminar(s)}
+                        />
+                      )}
+                    </React.Fragment>
+                  ))}
+
+                  {filtered.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={4}
+                        className="p-8 text-center text-xs text-slate-500"
+                      >
+                        No se encontraron negocios que coincidan con los
+                        filtros.
                       </td>
                     </tr>
-
-                    {expandido === n.id && (
-                      <AdminNegocioExpandido
-                        negocio={n}
-                        usuarios={usuariosNegocio[n.id] || []}
-                        cargandoEquipo={cargandoEquipo}
-                        onNuevaSucursal={() =>
-                          setSucursalForm({
-                            abierto: true,
-                            negocioId: n.id,
-                            negocioNombre: n.nombre,
-                            sucursal: null,
-                          })
-                        }
-                        onEditarSucursal={(s) =>
-                          setSucursalForm({
-                            abierto: true,
-                            negocioId: n.id,
-                            negocioNombre: n.nombre,
-                            sucursal: s,
-                          })
-                        }
-                        onEliminarSucursal={(s) => setSucursalEliminar(s)}
-                      />
-                    )}
-                  </React.Fragment>
-                ))}
-
-                {filtered.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan={4}
-                      className="p-8 text-center text-xs text-slate-500"
-                    >
-                      No se encontraron negocios que coincidan con los filtros.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 

@@ -1,0 +1,227 @@
+import React, { useEffect, useRef, useState } from "react";
+import { ShieldAlert, X, Mail, MapPin, FileText } from "lucide-react";
+import { crearSolicitudNegocio } from "../api/negocios.api";
+import type { CrearSolicitudNegocioInputDTO } from "../api/dto";
+import { esErrorInline, mensajeDeError } from "../api/dto";
+import { useToast } from "../contexts/toast";
+
+interface Props {
+  abierto: boolean;
+  onCerrar: () => void;
+  onEnviado: () => void;
+}
+
+const INPUT_CLS =
+  "w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg py-2.5 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors";
+
+function Campo({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+// Formulario para que un usuario autenticado solicite que su comercio
+// use OptiTurno. El superadmin revisará y aprobará/rechazará la solicitud.
+export default function SolicitarNegocioForm({
+  abierto,
+  onCerrar,
+  onEnviado,
+}: Props) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const { mostrarToast } = useToast();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [nombreNegocio, setNombreNegocio] = useState("");
+  const [slugSugerido, setSlugSugerido] = useState("");
+  const [telefono, setTelefono] = useState("");
+  const [direccionSede, setDireccionSede] = useState("");
+  const [descripcion, setDescripcion] = useState("");
+
+  useEffect(() => {
+    if (!abierto) return;
+    setSaving(false);
+    setError(null);
+    setNombreNegocio("");
+    setSlugSugerido("");
+    setTelefono("");
+    setDireccionSede("");
+    setDescripcion("");
+  }, [abierto]);
+
+  if (!abierto) return null;
+
+  const handleSlugChange = (valor: string) => {
+    setSlugSugerido(valor.toLowerCase().replace(/[^a-z0-9-]/g, "-"));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!nombreNegocio.trim() || !slugSugerido.trim()) return;
+    setError(null);
+    setSaving(true);
+    try {
+      const datos: CrearSolicitudNegocioInputDTO = {
+        nombre_negocio: nombreNegocio.trim(),
+        slug_sugerido: slugSugerido.trim(),
+        telefono: telefono.trim() || undefined,
+        direccion_sede: direccionSede.trim() || undefined,
+        descripcion: descripcion.trim() || undefined,
+      };
+      await crearSolicitudNegocio(datos);
+      mostrarToast(
+        "Solicitud enviada correctamente. Te notificaremos cuando sea revisada.",
+        "exito",
+      );
+      onEnviado();
+      onCerrar();
+    } catch (err) {
+      if (esErrorInline(err)) {
+        setError(mensajeDeError(err, "No se pudo enviar la solicitud."));
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onCerrar();
+      }}
+    >
+      <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 w-full max-w-md max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl rounded-2xl animate-scale-up flex flex-col">
+        <div className="p-6">
+          <div className="flex justify-between items-center pb-4 border-b border-slate-100 dark:border-slate-800/80">
+            <div className="flex items-center gap-2">
+              <FileText
+                size={16}
+                className="text-indigo-600 dark:text-indigo-400"
+              />
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                Solicitar OptiTurno para mi comercio
+              </h3>
+            </div>
+            <button
+              onClick={onCerrar}
+              className="p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              <X size={16} />
+            </button>
+          </div>
+
+          <form
+            ref={formRef}
+            onSubmit={handleSubmit}
+            className="mt-6 space-y-4"
+          >
+            <Campo label="Nombre del negocio">
+              <input
+                type="text"
+                required
+                placeholder="Ej. Barbería El Elegante"
+                value={nombreNegocio}
+                onChange={(e) => setNombreNegocio(e.target.value)}
+                className={INPUT_CLS}
+              />
+            </Campo>
+
+            <Campo label="Slug sugerido (URL del negocio)">
+              <div className="relative">
+                <Mail
+                  size={14}
+                  className="absolute left-3 top-3 text-slate-400"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="ej: barberia-el-elegante"
+                  value={slugSugerido}
+                  onChange={(e) => handleSlugChange(e.target.value)}
+                  className={`${INPUT_CLS} pl-10`}
+                />
+              </div>
+              <p className="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5">
+                Dirección web pública de tu negocio en OptiTurno.
+              </p>
+            </Campo>
+
+            <Campo label="Teléfono de contacto">
+              <div className="relative">
+                <MapPin
+                  size={14}
+                  className="absolute left-3 top-3 text-slate-400"
+                />
+                <input
+                  type="tel"
+                  placeholder="Ej. 3101234567"
+                  value={telefono}
+                  onChange={(e) => setTelefono(e.target.value)}
+                  className={INPUT_CLS}
+                />
+              </div>
+            </Campo>
+
+            <Campo label="Dirección de la sede principal">
+              <input
+                type="text"
+                placeholder="Ej. Calle 4 #5-12, Anapoima"
+                value={direccionSede}
+                onChange={(e) => setDireccionSede(e.target.value)}
+                className={INPUT_CLS}
+              />
+            </Campo>
+
+            <Campo label="Descripción (opcional)">
+              <textarea
+                rows={3}
+                placeholder="Cuenta brevemente de qué se trata tu negocio..."
+                value={descripcion}
+                onChange={(e) => setDescripcion(e.target.value)}
+                className={INPUT_CLS}
+              />
+            </Campo>
+          </form>
+        </div>
+
+        <div className="mt-auto bg-slate-50 dark:bg-slate-950/60 p-4 border-t border-border-subtle dark:border-slate-800 flex flex-col gap-3 rounded-b-2xl">
+          {error && (
+            <div className="flex items-center gap-2 text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
+              <ShieldAlert size={14} />
+              {error}
+            </div>
+          )}
+          <div className="flex gap-4">
+            <button
+              type="button"
+              onClick={onCerrar}
+              disabled={saving}
+              className="flex-1 py-2.5 border border-slate-300 dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={() => formRef.current?.requestSubmit()}
+              disabled={saving}
+              className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-indigo-600/15"
+            >
+              {saving ? "Enviando..." : "Enviar solicitud"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

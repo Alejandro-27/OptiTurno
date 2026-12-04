@@ -8,10 +8,50 @@ export const crearUsuarioSchema = z.object({
   telefono: z.string().trim().optional(),
 });
 
-export const crearNegocioSchema = z.object({
-  nombre: z.string().trim().min(2),
-  slug: z.string().trim().min(2),
-});
+export const crearNegocioSchema = z
+  .object({
+    nombre: z.string().trim().min(2),
+    slug: z.string().trim().min(2),
+    // Opción A: asociar un usuario existente como responsable
+    admin_usuario_id: z.string().optional(),
+    // Opción B: crear la cuenta del responsable en este paso
+    crear_responsable: z.boolean().optional(),
+    responsable_nombre: z.string().trim().min(2).optional(),
+    responsable_email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .pipe(z.email())
+      .optional(),
+    responsable_telefono: z.string().trim().optional(),
+    responsable_password: z.string().min(6).optional(),
+  })
+  .refine(
+    (d) => {
+      // Si no se pasa admin_usuario_id, se debe crear un responsable nuevo
+      if (!d.admin_usuario_id && !d.crear_responsable) {
+        return false;
+      }
+      return true;
+    },
+    {
+      message: "Debe asociar un usuario responsable (existente o nuevo).",
+    },
+  )
+  .refine(
+    (d) => {
+      if (d.crear_responsable) {
+        return Boolean(
+          d.responsable_nombre && d.responsable_email && d.responsable_password,
+        );
+      }
+      return true;
+    },
+    {
+      message:
+        "Para crear un responsable nuevo se requieren nombre, correo y contraseña.",
+    },
+  );
 
 export const actualizarNegocioSchema = z
   .object({
@@ -63,3 +103,18 @@ export const disponibilidadSemanalSchema = z
   .array(diaHorarioSchema)
   .min(1, "La programación semanal está vacía.")
   .max(7);
+
+// --- Solicitudes de negocios ---
+
+export const crearSolicitudNegocioSchema = z.object({
+  nombre_negocio: z.string().trim().min(2),
+  slug_sugerido: z.string().trim().min(2),
+  telefono: z.string().trim().optional(),
+  direccion_sede: z.string().trim().optional(),
+  descripcion: z.string().trim().optional(),
+});
+
+export const actualizarEstadoSolicitudSchema = z.object({
+  estado: z.enum(["aprobada", "rechazada"]),
+  motivo_rechazo: z.string().trim().optional(),
+});

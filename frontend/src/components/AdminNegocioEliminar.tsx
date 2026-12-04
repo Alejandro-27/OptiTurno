@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AlertTriangle, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ShieldAlert, Trash2 } from "lucide-react";
 import { eliminarNegocio } from "../api/negocios.api";
 import type { NegocioAdminDTO } from "../api/dto";
 import { esErrorInline, mensajeDeError } from "../api/dto";
@@ -11,7 +11,9 @@ interface Props {
   onEliminado: () => void;
 }
 
-// Confirmación de borrado (soft delete) de un negocio y sus sucursales.
+// Confirmación de eliminación de un negocio.
+// Ofrece dos opciones: desactivar (soft delete) o eliminar permanentemente (hard delete).
+// El borrado permanente requiere escribir el nombre del comercio para confirmar.
 export default function AdminNegocioEliminar({
   negocio,
   onCerrar,
@@ -20,22 +22,34 @@ export default function AdminNegocioEliminar({
   const { mostrarToast } = useToast();
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [modo, setModo] = useState<"soft" | "hard">("soft");
+  const [confirmText, setConfirmText] = useState("");
 
   useEffect(() => {
     if (negocio) {
       setDeleting(false);
       setError(null);
+      setModo("soft");
+      setConfirmText("");
     }
   }, [negocio]);
 
   if (!negocio) return null;
 
-  const handleDelete = async () => {
+  const puedeConfirmarHard =
+    modo === "hard" && confirmText.trim() === negocio.nombre;
+
+  const handleDelete = async (permanente: boolean) => {
     setDeleting(true);
     setError(null);
     try {
-      await eliminarNegocio(negocio.id);
-      mostrarToast("Negocio desactivado correctamente.", "exito");
+      await eliminarNegocio(negocio.id, permanente);
+      mostrarToast(
+        permanente
+          ? "Negocio eliminado permanentemente."
+          : "Negocio desactivado correctamente.",
+        "exito",
+      );
       onEliminado();
       onCerrar();
     } catch (err) {
@@ -54,25 +68,75 @@ export default function AdminNegocioEliminar({
         if (e.target === e.currentTarget) onCerrar();
       }}
     >
-      <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 animate-scale-up">
+      <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4 animate-scale-up">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-rose-500/10 rounded-xl text-rose-600 dark:text-rose-400">
             <AlertTriangle size={18} />
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-              Desactivar negocio
+              Eliminar negocio
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Esta acción no se puede deshacer.
+              Elija cómo desea proceder con
+              <span className="font-bold">{negocio.nombre}</span>.
             </p>
           </div>
         </div>
-        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-          Se desactivará <span className="font-bold">{negocio.nombre}</span> y
-          todas sus sucursales. No aparecerá en los listados públicos, pero se
-          conserva el historial.
-        </p>
+
+        {/* Selector de modo */}
+        <div className="flex gap-2">
+          <button
+            onClick={() => setModo("soft")}
+            className={`flex-1 py-2 rounded border text-xs font-semibold transition-colors ${
+              modo === "soft"
+                ? "bg-indigo-600 text-white border-indigo-600"
+                : "bg-transparent text-slate-600 dark:text-slate-400 border-border-subtle hover:bg-slate-100 dark:hover:bg-slate-800"
+            }`}
+          >
+            Desactivar (soft delete)
+          </button>
+          <button
+            onClick={() => setModo("hard")}
+            className={`flex-1 py-2 rounded border text-xs font-semibold transition-colors ${
+              modo === "hard"
+                ? "bg-rose-600 text-white border-rose-600"
+                : "bg-transparent text-slate-600 dark:text-slate-400 border-border-subtle hover:bg-slate-100 dark:hover:bg-slate-800"
+            }`}
+          >
+            <Trash2 size={12} />
+            Eliminar permanentemente
+          </button>
+        </div>
+
+        {modo === "soft" && (
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Se desactivará
+            <span className="font-bold">{negocio.nombre}</span> y todas sus
+            sucursales. No aparecerá en los listados públicos, pero se conserva
+            el historial.
+          </p>
+        )}
+
+        {modo === "hard" && (
+          <>
+            <p className="text-xs text-rose-600 dark:text-rose-400 leading-relaxed">
+              <strong>Atención:</strong> esta acción es irreversible. Se
+              eliminará el comercio, sus sucursales, servicios, turnos y
+              profesionales asociados de la base de datos.
+            </p>
+            <Campo label="Escriba el nombre del comercio para confirmar">
+              <input
+                type="text"
+                placeholder={negocio.nombre}
+                value={confirmText}
+                onChange={(e) => setConfirmText(e.target.value)}
+                className={INPUT_CLS}
+              />
+            </Campo>
+          </>
+        )}
+
         {error && (
           <div className="flex items-center gap-2 text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
             <ShieldAlert size={14} />
@@ -90,14 +154,44 @@ export default function AdminNegocioEliminar({
           </button>
           <button
             type="button"
-            onClick={handleDelete}
-            disabled={deleting}
-            className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-rose-600/15"
+            onClick={() => handleDelete(modo === "hard")}
+            disabled={deleting || (modo === "hard" && !puedeConfirmarHard)}
+            className={`flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md ${
+              modo === "hard"
+                ? "bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white shadow-rose-600/15"
+                : "bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white shadow-indigo-600/15"
+            }`}
           >
-            {deleting ? "Desactivando..." : "Desactivar"}
+            {deleting
+              ? modo === "hard"
+                ? "Eliminando..."
+                : "Desactivando..."
+              : modo === "hard"
+                ? "Eliminar permanentemente"
+                : "Desactivar"}
           </button>
         </div>
       </div>
     </div>
   );
 }
+
+function Campo({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+const INPUT_CLS =
+  "w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg py-2.5 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors";

@@ -309,6 +309,13 @@ export interface NegocioAdminDTO {
 export interface CrearNegocioInputDTO {
   nombre: string;
   slug: string;
+  // Asociación obligatoria de responsable
+  admin_usuario_id?: string;
+  crear_responsable?: boolean;
+  responsable_nombre?: string;
+  responsable_email?: string;
+  responsable_telefono?: string;
+  responsable_password?: string;
 }
 
 export interface ActualizarNegocioInputDTO {
@@ -328,4 +335,40 @@ export interface ActualizarSucursalInputDTO {
   direccion?: string;
   telefono?: string;
   activo?: boolean;
+}
+
+// --- Solicitudes de negocio ---
+
+export interface SolicitudNegocioDTO {
+  id: string;
+  usuario_id: string;
+  nombre_negocio: string;
+  slug_sugerido: string;
+  telefono: string | null;
+  direccion_sede: string | null;
+  descripcion: string | null;
+  estado: "pendiente" | "aprobada" | "rechazada";
+  motivo_rechazo: string | null;
+  created_at: string;
+  updated_at: string;
+  usuarios?: {
+    id: string;
+    nombre: string;
+    email: string;
+    telefono: string | null;
+    rol: string;
+  } | null;
+}
+
+export interface CrearSolicitudNegocioInputDTO {
+  nombre_negocio: string;
+  slug_sugerido: string;
+  telefono?: string;
+  direccion_sede?: string;
+  descripcion?: string;
+}
+
+export interface ActualizarEstadoSolicitudInputDTO {
+  estado: "aprobada" | "rechazada";
+  motivo_rechazo?: string;
 }

@@ -422,11 +422,14 @@ export const actualizarNegocioService = async (
   return data;
 };
 
-// Elimina un negocio (solo superadmin) — soft delete
-export const eliminarNegocioService = async (negocioId: string) => {
+// Elimina un negocio (solo superadmin) — soft delete por defecto
+export const eliminarNegocioService = async (
+  negocioId: string,
+  permanente = false,
+) => {
   const { data: negocio, error: errNegocio } = await supabase
     .from("negocios")
-    .select("id")
+    .select("id, admin_usuario_id")
     .eq("id", negocioId)
     .maybeSingle();
 
@@ -435,19 +438,81 @@ export const eliminarNegocioService = async (negocioId: string) => {
     throw { status: 404, message: "El negocio no existe." };
   }
 
-  // Soft delete: marcar como inactivo
-  const { error } = await supabase
-    .from("negocios")
-    .update({ activo: false, updated_at: new Date().toISOString() })
-    .eq("id", negocioId);
+  if (permanente) {
+    // --- HARD DELETE ---
+    // 1. Desvincular profesionales de las sucursales de este negocio
+    const { data: sucursales } = await supabase
+      .from("sucursales")
+      .select("id")
+      .eq("negocio_id", negocioId);
 
-  if (error) throw error;
+    const sucursalIds = (sucursales || []).map((s) => s.id);
 
-  // También desactivar sus sucursales en cascada
-  await supabase
-    .from("sucursales")
-    .update({ activo: false, updated_at: new Date().toISOString() })
-    .eq("negocio_id", negocioId);
+    if (sucursalIds.length > 0) {
+      await supabase
+        .from("profesional_sucursales")
+        .delete()
+        .in("sucursal_id", sucursalIds);
+
+      // 2. Eliminar profesionales vinculados a esas sucursales
+      const { data: profesionales } = await supabase
+        .from("profesionales")
+        .select("id, usuario_id")
+        .in("sucursal_id", sucursalIds);
+
+      const profesionalIds = (profesionales || []).map((p) => p.id);
+      if (profesionalIds.length > 0) {
+        await supabase
+          .from("horarios_laborales")
+          .delete()
+          .in("profesional_id", profesionalIds);
+        await supabase
+          .from("profesional_ausencias")
+          .delete()
+          .in("profesional_id", profesionalIds);
+      }
+      if (profesionales && profesionales.length > 0) {
+        const usuarioIds = profesionales
+          .map((p) => p.usuario_id)
+          .filter(Boolean);
+        await supabase.from("profesionales").delete().in("id", profesionalIds);
+        if (usuarioIds.length > 0) {
+          await supabase.from("usuarios").delete().in("id", usuarioIds);
+        }
+      }
+    }
+
+    // 3. Desvincular el admin_usuario_id del negocio (no se borra el usuario por si tiene otros roles)
+    if (negocio.admin_usuario_id) {
+      await supabase
+        .from("usuarios")
+        .update({ sucursal_id: null })
+        .eq("id", negocio.admin_usuario_id)
+        .eq("rol", "admin_negocio");
+    }
+
+    // 4. Eliminar el negocio (ON DELETE CASCADE borra sucursales → servicios → turnos)
+    const { error } = await supabase
+      .from("negocios")
+      .delete()
+      .eq("id", negocioId);
+
+    if (error) throw error;
+  } else {
+    // --- SOFT DELETE (mantener intacto) ---
+    const { error } = await supabase
+      .from("negocios")
+      .update({ activo: false, updated_at: new Date().toISOString() })
+      .eq("id", negocioId);
+
+    if (error) throw error;
+
+    // También desactivar sus sucursales en cascada
+    await supabase
+      .from("sucursales")
+      .update({ activo: false, updated_at: new Date().toISOString() })
+      .eq("negocio_id", negocioId);
+  }
 
   await invalidar(
     CLAVES.sucursales,
@@ -455,6 +520,246 @@ export const eliminarNegocioService = async (negocioId: string) => {
     CLAVES.profesionalesSucursal,
     CLAVES.negociosAdmin,
   );
+};
+
+// Crear un negocio obligatoriamente con un usuario responsable (admin_negocio)
+// Admin usuario existente O creación de cuenta nueva en el mismo paso.
+export const crearNegocioConResponsableService = async (datos: {
+  nombre: string;
+  slug: string;
+  admin_usuario_id?: string;
+  crear_responsable?: boolean;
+  responsable_nombre?: string;
+  responsable_email?: string;
+  responsable_telefono?: string;
+  responsable_password?: string;
+}) => {
+  let responsableId = datos.admin_usuario_id;
+
+  // Opción B: crear la cuenta del responsable en este paso
+  if (datos.crear_responsable && !responsableId) {
+    if (
+      !datos.responsable_nombre ||
+      !datos.responsable_email ||
+      !datos.responsable_password
+    ) {
+      throw { status: 400, message: "Faltan datos del responsable." };
+    }
+
+    // 1. Crear usuario en Supabase Auth
+    const { data: authData, error: authError } =
+      await supabase.auth.admin.createUser({
+        email: datos.responsable_email,
+        password: datos.responsable_password,
+        email_confirm: true,
+        user_metadata: {
+          nombre: datos.responsable_nombre,
+          telefono: datos.responsable_telefono || null,
+        },
+      });
+
+    if (authError || !authData.user) {
+      throw {
+        status: 400,
+        message: "No se pudo crear la cuenta del responsable.",
+      };
+    }
+
+    responsableId = authData.user.id;
+
+    // 2. Insertar perfil en tabla pública usuarios
+    const { error: perfilError } = await supabase.from("usuarios").insert([
+      {
+        id: responsableId,
+        nombre: datos.responsable_nombre,
+        email: datos.responsable_email,
+        telefono: datos.responsable_telefono || null,
+        rol: "admin_negocio",
+        acepto_terminos: true,
+        acepto_privacidad: true,
+      },
+    ]);
+
+    if (perfilError) throw perfilError;
+  }
+
+  // 3. Crear el negocio vinculado al responsable
+  const { data: negocio, error: errN } = await supabase
+    .from("negocios")
+    .insert([
+      {
+        nombre: datos.nombre,
+        slug: datos.slug,
+        admin_usuario_id: responsableId,
+      },
+    ])
+    .select()
+    .single();
+
+  if (errN)
+    throw {
+      status: 400,
+      message: `No se pudo crear el negocio: ${errN.message}`,
+    };
+
+  await invalidar(CLAVES.negociosAdmin, CLAVES.sucursales);
+  return negocio;
+};
+
+// ============================================================
+// SOLICITUDES DE NEGOCIO
+// ============================================================
+
+export const crearSolicitudNegocioService = async (
+  usuarioId: string,
+  datos: {
+    nombre_negocio: string;
+    slug_sugerido: string;
+    telefono?: string;
+    direccion_sede?: string;
+    descripcion?: string;
+  },
+) => {
+  const { data, error } = await supabase
+    .from("solicitudes_negocio")
+    .insert([
+      {
+        usuario_id: usuarioId,
+        nombre_negocio: datos.nombre_negocio,
+        slug_sugerido: datos.slug_sugerido,
+        telefono: datos.telefono || null,
+        direccion_sede: datos.direccion_sede || null,
+        descripcion: datos.descripcion || null,
+        estado: "pendiente",
+      },
+    ])
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
+export const listarSolicitudesNegocioService = async () => {
+  const { data, error } = await supabase
+    .from("solicitudes_negocio")
+    .select(
+      `
+      *,
+      usuarios:usuario_id (id, nombre, email, telefono, rol)
+    `,
+    )
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data || [];
+};
+
+export const obtenerSolicitudNegocioService = async (solicitudId: string) => {
+  const { data, error } = await supabase
+    .from("solicitudes_negocio")
+    .select(
+      `
+      *,
+      usuarios:usuario_id (id, nombre, email, telefono, rol)
+    `,
+    )
+    .eq("id", solicitudId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const aprobarSolicitudNegocioService = async (solicitudId: string) => {
+  const solicitud = await obtenerSolicitudNegocioService(solicitudId);
+  if (!solicitud) {
+    throw { status: 404, message: "La solicitud no existe." };
+  }
+  if (solicitud.estado !== "pendiente") {
+    throw { status: 409, message: "La solicitud ya fue procesada." };
+  }
+
+  const usuarioId = solicitud.usuario_id;
+
+  // 1. Crear el negocio
+  const { data: negocio, error: errN } = await supabase
+    .from("negocios")
+    .insert([
+      {
+        nombre: solicitud.nombre_negocio,
+        slug: solicitud.slug_sugerido,
+        admin_usuario_id: usuarioId,
+      },
+    ])
+    .select()
+    .single();
+
+  if (errN)
+    throw {
+      status: 400,
+      message: `No se pudo crear el negocio: ${errN.message}`,
+    };
+
+  // 2. Crear la sucursal inicial
+  const { data: sucursal, error: errS } = await supabase
+    .from("sucursales")
+    .insert([
+      {
+        negocio_id: negocio.id,
+        nombre: `Sede ${solicitud.nombre_negocio}`,
+        direccion: solicitud.direccion_sede || "",
+        telefono: solicitud.telefono || "",
+      },
+    ])
+    .select()
+    .single();
+
+  if (errS)
+    throw {
+      status: 400,
+      message: `No se pudo crear la sucursal: ${errS.message}`,
+    };
+
+  // 3. Actualizar el rol del usuario a admin_negocio y vincular sucursal
+  const { error: errU } = await supabase
+    .from("usuarios")
+    .update({ rol: "admin_negocio", sucursal_id: sucursal.id })
+    .eq("id", usuarioId);
+
+  if (errU) throw errU;
+
+  // 4. Marcar la solicitud como aprobada
+  const { error: errSolicitud } = await supabase
+    .from("solicitudes_negocio")
+    .update({ estado: "aprobada" })
+    .eq("id", solicitudId);
+
+  if (errSolicitud) throw errSolicitud;
+
+  await invalidar(CLAVES.negociosAdmin, CLAVES.sucursales);
+  return { negocio, sucursal };
+};
+
+export const rechazarSolicitudNegocioService = async (
+  solicitudId: string,
+  motivo_rechazo?: string,
+) => {
+  const solicitud = await obtenerSolicitudNegocioService(solicitudId);
+  if (!solicitud) {
+    throw { status: 404, message: "La solicitud no existe." };
+  }
+  if (solicitud.estado !== "pendiente") {
+    throw { status: 409, message: "La solicitud ya fue procesada." };
+  }
+
+  const { error } = await supabase
+    .from("solicitudes_negocio")
+    .update({ estado: "rechazada", motivo_rechazo: motivo_rechazo || null })
+    .eq("id", solicitudId);
+
+  if (error) throw error;
+  return { id: solicitudId, estado: "rechazada" };
 };
 
 // Actualiza una sucursal (solo superadmin)

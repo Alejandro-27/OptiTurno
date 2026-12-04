@@ -1,4 +1,5 @@
 import { FastifyRequest, FastifyReply } from "fastify";
+import { z } from "zod";
 import { supabase } from "../config/database.js";
 import { AppError } from "../errors/AppError";
 import { validarCuerpo, validarParams } from "../schemas/validar";
@@ -25,12 +26,21 @@ import {
   eliminarServicioService,
   actualizarNegocioService,
   eliminarNegocioService,
+  crearNegocioConResponsableService,
   actualizarSucursalService,
   eliminarSucursalService,
   listarNegociosAdminService,
+  crearSolicitudNegocioService,
+  listarSolicitudesNegocioService,
+  aprobarSolicitudNegocioService,
+  rechazarSolicitudNegocioService,
 } from "../services/negocios.service.js";
 import { usuariosService } from "../services/usuarios.service.js";
 import { idParamsSchema, sucursalParamsSchema } from "../schemas/common.js";
+import {
+  crearSolicitudNegocioSchema,
+  actualizarEstadoSolicitudSchema,
+} from "../schemas/negocios.schemas";
 
 // Crear usuarios
 export const crearUsuarioHandler = async (
@@ -51,21 +61,15 @@ export const crearUsuarioHandler = async (
   return reply.status(201).send(data);
 };
 
-// Crear negocios
+// Crear negocios (obligatorio asociar un usuario responsable)
 export const crearNegocioHandler = async (
   request: FastifyRequest,
   reply: FastifyReply,
 ) => {
-  const { nombre, slug } = validarCuerpo(crearNegocioSchema, request.body);
-  const { data, error } = await supabase
-    .from("negocios")
-    .insert([{ nombre, slug }])
-    .select()
-    .single();
-
-  if (error) throw new AppError(400, "No se pudo crear el negocio.");
+  const datos = validarCuerpo(crearNegocioSchema, request.body);
+  const negocio = await crearNegocioConResponsableService(datos);
   await invalidar(CLAVES.sucursales, CLAVES.negociosAdmin);
-  return reply.status(201).send(data);
+  return reply.status(201).send(negocio);
 };
 
 // Registrar una Sucursal
@@ -280,13 +284,19 @@ export const actualizarNegocioHandler = async (
   return reply.status(200).send(actualizado);
 };
 
-// Elimina un negocio (solo superadmin) — soft delete
+// Elimina un negocio (solo superadmin) — soft delete por defecto, hard delete con ?permanente=true
 export const eliminarNegocioHandler = async (
   request: FastifyRequest,
   reply: FastifyReply,
 ) => {
   const { id } = validarParams(idParamsSchema, request.params);
-  const resultado = await eliminarNegocioService(id);
+  const { permanente } = validarCuerpo(
+    z.object({
+      permanente: z.union([z.literal("true"), z.literal("false")]).optional(),
+    }),
+    request.query as unknown,
+  );
+  const resultado = await eliminarNegocioService(id, permanente === "true");
   return reply.status(200).send(resultado);
 };
 
@@ -308,5 +318,57 @@ export const eliminarSucursalHandler = async (
 ) => {
   const { id } = validarParams(idParamsSchema, request.params);
   const resultado = await eliminarSucursalService(id);
+  return reply.status(200).send(resultado);
+};
+
+// --- Solicitudes de negocio ---
+
+// Crear una solicitud de negocio (usuario autenticado)
+export const crearSolicitudNegocioHandler = async (
+  request: FastifyRequest,
+  reply: FastifyReply,
+) => {
+  const datos = validarCuerpo(crearSolicitudNegocioSchema, request.body);
+  const solicitud = await crearSolicitudNegocioService(
+    request.usuario!.id,
+    datos,
+  );
+  return reply.status(201).send(solicitud);
+};
+
+// Listar todas las solicitudes (solo superadmin)
+export const listarSolicitudesNegocioHandler = async (
+  request: FastifyRequest,
+  reply: FastifyReply,
+) => {
+  const solicitudes = await listarSolicitudesNegocioService();
+  return reply.status(200).send(solicitudes);
+};
+
+// Aprobar una solicitud (solo superadmin)
+export const aprobarSolicitudNegocioHandler = async (
+  request: FastifyRequest,
+  reply: FastifyReply,
+) => {
+  const { id } = validarParams(idParamsSchema, request.params);
+  const resultado = await aprobarSolicitudNegocioService(id);
+  await invalidar(CLAVES.negociosAdmin, CLAVES.sucursales);
+  return reply.status(200).send(resultado);
+};
+
+// Rechazar una solicitud (solo superadmin)
+export const rechazarSolicitudNegocioHandler = async (
+  request: FastifyRequest,
+  reply: FastifyReply,
+) => {
+  const { id } = validarParams(idParamsSchema, request.params);
+  const campos = validarCuerpo(actualizarEstadoSolicitudSchema, request.body);
+  if (campos.estado !== "rechazada") {
+    throw new AppError(400, "Estado inválido para rechazo.");
+  }
+  const resultado = await rechazarSolicitudNegocioService(
+    id,
+    campos.motivo_rechazo,
+  );
   return reply.status(200).send(resultado);
 };

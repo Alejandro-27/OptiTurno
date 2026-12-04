@@ -34,6 +34,9 @@ const AdminProfile = lazy(() => import("./components/AdminProfile"));
 const AdminTeam = lazy(() => import("./components/AdminTeam"));
 const AdminNegocios = lazy(() => import("./components/AdminNegocios"));
 const OnboardingWizard = lazy(() => import("./components/OnboardingWizard"));
+const SolicitarNegocioForm = lazy(
+  () => import("./components/SolicitarNegocioForm"),
+);
 
 const RUTA_DE_TAB: Record<string, string> = {
   dashboard: "/admin",
@@ -84,6 +87,7 @@ function SoloAdminConNegocio() {
 
 export default function App() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   // SEO dinámico + telemetría (GA4 silencioso en localhost / sin var configurada)
   useSEO(pathname);
@@ -175,6 +179,21 @@ export default function App() {
               }
             />
             <Route path="/confirmacion" element={<ConfirmacionView />} />
+            <Route
+              path="/solicitar-negocio"
+              element={
+                <PaginaCliente
+                  titulo="Solicitar OptiTurno para mi comercio"
+                  subtitulo="Regístrate como responsable de un nuevo negocio en la plataforma."
+                >
+                  <SolicitarNegocioForm
+                    abierto={true}
+                    onCerrar={() => navigate("/reservar")}
+                    onEnviado={() => navigate("/reservar")}
+                  />
+                </PaginaCliente>
+              }
+            />
           </Route>
 
           {/* Panel Admin */}

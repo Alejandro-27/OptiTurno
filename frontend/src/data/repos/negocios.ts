@@ -5,6 +5,8 @@ import type {
   ActualizarNegocioInputDTO,
   CrearSucursalInputDTO,
   ActualizarSucursalInputDTO,
+  SolicitudNegocioDTO,
+  CrearSolicitudNegocioInputDTO,
 } from "../../api/dto";
 import {
   listarNegocios as listarNegociosApi,
@@ -15,6 +17,10 @@ import {
   actualizarSucursal as actualizarSucursalApi,
   eliminarSucursal as eliminarSucursalApi,
   listarUsuariosNegocio as listarUsuariosNegocioApi,
+  crearSolicitudNegocio as crearSolicitudNegocioApi,
+  listarSolicitudesNegocio as listarSolicitudesNegocioApi,
+  aprobarSolicitudNegocio as aprobarSolicitudNegocioApi,
+  rechazarSolicitudNegocio as rechazarSolicitudNegocioApi,
 } from "../../api/negocios.api";
 
 export interface NegociosRepositorio {
@@ -24,7 +30,7 @@ export interface NegociosRepositorio {
     id: string,
     input: ActualizarNegocioInputDTO,
   ): Promise<NegocioAdminDTO>;
-  eliminarNegocio(id: string): Promise<void>;
+  eliminarNegocio(id: string, permanente?: boolean): Promise<void>;
   crearSucursal(input: CrearSucursalInputDTO): Promise<SucursalAdminDTO>;
   actualizarSucursal(
     id: string,
@@ -34,6 +40,19 @@ export interface NegociosRepositorio {
   listarUsuariosNegocio(
     negocioId: string,
   ): Promise<Array<{ id: string; nombre: string; email: string; rol: string }>>;
+  // Solicitudes de negocio
+  crearSolicitudNegocio(
+    input: CrearSolicitudNegocioInputDTO,
+  ): Promise<SolicitudNegocioDTO>;
+  listarSolicitudesNegocio(): Promise<SolicitudNegocioDTO[]>;
+  aprobarSolicitudNegocio(id: string): Promise<{
+    negocio: { id: string; nombre: string; slug: string };
+    sucursal: { id: string; nombre: string };
+  }>;
+  rechazarSolicitudNegocio(
+    id: string,
+    motivo_rechazo?: string,
+  ): Promise<{ id: string; estado: string }>;
 }
 
 const NEGOCIOS_MOCK: NegocioAdminDTO[] = [
@@ -117,13 +136,48 @@ export const negociosRepositorioMock: NegociosRepositorio = {
       sucursales: negocio.sucursales.map((s) => ({ ...s })),
     };
   },
-  async eliminarNegocio(id) {
+  async eliminarNegocio(id, permanente = false) {
     const negocio = NEGOCIOS_MOCK.find((n) => n.id === id);
     if (!negocio) throw new Error("El negocio no existe.");
+    if (permanente) {
+      const index = NEGOCIOS_MOCK.findIndex((n) => n.id === id);
+      NEGOCIOS_MOCK.splice(index, 1);
+      return;
+    }
     negocio.activo = false;
     negocio.sucursales.forEach((s) => {
       s.activo = false;
     });
+  },
+  // Mock de solicitudes (vacías por defecto)
+  async crearSolicitudNegocio(input) {
+    const solicitud: SolicitudNegocioDTO = {
+      id: uuid(),
+      usuario_id: "usr-mock",
+      nombre_negocio: input.nombre_negocio,
+      slug_sugerido: input.slug_sugerido,
+      telefono: input.telefono ?? null,
+      direccion_sede: input.direccion_sede ?? null,
+      descripcion: input.descripcion ?? null,
+      estado: "pendiente",
+      motivo_rechazo: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      usuarios: null,
+    };
+    return solicitud;
+  },
+  async listarSolicitudesNegocio() {
+    return [];
+  },
+  async aprobarSolicitudNegocio(id) {
+    return {
+      negocio: { id, nombre: "Negocio aprobado (mock)", slug: "negocio-mock" },
+      sucursal: { id: uuid(), nombre: "Sede Principal (mock)" },
+    };
+  },
+  async rechazarSolicitudNegocio(_id, _motivo_rechazo) {
+    return { id: _id, estado: "rechazada" };
   },
   async crearSucursal(input) {
     const negocio = NEGOCIOS_MOCK.find((n) => n.id === input.negocio_id);
@@ -188,8 +242,8 @@ export const negociosRepositorioApi: NegociosRepositorio = {
   async actualizarNegocio(id, input) {
     return actualizarNegocioApi(id, input);
   },
-  async eliminarNegocio(id) {
-    return eliminarNegocioApi(id);
+  async eliminarNegocio(id, permanente = false) {
+    return eliminarNegocioApi(id, permanente);
   },
   async crearSucursal(input) {
     return crearSucursalApi(input);
@@ -202,5 +256,17 @@ export const negociosRepositorioApi: NegociosRepositorio = {
   },
   async listarUsuariosNegocio(negocioId) {
     return listarUsuariosNegocioApi(negocioId);
+  },
+  async crearSolicitudNegocio(input) {
+    return crearSolicitudNegocioApi(input);
+  },
+  async listarSolicitudesNegocio() {
+    return listarSolicitudesNegocioApi();
+  },
+  async aprobarSolicitudNegocio(id) {
+    return aprobarSolicitudNegocioApi(id);
+  },
+  async rechazarSolicitudNegocio(id, motivo_rechazo) {
+    return rechazarSolicitudNegocioApi(id, motivo_rechazo);
   },
 };

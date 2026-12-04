@@ -13,6 +13,8 @@ import type {
   ActualizarNegocioInputDTO,
   CrearSucursalInputDTO,
   ActualizarSucursalInputDTO,
+  SolicitudNegocioDTO,
+  CrearSolicitudNegocioInputDTO,
 } from "./dto";
 import { ApiError } from "./dto";
 
@@ -127,7 +129,7 @@ export const listarNegocios = async (): Promise<NegocioAdminDTO[]> => {
   return data;
 };
 
-// Crea un negocio nuevo (solo superadmin)
+// Crea un negocio nuevo (solo superadmin) — requiere asociar un responsable
 export const crearNegocio = async (
   input: CrearNegocioInputDTO,
 ): Promise<NegocioAdminDTO> => {
@@ -148,8 +150,14 @@ export const actualizarNegocio = async (
 };
 
 // Elimina (soft delete) un negocio y sus sucursales (solo superadmin)
-export const eliminarNegocio = async (id: string): Promise<void> => {
-  await apiClient.delete(`/negocios/${id}`);
+// Si permanente=true, elimina definitivamente de la base de datos
+export const eliminarNegocio = async (
+  id: string,
+  permanente = false,
+): Promise<void> => {
+  await apiClient.delete(`/negocios/${id}`, {
+    params: { permanente: permanente ? "true" : undefined },
+  });
 };
 
 // Crea una sucursal en un negocio (solo superadmin)
@@ -175,4 +183,53 @@ export const actualizarSucursal = async (
 // Elimina (soft delete) una sucursal (solo superadmin)
 export const eliminarSucursal = async (id: string): Promise<void> => {
   await apiClient.delete(`/sucursales/${id}`);
+};
+
+// --- Solicitudes de negocio ---
+
+// Crear una solicitud de negocio (usuario autenticado)
+export const crearSolicitudNegocio = async (
+  input: CrearSolicitudNegocioInputDTO,
+): Promise<SolicitudNegocioDTO> => {
+  const { data } = await apiClient.post<SolicitudNegocioDTO>(
+    "/solicitudes-negocio",
+    input,
+  );
+  return data;
+};
+
+// Listar todas las solicitudes (solo superadmin)
+export const listarSolicitudesNegocio = async (): Promise<
+  SolicitudNegocioDTO[]
+> => {
+  const { data } = await apiClient.get<SolicitudNegocioDTO[]>(
+    "/solicitudes-negocio",
+  );
+  return data;
+};
+
+// Aprobar una solicitud (solo superadmin)
+export const aprobarSolicitudNegocio = async (
+  id: string,
+): Promise<{
+  negocio: { id: string; nombre: string; slug: string };
+  sucursal: { id: string; nombre: string };
+}> => {
+  const { data } = await apiClient.patch(`/solicitudes-negocio/${id}/aprobar`);
+  return data;
+};
+
+// Rechazar una solicitud (solo superadmin)
+export const rechazarSolicitudNegocio = async (
+  id: string,
+  motivo_rechazo?: string,
+): Promise<{ id: string; estado: string }> => {
+  const { data } = await apiClient.patch(
+    `/solicitudes-negocio/${id}/rechazar`,
+    {
+      estado: "rechazada",
+      motivo_rechazo,
+    },
+  );
+  return data;
 };

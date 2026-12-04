@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ShieldAlert, X, Building2 } from "lucide-react";
+import { ShieldAlert, X, Building2, UserPlus, Mail, Lock } from "lucide-react";
 import { actualizarNegocio, crearNegocio } from "../api/negocios.api";
 import type { CrearNegocioInputDTO, NegocioAdminDTO } from "../api/dto";
 import { esErrorInline, mensajeDeError } from "../api/dto";
@@ -33,8 +33,9 @@ function Campo({
   );
 }
 
-// Alta/edición de un negocio (solo superadmin). En alta solo los datos del
-// negocio: la primera sucursal se crea al abrir el negocio expandido.
+// Alta/edición de un negocio (solo superadmin).
+// En alta es obligatorio asociar un usuario responsable (admin_negocio):
+// se puede elegir uno existente o crear la cuenta en el mismo paso.
 export default function AdminNegocioForm({
   abierto,
   negocio,
@@ -49,14 +50,33 @@ export default function AdminNegocioForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Opción de responsable
+  const [opcionResponsable, setOpcionResponsable] = useState<
+    "existente" | "nuevo"
+  >("existente");
+  const [adminUsuarioId, setAdminUsuarioId] = useState("");
+  const [respNombre, setRespNombre] = useState("");
+  const [respEmail, setRespEmail] = useState("");
+  const [respTelefono, setRespTelefono] = useState("");
+  const [respPassword, setRespPassword] = useState("");
+
   useEffect(() => {
     if (!abierto) return;
     setSaving(false);
     setError(null);
     setSlugManual(false);
+    setOpcionResponsable("existente");
+    setAdminUsuarioId("");
+    setRespNombre("");
+    setRespEmail("");
+    setRespTelefono("");
+    setRespPassword("");
     if (negocio) {
       setNombre(negocio.nombre);
       setSlug(negocio.slug);
+      if (negocio.admin_usuario_id) {
+        setAdminUsuarioId(negocio.admin_usuario_id);
+      }
     } else {
       setNombre("");
       setSlug("");
@@ -75,6 +95,19 @@ export default function AdminNegocioForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!nombre.trim() || !slug.trim()) return;
+    if (opcionResponsable === "nuevo") {
+      if (!respNombre.trim() || !respEmail.trim() || !respPassword) {
+        setError(
+          "Para crear un responsable nuevo se requieren nombre, correo y contraseña.",
+        );
+        return;
+      }
+    } else {
+      if (!adminUsuarioId) {
+        setError("Seleccione un usuario responsable o cree uno nuevo.");
+        return;
+      }
+    }
     setError(null);
     setSaving(true);
     try {
@@ -82,6 +115,15 @@ export default function AdminNegocioForm({
         nombre: nombre.trim(),
         slug: slug.trim(),
       };
+      if (opcionResponsable === "existente") {
+        datos.admin_usuario_id = adminUsuarioId;
+      } else {
+        datos.crear_responsable = true;
+        datos.responsable_nombre = respNombre.trim();
+        datos.responsable_email = respEmail.trim();
+        datos.responsable_telefono = respTelefono.trim() || undefined;
+        datos.responsable_password = respPassword;
+      }
       if (negocio) {
         await actualizarNegocio(negocio.id, datos);
         mostrarToast("Negocio actualizado correctamente.", "exito");
@@ -156,6 +198,109 @@ export default function AdminNegocioForm({
                 className={INPUT_CLS}
               />
             </Campo>
+
+            {!esEdicion && (
+              <>
+                <Campo label="Usuario responsable (obligatorio)">
+                  <div className="space-y-2">
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setOpcionResponsable("existente")}
+                        className={`flex-1 py-2 rounded border text-xs font-semibold transition-colors ${
+                          opcionResponsable === "existente"
+                            ? "bg-indigo-600 text-white border-indigo-600"
+                            : "bg-transparent text-slate-600 dark:text-slate-400 border-border-subtle hover:bg-slate-100 dark:hover:bg-slate-800"
+                        }`}
+                      >
+                        Usuario existente
+                      </button>
+                      <button
+                        onClick={() => setOpcionResponsable("nuevo")}
+                        className={`flex-1 py-2 rounded border text-xs font-semibold transition-colors ${
+                          opcionResponsable === "nuevo"
+                            ? "bg-indigo-600 text-white border-indigo-600"
+                            : "bg-transparent text-slate-600 dark:text-slate-400 border-border-subtle hover:bg-slate-100 dark:hover:bg-slate-800"
+                        }`}
+                      >
+                        <UserPlus size={14} />
+                        Crear cuenta
+                      </button>
+                    </div>
+
+                    {opcionResponsable === "existente" && (
+                      <div className="space-y-2">
+                        <label className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+                          ID de usuario responsable
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="UUID del usuario admin_negocio"
+                          value={adminUsuarioId}
+                          onChange={(e) => setAdminUsuarioId(e.target.value)}
+                          className={INPUT_CLS}
+                        />
+                        <p className="text-[10px] text-slate-400 dark:text-slate-500">
+                          El usuario debe tener rol admin_negocio.
+                        </p>
+                      </div>
+                    )}
+
+                    {opcionResponsable === "nuevo" && (
+                      <div className="space-y-2">
+                        <Campo label="Nombre completo">
+                          <input
+                            type="text"
+                            placeholder="Ej. María García"
+                            value={respNombre}
+                            onChange={(e) => setRespNombre(e.target.value)}
+                            className={INPUT_CLS}
+                          />
+                        </Campo>
+                        <Campo label="Correo electrónico">
+                          <div className="relative">
+                            <Mail
+                              size={14}
+                              className="absolute left-3 top-3 text-slate-400"
+                            />
+                            <input
+                              type="email"
+                              placeholder="ej: maria@negocio.com"
+                              value={respEmail}
+                              onChange={(e) => setRespEmail(e.target.value)}
+                              className={`${INPUT_CLS} pl-10`}
+                            />
+                          </div>
+                        </Campo>
+                        <Campo label="Teléfono (opcional)">
+                          <input
+                            type="text"
+                            placeholder="Ej. 3101234567"
+                            value={respTelefono}
+                            onChange={(e) => setRespTelefono(e.target.value)}
+                            className={INPUT_CLS}
+                          />
+                        </Campo>
+                        <Campo label="Contraseña inicial (mín. 6 caracteres)">
+                          <div className="relative">
+                            <Lock
+                              size={14}
+                              className="absolute left-3 top-3 text-slate-400"
+                            />
+                            <input
+                              type="password"
+                              placeholder="••••••"
+                              value={respPassword}
+                              onChange={(e) => setRespPassword(e.target.value)}
+                              className={INPUT_CLS}
+                            />
+                          </div>
+                        </Campo>
+                      </div>
+                    )}
+                  </div>
+                </Campo>
+              </>
+            )}
           </form>
         </div>
 

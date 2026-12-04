@@ -18,6 +18,10 @@ import {
   obtenerMiSucursalHandler,
   listarUsuariosNegocioHandler,
   listarNegociosHandler,
+  crearSolicitudNegocioHandler,
+  listarSolicitudesNegocioHandler,
+  aprobarSolicitudNegocioHandler,
+  rechazarSolicitudNegocioHandler,
 } from "../controllers/negocios.controller.js";
 import {
   verificarAutenticacion,
@@ -81,6 +85,26 @@ export const negociosRoutes = async (fastify: FastifyInstance) => {
       preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])],
     },
     eliminarNegocioHandler,
+  );
+  fastify.post(
+    "/solicitudes-negocio",
+    { preHandler: [verificarAutenticacion] },
+    crearSolicitudNegocioHandler,
+  );
+  fastify.get(
+    "/solicitudes-negocio",
+    { preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])] },
+    listarSolicitudesNegocioHandler,
+  );
+  fastify.patch(
+    "/solicitudes-negocio/:id/aprobar",
+    { preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])] },
+    aprobarSolicitudNegocioHandler,
+  );
+  fastify.patch(
+    "/solicitudes-negocio/:id/rechazar",
+    { preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])] },
+    rechazarSolicitudNegocioHandler,
   );
   fastify.post(
     "/sucursales",
