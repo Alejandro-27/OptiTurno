@@ -380,17 +380,42 @@ export const eliminarServicioService = async (servicioId: string) => {
 };
 
 // Lista todos los negocios con sus sucursales (panel del superadmin)
-export const listarNegociosAdminService = async () =>
+// admin_negocio solo ve su propio negocio (filtrado por admin_usuario_id).
+// Paginación: page (default 1) y limit (default 20).
+export const listarNegociosAdminService = async (
+  pagina = 1,
+  limite = 20,
+  usuarioId?: string,
+  rol?: string,
+) =>
   leerConCache(CLAVES.negociosAdmin, 300, async () => {
-    const { data, error } = await supabase
+    let query = supabase
       .from("negocios")
       .select(
         "id, nombre, slug, categoria, activo, admin_usuario_id, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
+        { count: "exact" },
       )
       .order("nombre", { ascending: true });
 
+    // admin_negocio: solo su propio negocio
+    if (rol === "admin_negocio" && usuarioId) {
+      query = query.eq("admin_usuario_id", usuarioId);
+    }
+
+    const from = (pagina - 1) * limite;
+    const to = from + limite - 1;
+    query = query.range(from, to);
+
+    const { data, error, count } = await query;
+
     if (error) throw error;
-    return data || [];
+    return {
+      datos: data || [],
+      total: count ?? 0,
+      pagina,
+      limite,
+      paginas: Math.ceil((count ?? 0) / limite),
+    };
   });
 
 // Obtiene un negocio por id. admin_negocio solo puede leer el suyo propio.
@@ -735,6 +760,7 @@ export const listarSolicitudesNegocioService = async () => {
       usuarios:usuario_id (id, nombre, email, telefono, rol)
     `,
     )
+    .eq("estado", "pendiente")
     .order("created_at", { ascending: false });
 
   if (error) throw error;

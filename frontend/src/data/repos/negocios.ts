@@ -1,5 +1,6 @@
 import type {
   NegocioAdminDTO,
+  NegociosListResponse,
   SucursalAdminDTO,
   CrearNegocioInputDTO,
   ActualizarNegocioInputDTO,
@@ -25,7 +26,7 @@ import {
 } from "../../api/negocios.api";
 
 export interface NegociosRepositorio {
-  listarNegocios(): Promise<NegocioAdminDTO[]>;
+  listarNegocios(): Promise<NegociosListResponse>;
   obtenerNegocioPorId(id: string): Promise<NegocioAdminDTO>;
   crearNegocio(input: CrearNegocioInputDTO): Promise<NegocioAdminDTO>;
   actualizarNegocio(
@@ -113,10 +114,17 @@ const uuid = () =>
 
 export const negociosRepositorioMock: NegociosRepositorio = {
   async listarNegocios() {
-    return NEGOCIOS_MOCK.map((n) => ({
+    const datos = NEGOCIOS_MOCK.map((n) => ({
       ...n,
       sucursales: n.sucursales.map((s) => ({ ...s })),
     }));
+    return {
+      datos,
+      total: datos.length,
+      pagina: 1,
+      limite: datos.length,
+      paginas: 1,
+    };
   },
   async crearNegocio(input) {
     const negocio: NegocioAdminDTO = {

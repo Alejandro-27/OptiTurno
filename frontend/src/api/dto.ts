@@ -308,6 +308,15 @@ export interface NegocioAdminDTO {
   sucursales: SucursalAdminDTO[];
 }
 
+// Respuesta paginada de listado de negocios (GET /negocios?page=&limit=)
+export interface NegociosListResponse {
+  datos: NegocioAdminDTO[];
+  total: number;
+  pagina: number;
+  limite: number;
+  paginas: number;
+}
+
 export interface CrearNegocioInputDTO {
   nombre: string;
   slug: string;

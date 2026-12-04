@@ -70,7 +70,10 @@ export const negociosRoutes = async (fastify: FastifyInstance) => {
   fastify.get(
     "/negocios",
     {
-      preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])],
+      preHandler: [
+        verificarAutenticacion,
+        permitirRoles(["admin_negocio", "superadmin"]),
+      ],
     },
     listarNegociosHandler,
   );

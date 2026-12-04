@@ -117,7 +117,8 @@ export default function AdminNegocios() {
     try {
       setCargando(true);
       const data = await repositorios.negocios.listarNegocios();
-      setNegocios(data);
+      const lista = Array.isArray(data) ? data : data.datos;
+      setNegocios(lista);
       setErrorText(null);
     } catch (err) {
       if (esErrorInline(err)) {

@@ -241,11 +241,35 @@ export const ejecutarSeederHandler = async (
 
 // Lista usuarios de un negocio (admin_negocio del negocio o superadmin)
 // Lista todos los negocios con sus sucursales (solo superadmin)
+// admin_negocio ve solo su propio negocio. Soporta paginación: ?page=&limit=
 export const listarNegociosHandler = async (
   request: FastifyRequest,
   reply: FastifyReply,
 ) => {
-  const negocios = await listarNegociosAdminService();
+  const { page, limite } = validarCuerpo(
+    z.object({
+      page: z
+        .string()
+        .regex(/^\d+$/)
+        .optional()
+        .transform((val) => (val ? Number(val) : 1)),
+      limite: z
+        .string()
+        .regex(/^\d+$/)
+        .optional()
+        .transform((val) => (val ? Number(val) : 20)),
+    }),
+    request.query as unknown,
+  );
+  const pagina = page ?? 1;
+  const limiteNum = limite ?? 20;
+  const esAdminNegocio = request.usuario!.rol === "admin_negocio";
+  const negocios = await listarNegociosAdminService(
+    pagina,
+    limiteNum,
+    esAdminNegocio ? request.usuario!.id : undefined,
+    request.usuario!.rol,
+  );
   return reply.status(200).send(negocios);
 };
 

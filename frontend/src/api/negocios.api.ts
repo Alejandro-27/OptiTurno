@@ -8,6 +8,7 @@ import type {
   OnboardingNegocioResultado,
   MiNegocioDTO,
   NegocioAdminDTO,
+  NegociosListResponse,
   SucursalAdminDTO,
   CrearNegocioInputDTO,
   ActualizarNegocioInputDTO,
@@ -123,9 +124,10 @@ export const listarUsuariosNegocio = async (
 
 // --- CRUD superadmin ---
 
-// Lista todos los negocios con sus sucursales (solo superadmin)
-export const listarNegocios = async (): Promise<NegocioAdminDTO[]> => {
-  const { data } = await apiClient.get<NegocioAdminDTO[]>("/negocios");
+// Lista todos los negocios con sus sucursales (superadmin ve todos, admin_negocio ve el suyo)
+// Soporta paginación: ?page=&limit=
+export const listarNegocios = async (): Promise<NegociosListResponse> => {
+  const { data } = await apiClient.get<NegociosListResponse>("/negocios");
   return data;
 };
 
