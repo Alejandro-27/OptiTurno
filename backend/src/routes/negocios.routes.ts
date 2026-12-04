@@ -7,6 +7,7 @@ import {
   crearNegocioHandler,
   actualizarNegocioHandler,
   eliminarNegocioHandler,
+  obtenerNegocioPorIdHandler,
   crearServicioHandler,
   crearSucursalHandler,
   actualizarSucursalHandler,
@@ -27,6 +28,7 @@ import {
   verificarAutenticacion,
   permitirRoles,
 } from "../middlewares/auth.middleware.js";
+import { verificarNegocioActivo } from "../middlewares/negocio-activo.middleware.js";
 
 export const negociosRoutes = async (fastify: FastifyInstance) => {
   // Catálogos públicos para armar la interfaz en el frontend
@@ -72,6 +74,17 @@ export const negociosRoutes = async (fastify: FastifyInstance) => {
     },
     listarNegociosHandler,
   );
+  fastify.get(
+    "/negocios/:id",
+    {
+      preHandler: [
+        verificarAutenticacion,
+        permitirRoles(["admin_negocio", "superadmin"]),
+        verificarNegocioActivo,
+      ],
+    },
+    obtenerNegocioPorIdHandler,
+  );
   fastify.put(
     "/negocios/:id",
     {
@@ -109,21 +122,33 @@ export const negociosRoutes = async (fastify: FastifyInstance) => {
   fastify.post(
     "/sucursales",
     {
-      preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])],
+      preHandler: [
+        verificarAutenticacion,
+        permitirRoles(["superadmin"]),
+        verificarNegocioActivo,
+      ],
     },
     crearSucursalHandler,
   );
   fastify.put(
     "/sucursales/:id",
     {
-      preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])],
+      preHandler: [
+        verificarAutenticacion,
+        permitirRoles(["superadmin"]),
+        verificarNegocioActivo,
+      ],
     },
     actualizarSucursalHandler,
   );
   fastify.delete(
     "/sucursales/:id",
     {
-      preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])],
+      preHandler: [
+        verificarAutenticacion,
+        permitirRoles(["superadmin"]),
+        verificarNegocioActivo,
+      ],
     },
     eliminarSucursalHandler,
   );
@@ -133,6 +158,7 @@ export const negociosRoutes = async (fastify: FastifyInstance) => {
       preHandler: [
         verificarAutenticacion,
         permitirRoles(["admin_negocio", "superadmin"]),
+        verificarNegocioActivo,
       ],
     },
     crearServicioHandler,
@@ -143,6 +169,7 @@ export const negociosRoutes = async (fastify: FastifyInstance) => {
       preHandler: [
         verificarAutenticacion,
         permitirRoles(["admin_negocio", "superadmin"]),
+        verificarNegocioActivo,
       ],
     },
     actualizarServicioHandler,
@@ -153,6 +180,7 @@ export const negociosRoutes = async (fastify: FastifyInstance) => {
       preHandler: [
         verificarAutenticacion,
         permitirRoles(["admin_negocio", "superadmin"]),
+        verificarNegocioActivo,
       ],
     },
     eliminarServicioHandler,

@@ -43,6 +43,13 @@ function Campo({
 // Formulario para que un usuario autenticado solicite que su comercio
 // use OptiTurno. El superadmin revisará y aprobará/rechazará la solicitud.
 // Requiere sesión de usuario; si no hay, redirige a login/registro primero.
+const CATEGORIAS_PREDEFINIDAS = [
+  "Estética & Barberías",
+  "Salud & Spa",
+  "Clínicas Dentales",
+  "Consultorios Médicos",
+];
+
 export default function SolicitarNegocioForm({
   abierto,
   onCerrar,
@@ -56,6 +63,9 @@ export default function SolicitarNegocioForm({
   const [error, setError] = useState<string | null>(null);
   const [nombreNegocio, setNombreNegocio] = useState("");
   const [slugSugerido, setSlugSugerido] = useState("");
+  const [categoria, setCategoria] = useState("");
+  const [categoriaCustom, setCategoriaCustom] = useState("");
+  const [showCustomCategory, setShowCustomCategory] = useState(false);
   const [telefono, setTelefono] = useState("");
   const [direccionSede, setDireccionSede] = useState("");
   const [descripcion, setDescripcion] = useState("");
@@ -113,6 +123,10 @@ export default function SolicitarNegocioForm({
       const datos: CrearSolicitudNegocioInputDTO = {
         nombre_negocio: nombreNegocio.trim(),
         slug_sugerido: slugSugerido.trim(),
+        categoria:
+          categoria === "Otra (especificar)" && categoriaCustom.trim()
+            ? categoriaCustom.trim()
+            : categoria || null,
         telefono: telefono.trim() || undefined,
         direccion_sede: direccionSede.trim() || undefined,
         descripcion: descripcion.trim() || undefined,
@@ -165,6 +179,46 @@ export default function SolicitarNegocioForm({
             onSubmit={handleSubmit}
             className="mt-6 space-y-4"
           >
+            <Campo label="Categoría Comercial">
+              <div className="relative">
+                <select
+                  value={categoria || ""}
+                  onChange={(e) => {
+                    setCategoria(e.target.value);
+                    if (e.target.value === "Otra (especificar)") {
+                      setShowCustomCategory(true);
+                    } else {
+                      setShowCustomCategory(false);
+                      setCategoriaCustom("");
+                    }
+                  }}
+                  className={INPUT_CLS}
+                >
+                  <option value="">Seleccionar categoría</option>
+                  {CATEGORIAS_PREDEFINIDAS.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                  <option value="Otra (especificar)">Otra (especificar)</option>
+                </select>
+                {showCustomCategory && (
+                  <input
+                    type="text"
+                    value={categoriaCustom}
+                    onChange={(e) => setCategoriaCustom(e.target.value)}
+                    placeholder="Escribe tu categoría..."
+                    className={INPUT_CLS}
+                    style={{ marginTop: "0.5rem" }}
+                  />
+                )}
+              </div>
+              <p className="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5">
+                Selecciona una categoría existente o elige "Otra" para escribir
+                una personalizada.
+              </p>
+            </Campo>
+
             <Campo label="Nombre del negocio">
               <input
                 type="text"

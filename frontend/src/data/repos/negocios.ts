@@ -13,6 +13,7 @@ import {
   crearNegocio as crearNegocioApi,
   actualizarNegocio as actualizarNegocioApi,
   eliminarNegocio as eliminarNegocioApi,
+  obtenerNegocioPorId as obtenerNegocioPorIdApi,
   crearSucursal as crearSucursalApi,
   actualizarSucursal as actualizarSucursalApi,
   eliminarSucursal as eliminarSucursalApi,
@@ -25,6 +26,7 @@ import {
 
 export interface NegociosRepositorio {
   listarNegocios(): Promise<NegocioAdminDTO[]>;
+  obtenerNegocioPorId(id: string): Promise<NegocioAdminDTO>;
   crearNegocio(input: CrearNegocioInputDTO): Promise<NegocioAdminDTO>;
   actualizarNegocio(
     id: string,
@@ -60,6 +62,7 @@ const NEGOCIOS_MOCK: NegocioAdminDTO[] = [
     id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     nombre: "Barbería El Elegante",
     slug: "barberia-el-elegante",
+    categoria: "Estética & Barberías",
     activo: true,
     admin_usuario_id: "11111111-1111-1111-1111-111111111111",
     sucursales: [
@@ -85,6 +88,7 @@ const NEGOCIOS_MOCK: NegocioAdminDTO[] = [
     id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaab",
     nombre: "Spa Relax & Wellness",
     slug: "spa-relax",
+    categoria: "Salud & Spa",
     activo: true,
     admin_usuario_id: null,
     sucursales: [
@@ -119,6 +123,7 @@ export const negociosRepositorioMock: NegociosRepositorio = {
       id: uuid(),
       nombre: input.nombre,
       slug: input.slug,
+      categoria: input.categoria ?? null,
       activo: true,
       admin_usuario_id: null,
       sucursales: [],
@@ -126,11 +131,20 @@ export const negociosRepositorioMock: NegociosRepositorio = {
     NEGOCIOS_MOCK.push(negocio);
     return { ...negocio, sucursales: [] };
   },
+  async obtenerNegocioPorId(id) {
+    const negocio = NEGOCIOS_MOCK.find((n) => n.id === id);
+    if (!negocio) throw new Error("El negocio no existe.");
+    return {
+      ...negocio,
+      sucursales: negocio.sucursales.map((s) => ({ ...s })),
+    };
+  },
   async actualizarNegocio(id, input) {
     const negocio = NEGOCIOS_MOCK.find((n) => n.id === id);
     if (!negocio) throw new Error("El negocio no existe.");
     if (input.nombre !== undefined) negocio.nombre = input.nombre;
     if (input.slug !== undefined) negocio.slug = input.slug;
+    if (input.categoria !== undefined) negocio.categoria = input.categoria;
     return {
       ...negocio,
       sucursales: negocio.sucursales.map((s) => ({ ...s })),
@@ -156,6 +170,7 @@ export const negociosRepositorioMock: NegociosRepositorio = {
       usuario_id: "usr-mock",
       nombre_negocio: input.nombre_negocio,
       slug_sugerido: input.slug_sugerido,
+      categoria: input.categoria ?? null,
       telefono: input.telefono ?? null,
       direccion_sede: input.direccion_sede ?? null,
       descripcion: input.descripcion ?? null,
@@ -238,6 +253,9 @@ export const negociosRepositorioApi: NegociosRepositorio = {
   },
   async crearNegocio(input) {
     return crearNegocioApi(input);
+  },
+  async obtenerNegocioPorId(id) {
+    return obtenerNegocioPorIdApi(id);
   },
   async actualizarNegocio(id, input) {
     return actualizarNegocioApi(id, input);

@@ -112,6 +112,7 @@ export const disponibilidadSemanalSchema = z
 export const crearSolicitudNegocioSchema = z.object({
   nombre_negocio: z.string().trim().min(2),
   slug_sugerido: z.string().trim().min(2),
+  categoria: z.string().trim().min(2).optional(),
   telefono: z.string().trim().optional(),
   direccion_sede: z.string().trim().optional(),
   descripcion: z.string().trim().optional(),

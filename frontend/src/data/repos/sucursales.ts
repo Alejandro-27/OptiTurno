@@ -28,6 +28,7 @@ const NEGOCIO_PRINCIPAL: MiNegocioDTO = {
   id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
   nombre: "Barbería El Elegante",
   slug: "barberia-el-elegante",
+  categoria: "Estética & Barberías",
   admin_usuario_id: "11111111-1111-1111-1111-111111111111",
   sucursales: [SUCURSAL_PRINCIPAL],
 };

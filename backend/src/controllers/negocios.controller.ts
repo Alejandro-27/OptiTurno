@@ -30,6 +30,7 @@ import {
   actualizarSucursalService,
   eliminarSucursalService,
   listarNegociosAdminService,
+  obtenerNegocioPorIdService,
   crearSolicitudNegocioService,
   listarSolicitudesNegocioService,
   aprobarSolicitudNegocioService,
@@ -246,6 +247,16 @@ export const listarNegociosHandler = async (
 ) => {
   const negocios = await listarNegociosAdminService();
   return reply.status(200).send(negocios);
+};
+
+// Obtiene un negocio por su id (admin_negocio solo el suyo, superadmin cualquier)
+export const obtenerNegocioPorIdHandler = async (
+  request: FastifyRequest,
+  reply: FastifyReply,
+) => {
+  const { id } = validarParams(idParamsSchema, request.params);
+  const negocio = await obtenerNegocioPorIdService(id, request.usuario!);
+  return reply.status(200).send(negocio);
 };
 
 export const listarUsuariosNegocioHandler = async (

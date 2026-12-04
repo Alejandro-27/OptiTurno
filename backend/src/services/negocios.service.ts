@@ -385,7 +385,7 @@ export const listarNegociosAdminService = async () =>
     const { data, error } = await supabase
       .from("negocios")
       .select(
-        "id, nombre, slug, activo, admin_usuario_id, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
+        "id, nombre, slug, categoria, activo, admin_usuario_id, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
       )
       .order("nombre", { ascending: true });
 
@@ -393,12 +393,45 @@ export const listarNegociosAdminService = async () =>
     return data || [];
   });
 
+// Obtiene un negocio por id. admin_negocio solo puede leer el suyo propio.
+export const obtenerNegocioPorIdService = async (
+  negocioId: string,
+  usuario: { id: string; rol: string; sucursal_id: string | null },
+) => {
+  const { data, error } = await supabase
+    .from("negocios")
+    .select(
+      "id, nombre, slug, categoria, activo, admin_usuario_id, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
+    )
+    .eq("id", negocioId)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) {
+    throw { status: 404, message: "El negocio no existe." };
+  }
+
+  // admin_negocio: solo puede leer su propio negocio (vía admin_usuario_id o sucursal)
+  if (usuario.rol === "admin_negocio") {
+    const esAdminDelNegocio = data.admin_usuario_id === usuario.id;
+    const tieneSucursalDelNegocio = Array.isArray(data.sucursales)
+      ? data.sucursales.some((s) => (s as { activo?: boolean }).activo === true)
+      : false;
+    if (!esAdminDelNegocio && !tieneSucursalDelNegocio) {
+      throw { status: 403, message: "No tienes acceso a este negocio." };
+    }
+  }
+
+  return data;
+};
+
 // Actualiza un negocio (solo superadmin)
 export const actualizarNegocioService = async (
   negocioId: string,
   campos: {
     nombre?: string;
     slug?: string;
+    categoria?: string;
   },
 ) => {
   if (Object.keys(campos).length === 0) {
@@ -410,7 +443,7 @@ export const actualizarNegocioService = async (
     .update(campos)
     .eq("id", negocioId)
     .select(
-      "id, nombre, slug, admin_usuario_id, activo, created_at, updated_at",
+      "id, nombre, slug, categoria, admin_usuario_id, activo, created_at, updated_at",
     )
     .maybeSingle();
 
@@ -482,11 +515,31 @@ export const eliminarNegocioService = async (
       }
     }
 
-    // 3. Desvincular el admin_usuario_id del negocio (no se borra el usuario por si tiene otros roles)
+    // 3. Degradar el admin_usuario_id y empleados de este negocio a 'cliente'
+    //    (no quedan cuentas huérfanas con rol administrativo sin negocio)
+    if (sucursalIds.length > 0) {
+      const { data: usuariosNegocio } = await supabase
+        .from("usuarios")
+        .select("id")
+        .in("sucursal_id", sucursalIds)
+        .in("rol", ["admin_negocio", "empleado"]);
+
+      if (usuariosNegocio && usuariosNegocio.length > 0) {
+        await supabase
+          .from("usuarios")
+          .update({ rol: "cliente", sucursal_id: null })
+          .in(
+            "id",
+            usuariosNegocio.map((u) => u.id),
+          );
+      }
+    }
+
+    // También degradar el admin_usuario_id directo del negocio si existe
     if (negocio.admin_usuario_id) {
       await supabase
         .from("usuarios")
-        .update({ sucursal_id: null })
+        .update({ rol: "cliente", sucursal_id: null })
         .eq("id", negocio.admin_usuario_id)
         .eq("rol", "admin_negocio");
     }
@@ -529,6 +582,7 @@ export const crearNegocioConResponsableService = async (datos: {
   slug: string;
   admin_email?: string;
   admin_usuario_id?: string;
+  categoria?: string;
   crear_responsable?: boolean;
   responsable_nombre?: string;
   responsable_email?: string;
@@ -619,6 +673,7 @@ export const crearNegocioConResponsableService = async (datos: {
       {
         nombre: datos.nombre,
         slug: datos.slug,
+        categoria: datos.categoria || null,
         admin_usuario_id: responsableId,
       },
     ])
@@ -644,6 +699,7 @@ export const crearSolicitudNegocioService = async (
   datos: {
     nombre_negocio: string;
     slug_sugerido: string;
+    categoria?: string;
     telefono?: string;
     direccion_sede?: string;
     descripcion?: string;
@@ -656,6 +712,7 @@ export const crearSolicitudNegocioService = async (
         usuario_id: usuarioId,
         nombre_negocio: datos.nombre_negocio,
         slug_sugerido: datos.slug_sugerido,
+        categoria: datos.categoria || null,
         telefono: datos.telefono || null,
         direccion_sede: datos.direccion_sede || null,
         descripcion: datos.descripcion || null,
@@ -718,6 +775,7 @@ export const aprobarSolicitudNegocioService = async (solicitudId: string) => {
       {
         nombre: solicitud.nombre_negocio,
         slug: solicitud.slug_sugerido,
+        categoria: solicitud.categoria || null,
         admin_usuario_id: usuarioId,
       },
     ])

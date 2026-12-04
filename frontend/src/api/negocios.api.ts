@@ -137,6 +137,14 @@ export const crearNegocio = async (
   return data;
 };
 
+// Obtiene un negocio por su id (para editar perfil del comercio)
+export const obtenerNegocioPorId = async (
+  id: string,
+): Promise<NegocioAdminDTO> => {
+  const { data } = await apiClient.get<NegocioAdminDTO>(`/negocios/${id}`);
+  return data;
+};
+
 // Actualiza nombre/slug de un negocio (solo superadmin)
 export const actualizarNegocio = async (
   id: string,

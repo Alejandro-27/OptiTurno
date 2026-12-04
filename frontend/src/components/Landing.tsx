@@ -129,7 +129,7 @@ export default function Landing() {
                   className="btn btn-secondary px-6 py-3"
                 >
                   <Store size={14} />
-                  Solicitar permisos para crear un comercio
+                  Solicitar cuenta de comercio
                 </a>
               </div>
 

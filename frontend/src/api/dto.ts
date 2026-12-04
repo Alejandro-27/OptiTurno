@@ -277,6 +277,7 @@ export interface MiNegocioDTO {
   id: string;
   nombre: string;
   slug: string;
+  categoria: string | null;
   admin_usuario_id: string;
   sucursales: Array<{
     id: string;
@@ -301,6 +302,7 @@ export interface NegocioAdminDTO {
   id: string;
   nombre: string;
   slug: string;
+  categoria: string | null;
   activo: boolean;
   admin_usuario_id: string | null;
   sucursales: SucursalAdminDTO[];
@@ -309,6 +311,7 @@ export interface NegocioAdminDTO {
 export interface CrearNegocioInputDTO {
   nombre: string;
   slug: string;
+  categoria?: string;
   // Asociación obligatoria de responsable
   admin_email?: string;
   admin_usuario_id?: string;
@@ -322,6 +325,7 @@ export interface CrearNegocioInputDTO {
 export interface ActualizarNegocioInputDTO {
   nombre?: string;
   slug?: string;
+  categoria?: string;
 }
 
 export interface CrearSucursalInputDTO {
@@ -345,6 +349,7 @@ export interface SolicitudNegocioDTO {
   usuario_id: string;
   nombre_negocio: string;
   slug_sugerido: string;
+  categoria: string | null;
   telefono: string | null;
   direccion_sede: string | null;
   descripcion: string | null;
@@ -364,6 +369,7 @@ export interface SolicitudNegocioDTO {
 export interface CrearSolicitudNegocioInputDTO {
   nombre_negocio: string;
   slug_sugerido: string;
+  categoria?: string;
   telefono?: string;
   direccion_sede?: string;
   descripcion?: string;
