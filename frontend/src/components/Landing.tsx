@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   CalendarX,
@@ -20,6 +20,10 @@ import { trackEvent } from "../utils/analytics";
 export default function Landing() {
   const sesion = useStore((s) => s.sesion);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [redirectAfterAuth, setRedirectAfterAuth] = useState<string | null>(
+    searchParams.get("redirect") || null,
+  );
 
   useEffect(() => {
     if (!sesion) return;
@@ -33,8 +37,28 @@ export default function Landing() {
     navigate(s.usuario.rol === "cliente" ? "/reservar" : "/admin");
   };
 
+  const handleAutenticado = (s: SesionDTO) => {
+    if (redirectAfterAuth) {
+      navigate(redirectAfterAuth);
+      setRedirectAfterAuth(null);
+    } else {
+      irSegunRol(s);
+    }
+  };
+
   const ctaRegistro = (target: string) => {
     trackEvent("cta_click", { ubicacion: target });
+  };
+
+  const irASolicitarComercio = () => {
+    trackEvent("cta_click", { ubicacion: "solicitar-comercio" });
+    if (sesion) {
+      navigate("/solicitar-negocio");
+    } else {
+      setRedirectAfterAuth("/solicitar-negocio");
+      const el = document.getElementById("registro");
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   return (
@@ -101,11 +125,11 @@ export default function Landing() {
                 </Link>
                 <a
                   href="#registro"
-                  onClick={() => ctaRegistro("hero-soy-comercio")}
+                  onClick={irASolicitarComercio}
                   className="btn btn-secondary px-6 py-3"
                 >
                   <Store size={14} />
-                  Soy comercio
+                  Solicitar permisos para crear un comercio
                 </a>
               </div>
 
@@ -130,7 +154,7 @@ export default function Landing() {
 
             {/* Registro / Login — punto de conversión */}
             <div id="registro" className="scroll-mt-20 lg:pl-4">
-              <AccessAuth onAutenticado={irSegunRol} />
+              <AccessAuth onAutenticado={handleAutenticado} />
             </div>
           </div>
         </div>

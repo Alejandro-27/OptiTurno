@@ -310,6 +310,7 @@ export interface CrearNegocioInputDTO {
   nombre: string;
   slug: string;
   // Asociación obligatoria de responsable
+  admin_email?: string;
   admin_usuario_id?: string;
   crear_responsable?: boolean;
   responsable_nombre?: string;

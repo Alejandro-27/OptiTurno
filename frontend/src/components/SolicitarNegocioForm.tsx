@@ -1,9 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ShieldAlert, X, Mail, MapPin, FileText } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import {
+  ShieldAlert,
+  X,
+  Mail,
+  MapPin,
+  FileText,
+  AlertCircle,
+} from "lucide-react";
 import { crearSolicitudNegocio } from "../api/negocios.api";
 import type { CrearSolicitudNegocioInputDTO } from "../api/dto";
 import { esErrorInline, mensajeDeError } from "../api/dto";
 import { useToast } from "../contexts/toast";
+import { useStore } from "../store";
 
 interface Props {
   abierto: boolean;
@@ -33,11 +42,14 @@ function Campo({
 
 // Formulario para que un usuario autenticado solicite que su comercio
 // use OptiTurno. El superadmin revisará y aprobará/rechazará la solicitud.
+// Requiere sesión de usuario; si no hay, redirige a login/registro primero.
 export default function SolicitarNegocioForm({
   abierto,
   onCerrar,
   onEnviado,
 }: Props) {
+  const navigate = useNavigate();
+  const sesion = useStore((s) => s.sesion);
   const formRef = useRef<HTMLFormElement>(null);
   const { mostrarToast } = useToast();
   const [saving, setSaving] = useState(false);
@@ -49,6 +61,10 @@ export default function SolicitarNegocioForm({
   const [descripcion, setDescripcion] = useState("");
 
   useEffect(() => {
+    if (!sesion) {
+      navigate("/?redirect=/solicitar-negocio");
+      return;
+    }
     if (!abierto) return;
     setSaving(false);
     setError(null);
@@ -57,7 +73,30 @@ export default function SolicitarNegocioForm({
     setTelefono("");
     setDireccionSede("");
     setDescripcion("");
-  }, [abierto]);
+  }, [sesion, abierto, navigate]);
+
+  if (!sesion) {
+    return (
+      <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
+        <div className="mx-auto max-w-md px-6 py-12 text-center">
+          <AlertCircle size={32} className="mx-auto text-amber-500 mb-4" />
+          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-2">
+            Se requiere iniciar sesión
+          </h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
+            Necesitas una cuenta de usuario para solicitar permisos de comercio.
+            Serás redirigido para iniciar sesión o crear tu cuenta.
+          </p>
+          <a
+            href="/?redirect=/solicitar-negocio"
+            className="btn btn-primary w-full py-2.5"
+          >
+            Ir a Iniciar sesión / Registrarse
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   if (!abierto) return null;
 

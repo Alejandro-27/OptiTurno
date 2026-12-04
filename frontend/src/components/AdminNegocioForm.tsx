@@ -54,7 +54,7 @@ export default function AdminNegocioForm({
   const [opcionResponsable, setOpcionResponsable] = useState<
     "existente" | "nuevo"
   >("existente");
-  const [adminUsuarioId, setAdminUsuarioId] = useState("");
+  const [adminEmail, setAdminEmail] = useState("");
   const [respNombre, setRespNombre] = useState("");
   const [respEmail, setRespEmail] = useState("");
   const [respTelefono, setRespTelefono] = useState("");
@@ -66,7 +66,7 @@ export default function AdminNegocioForm({
     setError(null);
     setSlugManual(false);
     setOpcionResponsable("existente");
-    setAdminUsuarioId("");
+    setAdminEmail("");
     setRespNombre("");
     setRespEmail("");
     setRespTelefono("");
@@ -74,9 +74,6 @@ export default function AdminNegocioForm({
     if (negocio) {
       setNombre(negocio.nombre);
       setSlug(negocio.slug);
-      if (negocio.admin_usuario_id) {
-        setAdminUsuarioId(negocio.admin_usuario_id);
-      }
     } else {
       setNombre("");
       setSlug("");
@@ -103,8 +100,8 @@ export default function AdminNegocioForm({
         return;
       }
     } else {
-      if (!adminUsuarioId) {
-        setError("Seleccione un usuario responsable o cree uno nuevo.");
+      if (!adminEmail.trim()) {
+        setError("Ingrese el correo del usuario responsable o cree uno nuevo.");
         return;
       }
     }
@@ -116,7 +113,7 @@ export default function AdminNegocioForm({
         slug: slug.trim(),
       };
       if (opcionResponsable === "existente") {
-        datos.admin_usuario_id = adminUsuarioId;
+        datos.admin_email = adminEmail.trim();
       } else {
         datos.crear_responsable = true;
         datos.responsable_nombre = respNombre.trim();
@@ -229,18 +226,24 @@ export default function AdminNegocioForm({
 
                     {opcionResponsable === "existente" && (
                       <div className="space-y-2">
-                        <label className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
-                          ID de usuario responsable
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="UUID del usuario admin_negocio"
-                          value={adminUsuarioId}
-                          onChange={(e) => setAdminUsuarioId(e.target.value)}
-                          className={INPUT_CLS}
-                        />
+                        <Campo label="Correo del usuario responsable">
+                          <div className="relative">
+                            <Mail
+                              size={14}
+                              className="absolute left-3 top-3 text-slate-400"
+                            />
+                            <input
+                              type="email"
+                              placeholder="ej: admin@negocio.com"
+                              value={adminEmail}
+                              onChange={(e) => setAdminEmail(e.target.value)}
+                              className={`${INPUT_CLS} pl-10`}
+                            />
+                          </div>
+                        </Campo>
                         <p className="text-[10px] text-slate-400 dark:text-slate-500">
-                          El usuario debe tener rol admin_negocio.
+                          El usuario debe estar registrado en el sistema. Se le
+                          asignará el rol admin_negocio si aún no lo tiene.
                         </p>
                       </div>
                     )}

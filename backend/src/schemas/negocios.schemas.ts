@@ -12,7 +12,9 @@ export const crearNegocioSchema = z
   .object({
     nombre: z.string().trim().min(2),
     slug: z.string().trim().min(2),
-    // Opción A: asociar un usuario existente como responsable
+    // Opción A: asociar un usuario existente como responsable por correo
+    admin_email: z.string().trim().toLowerCase().pipe(z.email()).optional(),
+    // Opción A (compatibilidad): asociar por ID de usuario existente
     admin_usuario_id: z.string().optional(),
     // Opción B: crear la cuenta del responsable en este paso
     crear_responsable: z.boolean().optional(),
@@ -28,14 +30,15 @@ export const crearNegocioSchema = z
   })
   .refine(
     (d) => {
-      // Si no se pasa admin_usuario_id, se debe crear un responsable nuevo
-      if (!d.admin_usuario_id && !d.crear_responsable) {
+      // Debe asociar un usuario responsable (por email, por ID o crear uno nuevo)
+      if (!d.admin_email && !d.admin_usuario_id && !d.crear_responsable) {
         return false;
       }
       return true;
     },
     {
-      message: "Debe asociar un usuario responsable (existente o nuevo).",
+      message:
+        "Debe asociar un usuario responsable (correo, ID o crear uno nuevo).",
     },
   )
   .refine(

@@ -527,6 +527,7 @@ export const eliminarNegocioService = async (
 export const crearNegocioConResponsableService = async (datos: {
   nombre: string;
   slug: string;
+  admin_email?: string;
   admin_usuario_id?: string;
   crear_responsable?: boolean;
   responsable_nombre?: string;
@@ -535,6 +536,34 @@ export const crearNegocioConResponsableService = async (datos: {
   responsable_password?: string;
 }) => {
   let responsableId = datos.admin_usuario_id;
+
+  // Opción A1: asociar por correo electrónico de usuario existente
+  if (datos.admin_email && !responsableId) {
+    const { data: usuario, error: errUsuario } = await supabase
+      .from("usuarios")
+      .select("id, rol")
+      .eq("email", datos.admin_email.toLowerCase().trim())
+      .maybeSingle();
+
+    if (errUsuario || !usuario) {
+      throw {
+        status: 404,
+        message: "No existe un usuario registrado con ese correo electrónico.",
+      };
+    }
+
+    // Si el usuario existe pero no es admin_negocio, se le asigna ese rol
+    if (usuario.rol !== "admin_negocio") {
+      const { error: errRol } = await supabase
+        .from("usuarios")
+        .update({ rol: "admin_negocio" })
+        .eq("id", usuario.id);
+
+      if (errRol) throw errRol;
+    }
+
+    responsableId = usuario.id;
+  }
 
   // Opción B: crear la cuenta del responsable en este paso
   if (datos.crear_responsable && !responsableId) {

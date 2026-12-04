@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Mail,
   Lock,
@@ -10,6 +10,7 @@ import {
   Phone,
   UserPlus,
   LogIn,
+  Store,
 } from "lucide-react";
 import { login, registrar } from "../store";
 import type { SesionDTO } from "../api/dto";
@@ -25,6 +26,7 @@ export default function AccessAuth({
   modoInicial = "registro",
   onAutenticado,
 }: AccessAuthProps) {
+  const navigate = useNavigate();
   const [modo, setModo] = useState<"login" | "registro">(modoInicial);
 
   const [nombre, setNombre] = useState("");
@@ -37,6 +39,8 @@ export default function AccessAuth({
   // Consentimiento RGPD (obligatorio para crear la cuenta).
   const [aceptoTerminos, setAceptoTerminos] = useState(false);
   const [aceptoPrivacidad, setAceptoPrivacidad] = useState(false);
+  // Solicitar permisos para crear un comercio (futura suscripción / Mercado Pago)
+  const [solicitarComercio, setSolicitarComercio] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
@@ -70,7 +74,12 @@ export default function AccessAuth({
               acepto_terminos: aceptoTerminos,
               acepto_privacidad: aceptoPrivacidad,
             });
-      onAutenticado(sesion);
+
+      if (solicitarComercio) {
+        navigate("/solicitar-negocio");
+      } else {
+        onAutenticado(sesion);
+      }
     } catch (err) {
       setErrorText(
         err instanceof Error ? err.message : "Error de autenticación.",
@@ -302,6 +311,27 @@ export default function AccessAuth({
               </label>
             </div>
           )}
+
+          <div className="space-y-2 rounded-xl border border-border-subtle bg-indigo-50 p-3 dark:bg-indigo-900/20">
+            <label className="flex items-start gap-2.5 cursor-pointer text-[11px] text-slate-600 dark:text-slate-300">
+              <input
+                type="checkbox"
+                checked={solicitarComercio}
+                onChange={(e) => setSolicitarComercio(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-indigo-600"
+              />
+              <span>
+                <Store
+                  size={12}
+                  className="text-indigo-600 dark:text-indigo-400"
+                />
+                También quiero solicitar permisos para crear un comercio
+                <span className="text-[9px] text-slate-400 font-normal ml-1">
+                  (se requiere cuenta de usuario)
+                </span>
+              </span>
+            </label>
+          </div>
 
           <button
             type="submit"
