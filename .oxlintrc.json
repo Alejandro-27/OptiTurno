@@ -1,0 +1,41 @@
+{
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.git/**",
+    "frontend/.vite/**",
+    "backend/src/**/*.js",
+    "Collections/**",
+    ".agents/**"
+  ],
+  "env": {
+    "node": true,
+    "browser": true,
+    "es2022": true
+  },
+  "globals": {
+    "Buffer": "readonly",
+    "console": "readonly",
+    "module": "readonly",
+    "process": "readonly",
+    "require": "readonly",
+    "__dirname": "readonly",
+    "__filename": "readonly"
+  },
+  "rules": {
+    "no-unused-vars": "error",
+    "no-explicit-any": "error",
+    "no-undef": "error",
+    "no-unused-labels": "error",
+    "no-unused-private-class-members": "error",
+    "prefer-const": "error",
+    "eqeqeq": ["error", "always"],
+    "curly": ["error", "all"],
+    "no-console": "warn",
+    "no-alert": "error",
+    "no-eval": "error",
+    "no-implied-eval": "error",
+    "no-new-func": "error",
+    "no-var": "error"
+  }
+}

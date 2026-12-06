@@ -122,7 +122,9 @@ export default function AdminProfile() {
     setSaving(true);
     setError(null);
     try {
-      if (!negocio) return;
+      if (!negocio) {
+        return;
+      }
       await actualizarNegocio(negocio.id, campos);
       mostrarToast("Comercio actualizado correctamente.", "exito");
       setNegocio((n) =>
@@ -181,7 +183,9 @@ export default function AdminProfile() {
     );
   }
 
-  if (!negocio) return null;
+  if (!negocio) {
+    return null;
+  }
 
   return (
     <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 max-w-4xl mx-auto transition-colors duration-200">

@@ -126,6 +126,8 @@ export const obtenerMiNegocioService = async (usuarioId: string) => {
     .eq("admin_usuario_id", usuarioId)
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   return data;
 };

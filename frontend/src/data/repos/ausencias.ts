@@ -18,11 +18,15 @@ export const obtenerAusenciasMock = (): AusenciaDTO[] => cacheAusencias || [];
 
 export const ausenciasRepositorioMock: AusenciasRepositorio = {
   async listarAusencias() {
-    if (!cacheAusencias) cacheAusencias = [];
+    if (!cacheAusencias) {
+      cacheAusencias = [];
+    }
     return cacheAusencias;
   },
   async crearAusencias(datos) {
-    if (!cacheAusencias) cacheAusencias = [];
+    if (!cacheAusencias) {
+      cacheAusencias = [];
+    }
 
     const inicio = new Date(`${datos.fecha}T00:00:00Z`);
     const fin = datos.fecha_hasta
@@ -51,9 +55,13 @@ export const ausenciasRepositorioMock: AusenciasRepositorio = {
     return creadas;
   },
   async eliminarAusencia(id) {
-    if (!cacheAusencias) cacheAusencias = [];
+    if (!cacheAusencias) {
+      cacheAusencias = [];
+    }
     const indice = cacheAusencias.findIndex((a) => a.id === id);
-    if (indice === -1) throw new Error("La ausencia no existe.");
+    if (indice === -1) {
+      throw new Error("La ausencia no existe.");
+    }
     cacheAusencias.splice(indice, 1);
   },
 };

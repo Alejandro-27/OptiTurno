@@ -27,9 +27,15 @@ async function ping() {
 }
 
 export function iniciarKeepAlive() {
-  if (process.env.NODE_ENV !== "production") return;
-  if (process.env.KEEP_ALIVE_ENABLED === "false") return;
-  if (temporizador) return;
+  if (process.env.NODE_ENV !== "production") {
+    return;
+  }
+  if (process.env.KEEP_ALIVE_ENABLED === "false") {
+    return;
+  }
+  if (temporizador) {
+    return;
+  }
 
   ping();
   temporizador = setInterval(ping, INTERVALO_MS);

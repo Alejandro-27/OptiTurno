@@ -37,7 +37,9 @@ export const consultarPropietarioService = async (profesionalId: string) => {
     .eq("id", profesionalId)
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   return data?.usuario_id || null;
 };
 
@@ -50,7 +52,9 @@ export const obtenerHorarioSemanalService = async (profesionalId: string) =>
       .select("dia_semana, hora_inicio, hora_fin")
       .eq("profesional_id", profesionalId);
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
 
     const filaVacia = (label: string) => ({
       day: label,
@@ -60,7 +64,9 @@ export const obtenerHorarioSemanalService = async (profesionalId: string) =>
 
     return DIAS_SEMANA.map((d) => {
       const horario = (horarios || []).find((h) => h.dia_semana === d.numero);
-      if (!horario) return filaVacia(d.label);
+      if (!horario) {
+        return filaVacia(d.label);
+      }
       return {
         day: d.label,
         enabled: true,
@@ -135,7 +141,9 @@ export const guardarHorarioSemanalService = async (
       const { error } = await supabase
         .from("horarios_laborales")
         .insert([fila]);
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
     }
   }
 
@@ -169,12 +177,16 @@ export const profesionalesService = {
         .eq("activo", true);
 
       const ids = (profesionalesIds ?? []).map((p) => p.profesional_id);
-      if (ids.length === 0) return [];
+      if (ids.length === 0) {
+        return [];
+      }
       query = query.in("id", ids);
     }
 
     const { data, error } = await query;
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
     return data || [];
   },
 
@@ -276,11 +288,12 @@ export const profesionalesService = {
       .select()
       .single();
 
-    if (profErr)
+    if (profErr) {
       throw {
         status: 400,
         message: "No se pudo crear/actualizar el profesional.",
       };
+    }
 
     const profesionalId = prof.id;
 
@@ -298,11 +311,12 @@ export const profesionalesService = {
           },
           { onConflict: "profesional_id,sucursal_id" },
         );
-      if (psError)
+      if (psError) {
         throw {
           status: 400,
           message: `No se pudo vincular a la sucursal ${sucId}.`,
         };
+      }
     }
 
     // 3. Horarios laborales por defecto (lunes a viernes) - solo en la sede principal
@@ -363,21 +377,27 @@ export const profesionalesService = {
         .from("profesionales")
         .update({ especialidad: datos.especialidad })
         .eq("id", id);
-      if (error)
+      if (error) {
         throw { status: 400, message: "No se pudo actualizar el profesional." };
+      }
     }
 
     // 2. Actualizar nombre/teléfono en el perfil espejo 'usuarios'
     const perfil: { nombre?: string; telefono?: string | null } = {};
-    if (datos.nombre !== undefined) perfil.nombre = datos.nombre;
-    if (datos.telefono !== undefined) perfil.telefono = datos.telefono || null;
+    if (datos.nombre !== undefined) {
+      perfil.nombre = datos.nombre;
+    }
+    if (datos.telefono !== undefined) {
+      perfil.telefono = datos.telefono || null;
+    }
     if (Object.keys(perfil).length > 0) {
       const { error } = await supabase
         .from("usuarios")
         .update(perfil)
         .eq("id", profesional.usuario_id);
-      if (error)
+      if (error) {
         throw { status: 400, message: "No se pudo actualizar el perfil." };
+      }
     }
 
     // 3. Si superadmin envía sucursal_ids, actualizar profesional_sucursales
@@ -402,11 +422,12 @@ export const profesionalesService = {
             },
             { onConflict: "profesional_id,sucursal_id" },
           );
-        if (psError)
+        if (psError) {
           throw {
             status: 400,
             message: `No se pudo vincular a la sucursal ${sucId}.`,
           };
+        }
       }
     }
 
@@ -448,11 +469,12 @@ export const profesionalesService = {
       .update({ activo })
       .eq("profesional_id", id);
 
-    if (error)
+    if (error) {
       throw {
         status: 400,
         message: "No se pudo cambiar el estado del profesional.",
       };
+    }
 
     await invalidar(
       CLAVES.profesionalesSucursal,

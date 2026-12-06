@@ -20,7 +20,9 @@ export function guardarUltimoTurno(resumen: ResumenTurnoReservado): void {
 
 export function leerUltimoTurno(): ResumenTurnoReservado | null {
   const crudo = sessionStorage.getItem(CLAVE);
-  if (!crudo) return null;
+  if (!crudo) {
+    return null;
+  }
   try {
     return JSON.parse(crudo) as ResumenTurnoReservado;
   } catch {

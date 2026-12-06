@@ -53,7 +53,9 @@ export default function Breadcrumbs() {
   const { pathname } = useLocation();
   const migas = MIGAS_POR_RUTA[pathname];
 
-  if (!migas || migas.length <= 1) return null;
+  if (!migas || migas.length <= 1) {
+    return null;
+  }
 
   return (
     <nav aria-label="Ruta de navegación" className="text-[10px] font-semibold">

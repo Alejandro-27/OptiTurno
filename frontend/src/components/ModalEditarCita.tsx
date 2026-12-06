@@ -28,7 +28,9 @@ const MOTIVOS_SUGERIDOS = [
 ];
 
 const formatearFecha = (iso: string): string => {
-  if (!iso) return "—";
+  if (!iso) {
+    return "—";
+  }
   const [anio, mes, dia] = iso.slice(0, 10).split("-");
   return `${dia}/${mes}/${anio}`;
 };
@@ -139,7 +141,9 @@ export default function ModalEditarCita({ booking, onClose }: Props) {
     <div
       className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
       }}
     >
       <div
@@ -211,7 +215,8 @@ export default function ModalEditarCita({ booking, onClose }: Props) {
               Cancelado
               {booking.canceladoPor
                 ? ` (por ${booking.canceladoPor})`
-                : ""}: {booking.motivoCancelacion}
+                : ""}:{" "}
+              {booking.motivoCancelacion}
             </p>
           )}
         </div>

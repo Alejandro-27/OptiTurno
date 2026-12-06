@@ -94,7 +94,9 @@ export default function AdminCatalog() {
   // Submit Drawer Form
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formName.trim()) return;
+    if (!formName.trim()) {
+      return;
+    }
     setOperationError(null);
 
     guardarServicio({
@@ -129,10 +131,12 @@ export default function AdminCatalog() {
       s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       s.category.toLowerCase().includes(searchQuery.toLowerCase());
 
-    if (activeFilter === "activo")
+    if (activeFilter === "activo") {
       return matchesSearch && s.status === "Activo";
-    if (activeFilter === "pausado")
+    }
+    if (activeFilter === "pausado") {
       return matchesSearch && s.status === "Pausado";
+    }
     return matchesSearch;
   });
 
@@ -302,7 +306,9 @@ export default function AdminCatalog() {
         <div
           className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setIsDrawerOpen(false);
+            if (e.target === e.currentTarget) {
+              setIsDrawerOpen(false);
+            }
           }}
         >
           <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md flex flex-col justify-between overflow-hidden animate-scale-up">

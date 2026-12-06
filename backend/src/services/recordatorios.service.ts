@@ -180,7 +180,9 @@ const procesarVentana = async (
   }
 
   resumen.candidatos = turnos.length;
-  if (turnos.length === 0) return resumen;
+  if (turnos.length === 0) {
+    return resumen;
+  }
 
   const { data: existentes, error: errorExistentes } = await supabase
     .from("notificaciones")

@@ -61,7 +61,9 @@ export default function AdminUsers() {
         }
       })
       .finally(() => {
-        if (activo) setCargando(false);
+        if (activo) {
+          setCargando(false);
+        }
       });
     return () => {
       activo = false;
@@ -89,7 +91,9 @@ export default function AdminUsers() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editing) return;
+    if (!editing) {
+      return;
+    }
     setErrorText(null);
     setSaving(true);
     try {
@@ -235,7 +239,9 @@ export default function AdminUsers() {
         <div
           className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setEditing(null);
+            if (e.target === e.currentTarget) {
+              setEditing(null);
+            }
           }}
         >
           <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4 animate-scale-up">

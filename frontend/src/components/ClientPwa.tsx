@@ -89,7 +89,9 @@ export default function ClientPwa() {
 
   // Cargar profesionales al elegir servicio (sucursal del servicio)
   useEffect(() => {
-    if (step !== 2) return;
+    if (step !== 2) {
+      return;
+    }
     setProfesionalesCargando(true);
     setError(null);
     listarProfesionales(selectedService?.sucursalId)
@@ -108,7 +110,9 @@ export default function ClientPwa() {
 
   // Consultar disponibilidad al elegir fecha
   useEffect(() => {
-    if (step !== 3 || !selectedProfesional || !selectedDateISO) return;
+    if (step !== 3 || !selectedProfesional || !selectedDateISO) {
+      return;
+    }
     setDisponibilidadCargando(true);
     setSelectedHour("");
     setDisponibilidad(null);

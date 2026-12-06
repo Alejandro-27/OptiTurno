@@ -18,7 +18,9 @@ const CTA_POR_RUTA: Record<string, CtaConfig | null> = {
 export default function StickyMobileCTA() {
   const { pathname } = useLocation();
   const cta = CTA_POR_RUTA[pathname];
-  if (!cta) return null;
+  if (!cta) {
+    return null;
+  }
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/60 dark:border-slate-800/60 md:hidden">

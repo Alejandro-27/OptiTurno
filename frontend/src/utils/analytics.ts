@@ -22,9 +22,15 @@ function esLocal(): boolean {
 // aún no aceptó la política de cookies (RGPD). Reintentar tras aceptar: llamar
 // a activarAnalitica().
 export function initAnalytics(): void {
-  if (inicializado) return;
-  if (!env.GA_MEASUREMENT_ID || esLocal()) return;
-  if (leerConsentimiento() !== "aceptadas") return;
+  if (inicializado) {
+    return;
+  }
+  if (!env.GA_MEASUREMENT_ID || esLocal()) {
+    return;
+  }
+  if (leerConsentimiento() !== "aceptadas") {
+    return;
+  }
 
   inicializado = true;
 
@@ -45,14 +51,18 @@ export function initAnalytics(): void {
 // Llámala tras aceptar la política de cookies para habilitar GA4 en la misma
 // sesión (initAnalytics no vuelve a tocar gtag si ya quedó inicializado).
 export function activarAnalitica(): void {
-  if (inicializado) return;
+  if (inicializado) {
+    return;
+  }
   initAnalytics();
   trackPageView(window.location.pathname);
 }
 
 // Registra el pageview de GA4 en cada cambio de ruta.
 export function trackPageView(ruta: string): void {
-  if (!inicializado || !window.gtag) return;
+  if (!inicializado || !window.gtag) {
+    return;
+  }
   window.gtag("config", env.GA_MEASUREMENT_ID, { page_path: ruta });
 }
 
@@ -61,6 +71,8 @@ export function trackEvent(
   nombre: string,
   parametros?: Record<string, unknown>,
 ): void {
-  if (!inicializado || !window.gtag) return;
+  if (!inicializado || !window.gtag) {
+    return;
+  }
   window.gtag("event", nombre, parametros);
 }

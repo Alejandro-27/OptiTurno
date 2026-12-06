@@ -104,14 +104,14 @@ function createErrorList() {
 }
 
 function typeOf(value) {
-  if (Array.isArray(value)) return "array";
-  if (value === null) return "null";
+  if (Array.isArray(value)) {return "array";}
+  if (value === null) {return "null";}
   return typeof value;
 }
 
 function deepEqual(left, right) {
-  if (left === right) return true;
-  if (typeOf(left) !== typeOf(right)) return false;
+  if (left === right) {return true;}
+  if (typeOf(left) !== typeOf(right)) {return false;}
   if (Array.isArray(left)) {
     return left.length === right.length && left.every((value, index) => deepEqual(value, right[index]));
   }
@@ -131,7 +131,7 @@ function codePointLength(value) {
     const first = value.charCodeAt(index++);
     if (first >= 0xd800 && first <= 0xdbff && index < value.length) {
       const second = value.charCodeAt(index);
-      if (second >= 0xdc00 && second <= 0xdfff) index++;
+      if (second >= 0xdc00 && second <= 0xdfff) {index++;}
     }
     length++;
   }
@@ -143,9 +143,9 @@ function hasValidUnicodeScalarValues(value) {
   while (index < value.length) {
     const first = value.charCodeAt(index++);
     if (first >= 0xd800 && first <= 0xdbff) {
-      if (index >= value.length) return false;
+      if (index >= value.length) {return false;}
       const second = value.charCodeAt(index++);
-      if (second < 0xdc00 || second > 0xdfff) return false;
+      if (second < 0xdc00 || second > 0xdfff) {return false;}
     } else if (first >= 0xdc00 && first <= 0xdfff) {
       return false;
     }
@@ -182,14 +182,14 @@ function canonicalKey(value) {
     } else if (type === "array") {
       append("array:[");
       item.forEach((entry, index) => {
-        if (index > 0) append(",");
+        if (index > 0) {append(",");}
         encode(entry);
       });
       append("]");
     } else if (type === "object") {
       append("object:{");
       Object.keys(item).sort().forEach((key, index) => {
-        if (index > 0) append(",");
+        if (index > 0) {append(",");}
         append(JSON.stringify(key));
         append(":");
         encode(item[key]);
@@ -210,7 +210,7 @@ function collectDataLimitErrors(value, location = "$data") {
 
   while (stack.length > 0) {
     const current = stack.pop();
-    if (current.value === null || typeof current.value !== "object") continue;
+    if (current.value === null || typeof current.value !== "object") {continue;}
     if (current.depth > LIMITS.nestingDepth) {
       return [escapeUnsafeDiagnosticCharacters(`${current.location}: exceeds ${LIMITS.nestingDepth} level nesting depth limit`)];
     }
@@ -254,7 +254,7 @@ function collectSchemaErrors(schema, location = "schema") {
     }
 
     for (const key of Object.keys(node)) {
-      if (!SUPPORTED_KEYWORDS.has(key)) errors.push(`${p}: unsupported schema keyword ${safeQuote(key)}`);
+      if (!SUPPORTED_KEYWORDS.has(key)) {errors.push(`${p}: unsupported schema keyword ${safeQuote(key)}`);}
     }
 
     if (hasOwn(node, "$comment") && typeof node.$comment !== "string") {
@@ -270,7 +270,7 @@ function collectSchemaErrors(schema, location = "schema") {
       if (node.properties === null || typeof node.properties !== "object" || Array.isArray(node.properties)) {
         errors.push(`${p}.properties: expected object`);
       } else {
-        for (const key of Object.keys(node.properties)) check(node.properties[key], propertyPath(`${p}.properties`, key));
+        for (const key of Object.keys(node.properties)) {check(node.properties[key], propertyPath(`${p}.properties`, key));}
       }
     }
     if (hasOwn(node, "required")) {
@@ -304,7 +304,7 @@ function collectSchemaErrors(schema, location = "schema") {
         }
       }
     }
-    if (hasOwn(node, "items")) check(node.items, `${p}.items`);
+    if (hasOwn(node, "items")) {check(node.items, `${p}.items`);}
     for (const keyword of ["minItems", "minLength"]) {
       if (hasOwn(node, keyword) && (!Number.isInteger(node[keyword]) || node[keyword] < 0)) {
         errors.push(`${p}.${keyword}: expected a non-negative integer`);
@@ -348,7 +348,7 @@ function collectSchemaErrors(schema, location = "schema") {
 }
 
 function findDiscriminator(schema) {
-  if (!hasOwn(schema, "properties") || typeof schema.properties !== "object") return null;
+  if (!hasOwn(schema, "properties") || typeof schema.properties !== "object") {return null;}
   for (const key of Object.keys(schema.properties)) {
     const subSchema = schema.properties[key];
     if (subSchema && typeof subSchema === "object" && hasOwn(subSchema, "const")) {
@@ -359,7 +359,7 @@ function findDiscriminator(schema) {
 }
 
 function validate(value, schema, p, errors) {
-  if (errors.length >= LIMITS.validationErrors) return;
+  if (errors.length >= LIMITS.validationErrors) {return;}
   if (hasOwn(schema, "oneOf")) {
     const results = schema.oneOf.map((branch) => collectUnchecked(value, branch, p));
     const passingIndexes = results
@@ -394,7 +394,7 @@ function validate(value, schema, p, errors) {
 
   if (typeOf(value) === "object") {
     for (const req of hasOwn(schema, "required") ? schema.required : []) {
-      if (!hasOwn(value, req)) errors.push(`${p}: missing required field ${safeQuote(req)}`);
+      if (!hasOwn(value, req)) {errors.push(`${p}: missing required field ${safeQuote(req)}`);}
     }
     for (const key of Object.keys(value)) {
       if (hasOwn(schema, "properties") && hasOwn(schema.properties, key)) {
@@ -466,13 +466,13 @@ function collectUnchecked(value, schema, p) {
 
 function collect(value, schema, p = "$data") {
   const limitErrors = collectDataLimitErrors(value, p);
-  if (limitErrors.length > 0) return limitErrors;
+  if (limitErrors.length > 0) {return limitErrors;}
   return collectUnchecked(value, schema, p);
 }
 
 function isSafeRelativeSourcePath(value) {
-  if (typeof value !== "string" || value.length === 0 || !hasValidUnicodeScalarValues(value) || value.trim() !== value || PATH_FORBIDDEN_CHARACTER.test(value) || value.includes("\\") || value.includes(":")) return false;
-  if (path.posix.isAbsolute(value) || path.win32.isAbsolute(value) || /^[A-Za-z]:/.test(value) || value.startsWith("~")) return false;
+  if (typeof value !== "string" || value.length === 0 || !hasValidUnicodeScalarValues(value) || value.trim() !== value || PATH_FORBIDDEN_CHARACTER.test(value) || value.includes("\\") || value.includes(":")) {return false;}
+  if (path.posix.isAbsolute(value) || path.win32.isAbsolute(value) || /^[A-Za-z]:/.test(value) || value.startsWith("~")) {return false;}
   const segments = value.split("/");
   return segments.every((segment) =>
     segment !== "" &&
@@ -484,13 +484,13 @@ function isSafeRelativeSourcePath(value) {
 
 function collectFindingSemanticErrors(findings) {
   const errors = createErrorList();
-  if (!Array.isArray(findings)) return errors;
+  if (!Array.isArray(findings)) {return errors;}
 
   const fingerprints = new Map();
   let previousFingerprint = null;
   findings.forEach((finding, index) => {
-    if (errors.length >= LIMITS.validationErrors) return;
-    if (!finding || typeof finding !== "object" || Array.isArray(finding)) return;
+    if (errors.length >= LIMITS.validationErrors) {return;}
+    if (!finding || typeof finding !== "object" || Array.isArray(finding)) {return;}
     const base = `$[${index}]`;
 
     if (hasOwn(finding, "fingerprint") && typeof finding.fingerprint === "string") {
@@ -506,9 +506,9 @@ function collectFindingSemanticErrors(findings) {
     }
 
     for (const field of ["trace", "evidence"]) {
-      if (!hasOwn(finding, field) || !Array.isArray(finding[field])) continue;
+      if (!hasOwn(finding, field) || !Array.isArray(finding[field])) {continue;}
       finding[field].forEach((entry, entryIndex) => {
-        if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
+        if (!entry || typeof entry !== "object" || Array.isArray(entry)) {return;}
         if (hasOwn(entry, "line") && (!Number.isInteger(entry.line) || entry.line < 1)) {
           errors.push(`${base}.${field}[${entryIndex}].line: must be a positive integer`);
         }
@@ -548,7 +548,7 @@ function collectFindingSemanticErrors(findings) {
     const verdict = finding.verdict;
     if (verdict === "confirmed") {
       for (const forbidden of ["claimed_root_cause", "blockers", "validation_plan", "reason"]) {
-        if (hasOwn(finding, forbidden)) errors.push(`${base}: confirmed finding must not contain ${safeQuote(forbidden)}`);
+        if (hasOwn(finding, forbidden)) {errors.push(`${base}: confirmed finding must not contain ${safeQuote(forbidden)}`);}
       }
       if (!finding.execution || typeof finding.execution !== "object" || typeof finding.execution.observed_result !== "string" || !hasVisibleProse(finding.execution.observed_result)) {
         errors.push(`${base}: confirmed finding requires a visible execution observed_result`);
@@ -562,9 +562,9 @@ function collectFindingSemanticErrors(findings) {
         errors.push(`${base}.severity.overall_severity: cannot exceed demonstrated impact ${safeQuote(impact)}`);
       }
     } else if (verdict === "needs_validation") {
-      if (hasOwn(finding, "severity")) errors.push(`${base}: needs_validation finding must not contain "severity"`);
+      if (hasOwn(finding, "severity")) {errors.push(`${base}: needs_validation finding must not contain "severity"`);}
       for (const forbidden of ["execution", "remediation", "reason", "root_cause"]) {
-        if (hasOwn(finding, forbidden)) errors.push(`${base}: needs_validation finding must not contain ${safeQuote(forbidden)}`);
+        if (hasOwn(finding, forbidden)) {errors.push(`${base}: needs_validation finding must not contain ${safeQuote(forbidden)}`);}
       }
       const plan = finding.validation_plan;
       const hasLocalPlan = plan && typeof plan.local === "string" && hasVisibleProse(plan.local);
@@ -574,7 +574,7 @@ function collectFindingSemanticErrors(findings) {
       }
     } else if (verdict === "rejected") {
       for (const forbidden of ["severity", "execution", "remediation", "blockers", "validation_plan", "root_cause"]) {
-        if (hasOwn(finding, forbidden)) errors.push(`${base}: rejected finding must not contain ${safeQuote(forbidden)}`);
+        if (hasOwn(finding, forbidden)) {errors.push(`${base}: rejected finding must not contain ${safeQuote(forbidden)}`);}
       }
     }
   });
@@ -584,9 +584,9 @@ function collectFindingSemanticErrors(findings) {
 
 function validateDocument(findings, schema) {
   const schemaErrors = collectSchemaErrors(schema);
-  if (schemaErrors.length > 0) return schemaErrors;
+  if (schemaErrors.length > 0) {return schemaErrors;}
   const limitErrors = collectDataLimitErrors(findings, "$");
-  if (limitErrors.length > 0) return limitErrors;
+  if (limitErrors.length > 0) {return limitErrors;}
   const errors = collectUnchecked(findings, schema, "$");
   if (errors.length < LIMITS.validationErrors) {
     errors.push(...collectFindingSemanticErrors(findings));
@@ -597,7 +597,7 @@ function validateDocument(findings, schema) {
 function loadSchema(schemaPath) {
   const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
   const errors = collectSchemaErrors(schema);
-  if (errors.length > 0) throw new Error(`unsupported or invalid report schema:\n${errors.join("\n")}`);
+  if (errors.length > 0) {throw new Error(`unsupported or invalid report schema:\n${errors.join("\n")}`);}
   return schema;
 }
 
@@ -631,7 +631,7 @@ function readFileWithinLimit(file) {
     let bytesRead = 0;
     while (true) {
       const count = fs.readSync(descriptor, buffer, 0, buffer.length, null);
-      if (count === 0) break;
+      if (count === 0) {break;}
       bytesRead += count;
       if (bytesRead > LIMITS.inputBytes) {
         throw new SafeInputError(`input exceeds ${LIMITS.inputBytes} byte limit`);
@@ -655,7 +655,7 @@ function enforceJsonTextLimits(contents) {
 
   function markArrayItem() {
     const container = containers[containers.length - 1];
-    if (!container || container.type !== "array" || !container.expectsItem) return;
+    if (!container || container.type !== "array" || !container.expectsItem) {return;}
     container.expectsItem = false;
     container.items++;
     if (container.items > LIMITS.arrayItems) {
@@ -693,7 +693,7 @@ function enforceJsonTextLimits(contents) {
       containers.pop();
     } else if (character === ",") {
       const container = containers[containers.length - 1];
-      if (container && container.type === "array") container.expectsItem = true;
+      if (container && container.type === "array") {container.expectsItem = true;}
     } else if (!/\s/.test(character)) {
       markArrayItem();
     }
@@ -746,7 +746,7 @@ function run(file) {
     console.error("Failed to validate findings JSON: unexpected validation error");
     return 1;
   }
-  for (const message of errors) console.error("ERROR:", escapeUnsafeDiagnosticCharacters(message));
+  for (const message of errors) {console.error("ERROR:", escapeUnsafeDiagnosticCharacters(message));}
   if (errors.length > 0) {
     const cap = errors.length === LIMITS.validationErrors ? `; output capped at ${LIMITS.validationErrors}` : "";
     console.error(`FAIL: ${errors.length} validation error(s)${cap}`);
@@ -770,4 +770,4 @@ module.exports = {
   validateDocument,
 };
 
-if (require.main === module) process.exit(run(process.argv[2]));
+if (require.main === module) {process.exit(run(process.argv[2]));}

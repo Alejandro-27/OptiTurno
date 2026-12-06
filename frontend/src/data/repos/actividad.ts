@@ -14,7 +14,9 @@ const semillaLogs = (): ActivityLog[] =>
 
 export const actividadRepositorioMock: ActividadRepositorio = {
   async listarActividad() {
-    if (!cacheLogs) cacheLogs = semillaLogs();
+    if (!cacheLogs) {
+      cacheLogs = semillaLogs();
+    }
     return cacheLogs;
   },
 };

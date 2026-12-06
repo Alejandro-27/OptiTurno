@@ -60,7 +60,9 @@ export const crearUsuarioHandler = async (
     .select()
     .single();
 
-  if (error) throw new AppError(400, "No se pudo crear el usuario.");
+  if (error) {
+    throw new AppError(400, "No se pudo crear el usuario.");
+  }
   return reply.status(201).send(data);
 };
 
@@ -90,7 +92,9 @@ export const crearSucursalHandler = async (
     .select()
     .single();
 
-  if (error) throw new AppError(400, "No se pudo crear la sucursal.");
+  if (error) {
+    throw new AppError(400, "No se pudo crear la sucursal.");
+  }
   // Una sucursal nueva puede cambiar la resolución "primera sucursal" del sistema.
   await invalidar(
     CLAVES.sucursales,
@@ -126,7 +130,9 @@ export const crearServicioHandler = async (
     .select()
     .single();
 
-  if (error) throw new AppError(400, "No se pudo crear el servicio.");
+  if (error) {
+    throw new AppError(400, "No se pudo crear el servicio.");
+  }
   await invalidar(CLAVES.serviciosSucursal);
   return reply.status(201).send(data);
 };
@@ -308,7 +314,9 @@ export const listarUsuariosNegocioHandler = async (
       .select("admin_usuario_id")
       .eq("id", id)
       .maybeSingle();
-    if (errNegocio) throw errNegocio;
+    if (errNegocio) {
+      throw errNegocio;
+    }
     if (!negocio || negocio.admin_usuario_id !== request.usuario!.id) {
       throw new AppError(
         403,

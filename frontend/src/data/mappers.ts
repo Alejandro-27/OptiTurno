@@ -25,7 +25,9 @@ const CATEGORIA_ICONOS: Record<string, string> = {
 export function iconoDesdeNombre(nombre: string): string {
   const lower = nombre.toLowerCase();
   for (const [clave, icono] of Object.entries(CATEGORIA_ICONOS)) {
-    if (lower.includes(clave)) return icono;
+    if (lower.includes(clave)) {
+      return icono;
+    }
   }
   return "scissors";
 }
@@ -38,7 +40,9 @@ const PALETA: Array<BookingEvent["color"]> = [
 
 export function colorDesdeId(id: string): BookingEvent["color"] {
   let hash = 0;
-  for (const ch of id) hash = (hash * 31 + ch.charCodeAt(0)) % 997;
+  for (const ch of id) {
+    hash = (hash * 31 + ch.charCodeAt(0)) % 997;
+  }
   return PALETA[hash % PALETA.length];
 }
 

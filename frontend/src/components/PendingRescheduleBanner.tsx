@@ -32,7 +32,9 @@ export default function PendingRescheduleBanner({
   const turnoActual = turnos.find((t) => t.id === seleccionado);
 
   const handleConfirmar = async () => {
-    if (!turnoActual || !fecha || !hora) return;
+    if (!turnoActual || !fecha || !hora) {
+      return;
+    }
     setCargando(true);
     setError(null);
     try {

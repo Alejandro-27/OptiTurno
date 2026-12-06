@@ -111,7 +111,9 @@ const semillaMisTurnos = (): MisTurnoDTO[] => [
 
 export const turnosRepositorioMock: TurnosRepositorio = {
   async listarTurnos() {
-    if (!cacheTurnos) cacheTurnos = semillaTurnos();
+    if (!cacheTurnos) {
+      cacheTurnos = semillaTurnos();
+    }
     return cacheTurnos;
   },
   async reservarTurno(input) {
@@ -152,7 +154,9 @@ export const turnosRepositorioMock: TurnosRepositorio = {
   async reagendarTurnoAdmin(id, nuevaFecha, nuevaHoraInicio) {
     const base = cacheTurnos || semillaTurnos();
     const original = base.find((b) => b.id === id);
-    if (!original) throw new Error("El turno no existe.");
+    if (!original) {
+      throw new Error("El turno no existe.");
+    }
     cacheTurnos = base
       .map((b) => (b.id === id ? { ...b, estado: "reagendado" } : b))
       .concat({
@@ -204,13 +208,17 @@ export const turnosRepositorioMock: TurnosRepositorio = {
     };
   },
   async listarMisTurnos() {
-    if (!cacheMisTurnos) cacheMisTurnos = semillaMisTurnos();
+    if (!cacheMisTurnos) {
+      cacheMisTurnos = semillaMisTurnos();
+    }
     return cacheMisTurnos;
   },
   async cancelarTurnoCliente(id, _motivo) {
     const turnos = await this.listarMisTurnos();
     const turno = turnos.find((t) => t.id === id);
-    if (!turno) throw new Error("El turno no existe.");
+    if (!turno) {
+      throw new Error("El turno no existe.");
+    }
     if (turno.estado === "cancelado") {
       throw new Error("El turno ya se encuentra cancelado.");
     }
@@ -220,7 +228,9 @@ export const turnosRepositorioMock: TurnosRepositorio = {
   async reagendarTurnoCliente(id, nuevaFecha, nuevaHoraInicio) {
     const turnos = await this.listarMisTurnos();
     const turno = turnos.find((t) => t.id === id);
-    if (!turno) throw new Error("El turno no existe.");
+    if (!turno) {
+      throw new Error("El turno no existe.");
+    }
     if (turno.estado === "cancelado" || turno.estado === "reagendado") {
       throw new Error("No se puede reagendar este turno.");
     }

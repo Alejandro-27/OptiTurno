@@ -132,12 +132,16 @@ const resolverProfesionalPropio = (
   profesionales: Profesional[],
   sesion: SesionDTO | null,
 ): Profesional | null => {
-  if (!sesion || sesion.usuario.rol !== "empleado") return null;
+  if (!sesion || sesion.usuario.rol !== "empleado") {
+    return null;
+  }
   return profesionales.find((p) => p.usuarioId === sesion.usuario.id) || null;
 };
 
 export async function iniciarApp(): Promise<void> {
-  if (estado.inicializado) return;
+  if (estado.inicializado) {
+    return;
+  }
   setEstado((e) => ({ ...e, cargando: true }));
 
   // 1. Restaurar la sesión persistida (regla #1: siempre vía el repo de auth/session.ts)
@@ -281,7 +285,9 @@ export async function iniciarApp(): Promise<void> {
 // Re-resuelve las sucursales (puede cambiar) y refresca todo lo del admin.
 export async function refrescarDatosAdmin(): Promise<void> {
   const sesion = getEstado().sesion;
-  if (!sesion) return;
+  if (!sesion) {
+    return;
+  }
 
   if (sesion.usuario.rol === "superadmin") {
     try {
@@ -571,7 +577,9 @@ export async function refrescarTurnosAdmin(): Promise<void> {
 // instante sin tocar el flag misTurnosCargando.
 export async function refrescarMisTurnos(): Promise<void> {
   const usuarioId = getEstado().sesion?.usuario.id;
-  if (!usuarioId) return;
+  if (!usuarioId) {
+    return;
+  }
   try {
     const turnos = await repositorios.turnos.listarMisTurnos(usuarioId);
     setEstado((e) => ({ ...e, misTurnos: turnos }));
@@ -683,7 +691,9 @@ export async function cargarHorarioEmpleado(): Promise<void> {
     estadoActual.profesionales,
     estadoActual.sesion,
   );
-  if (!propio) return;
+  if (!propio) {
+    return;
+  }
   const horario = await repositorios.profesionales.obtenerHorarioSemanal(
     propio.id,
   );
@@ -698,7 +708,9 @@ export async function guardarHorarioEmpleado(
     estadoActual.profesionales,
     estadoActual.sesion,
   );
-  if (!propio) throw new Error("No se encontró tu perfil de profesional.");
+  if (!propio) {
+    throw new Error("No se encontró tu perfil de profesional.");
+  }
   const guardado = await repositorios.profesionales.guardarHorarioSemanal(
     propio.id,
     schedule,

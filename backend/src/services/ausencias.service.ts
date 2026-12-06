@@ -21,7 +21,9 @@ export const resolverProfesionalDeUsuarioService = async (
     .eq("usuario_id", usuarioId)
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   return data;
 };
 
@@ -35,7 +37,9 @@ export const listarAusenciasService = async (profesionalId: string) =>
       .eq("profesional_id", profesionalId)
       .order("fecha", { ascending: true });
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
     return data || [];
   });
 
@@ -120,8 +124,12 @@ export const eliminarAusenciaService = async (
     .eq("id", ausenciaId)
     .maybeSingle();
 
-  if (errBusqueda) throw errBusqueda;
-  if (!ausencia) throw { status: 404, message: "La ausencia no existe." };
+  if (errBusqueda) {
+    throw errBusqueda;
+  }
+  if (!ausencia) {
+    throw { status: 404, message: "La ausencia no existe." };
+  }
 
   if (rol !== "superadmin") {
     const profesional = await resolverProfesionalDeUsuarioService(usuarioId);
@@ -138,7 +146,9 @@ export const eliminarAusenciaService = async (
     .delete()
     .eq("id", ausenciaId);
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
 
   await invalidar(CLAVES.ausenciasGeneral, CLAVES.dispGeneral);
   await invalidar(CLAVES.ausencias(ausencia.profesional_id));

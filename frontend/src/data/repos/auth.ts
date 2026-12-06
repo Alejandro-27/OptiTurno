@@ -177,12 +177,16 @@ export const authRepositorioMock: AuthRepositorio = {
   },
   async obtenerPerfil() {
     const sesion = getSesionPersistida();
-    if (!sesion) throw new Error("Sin sesión activa.");
+    if (!sesion) {
+      throw new Error("Sin sesión activa.");
+    }
     return { ...sesion.usuario };
   },
   async actualizarPerfil(datos) {
     const sesion = getSesionPersistida();
-    if (!sesion) throw new Error("Sin sesión activa.");
+    if (!sesion) {
+      throw new Error("Sin sesión activa.");
+    }
     const perfil: UsuarioSesionDTO = {
       ...sesion.usuario,
       nombre: datos.nombre ?? sesion.usuario.nombre,

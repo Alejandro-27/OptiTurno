@@ -15,7 +15,9 @@ const A_HORA12 = (hora24: string): string => {
 const construirSlots = (
   disp: DisponibilidadDTO | null,
 ): { disponible: string[]; ocupado: string[] } => {
-  if (!disp || !disp.jornadaLaboral) return { disponible: [], ocupado: [] };
+  if (!disp || !disp.jornadaLaboral) {
+    return { disponible: [], ocupado: [] };
+  }
   const { inicio, fin } = disp.jornadaLaboral;
   const ocupados = (disp.bloquesOcupados || []).map((b) => ({
     inicio: b.hora_inicio.slice(0, 5),

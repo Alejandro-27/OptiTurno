@@ -19,7 +19,9 @@ const semillaDisponibilidad = (): DayAvailability[] =>
 
 export const disponibilidadRepositorioMock: DisponibilidadRepositorio = {
   async listarDisponibilidad() {
-    if (!cacheDisponibilidad) cacheDisponibilidad = semillaDisponibilidad();
+    if (!cacheDisponibilidad) {
+      cacheDisponibilidad = semillaDisponibilidad();
+    }
     return cacheDisponibilidad;
   },
   async guardarDisponibilidad(schedule) {

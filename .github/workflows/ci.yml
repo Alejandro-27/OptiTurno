@@ -32,8 +32,8 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      - name: Formato (Prettier)
-        run: pnpm exec prettier --check .
+      - name: Formato (Oxfmt)
+        run: pnpm exec oxfmt --check .
 
       - name: Typecheck backend
         working-directory: backend

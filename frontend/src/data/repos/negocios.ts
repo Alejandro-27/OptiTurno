@@ -143,7 +143,9 @@ export const negociosRepositorioMock: NegociosRepositorio = {
   },
   async obtenerNegocioPorId(id) {
     const negocio = NEGOCIOS_MOCK.find((n) => n.id === id);
-    if (!negocio) throw new Error("El negocio no existe.");
+    if (!negocio) {
+      throw new Error("El negocio no existe.");
+    }
     return {
       ...negocio,
       sucursales: negocio.sucursales.map((s) => ({ ...s })),
@@ -151,10 +153,18 @@ export const negociosRepositorioMock: NegociosRepositorio = {
   },
   async actualizarNegocio(id, input) {
     const negocio = NEGOCIOS_MOCK.find((n) => n.id === id);
-    if (!negocio) throw new Error("El negocio no existe.");
-    if (input.nombre !== undefined) negocio.nombre = input.nombre;
-    if (input.slug !== undefined) negocio.slug = input.slug;
-    if (input.categoria !== undefined) negocio.categoria = input.categoria;
+    if (!negocio) {
+      throw new Error("El negocio no existe.");
+    }
+    if (input.nombre !== undefined) {
+      negocio.nombre = input.nombre;
+    }
+    if (input.slug !== undefined) {
+      negocio.slug = input.slug;
+    }
+    if (input.categoria !== undefined) {
+      negocio.categoria = input.categoria;
+    }
     return {
       ...negocio,
       sucursales: negocio.sucursales.map((s) => ({ ...s })),
@@ -162,7 +172,9 @@ export const negociosRepositorioMock: NegociosRepositorio = {
   },
   async cambiarEstadoNegocio(id, activo) {
     const negocio = NEGOCIOS_MOCK.find((n) => n.id === id);
-    if (!negocio) throw new Error("El negocio no existe.");
+    if (!negocio) {
+      throw new Error("El negocio no existe.");
+    }
     negocio.activo = activo;
     negocio.sucursales.forEach((s) => {
       s.activo = activo;
@@ -171,7 +183,9 @@ export const negociosRepositorioMock: NegociosRepositorio = {
   },
   async eliminarNegocio(id, permanente = false) {
     const negocio = NEGOCIOS_MOCK.find((n) => n.id === id);
-    if (!negocio) throw new Error("El negocio no existe.");
+    if (!negocio) {
+      throw new Error("El negocio no existe.");
+    }
     if (permanente) {
       const index = NEGOCIOS_MOCK.findIndex((n) => n.id === id);
       NEGOCIOS_MOCK.splice(index, 1);
@@ -215,7 +229,9 @@ export const negociosRepositorioMock: NegociosRepositorio = {
   },
   async crearSucursal(input) {
     const negocio = NEGOCIOS_MOCK.find((n) => n.id === input.negocio_id);
-    if (!negocio) throw new Error("El negocio no existe.");
+    if (!negocio) {
+      throw new Error("El negocio no existe.");
+    }
     const sucursal: SucursalAdminDTO = {
       id: uuid(),
       negocio_id: input.negocio_id,
@@ -230,11 +246,21 @@ export const negociosRepositorioMock: NegociosRepositorio = {
   async actualizarSucursal(id, input) {
     for (const negocio of NEGOCIOS_MOCK) {
       const sucursal = negocio.sucursales.find((s) => s.id === id);
-      if (!sucursal) continue;
-      if (input.nombre !== undefined) sucursal.nombre = input.nombre;
-      if (input.direccion !== undefined) sucursal.direccion = input.direccion;
-      if (input.telefono !== undefined) sucursal.telefono = input.telefono;
-      if (input.activo !== undefined) sucursal.activo = input.activo;
+      if (!sucursal) {
+        continue;
+      }
+      if (input.nombre !== undefined) {
+        sucursal.nombre = input.nombre;
+      }
+      if (input.direccion !== undefined) {
+        sucursal.direccion = input.direccion;
+      }
+      if (input.telefono !== undefined) {
+        sucursal.telefono = input.telefono;
+      }
+      if (input.activo !== undefined) {
+        sucursal.activo = input.activo;
+      }
       return { ...sucursal };
     }
     throw new Error("La sucursal no existe.");
@@ -242,7 +268,9 @@ export const negociosRepositorioMock: NegociosRepositorio = {
   async eliminarSucursal(id) {
     for (const negocio of NEGOCIOS_MOCK) {
       const sucursal = negocio.sucursales.find((s) => s.id === id);
-      if (!sucursal) continue;
+      if (!sucursal) {
+        continue;
+      }
       sucursal.activo = false;
       return;
     }

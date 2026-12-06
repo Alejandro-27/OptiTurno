@@ -74,8 +74,9 @@ export const usuariosService = {
         message: `Error de autenticación: ${authError.message}`,
       };
     }
-    if (!authData.user)
+    if (!authData.user) {
       throw new Error("No se pudo generar el registro de autenticación.");
+    }
 
     const userUUID = authData.user.id;
 
@@ -96,7 +97,9 @@ export const usuariosService = {
       ])
       .select();
 
-    if (perfilError) throw perfilError;
+    if (perfilError) {
+      throw perfilError;
+    }
 
     // Retornamos el objeto estructurado
     if (!perfilData || perfilData.length === 0) {
@@ -173,8 +176,12 @@ export const usuariosService = {
     datos: { nombre?: string; telefono?: string },
   ) {
     const campos: { nombre?: string; telefono?: string } = {};
-    if (datos.nombre !== undefined) campos.nombre = datos.nombre;
-    if (datos.telefono !== undefined) campos.telefono = datos.telefono;
+    if (datos.nombre !== undefined) {
+      campos.nombre = datos.nombre;
+    }
+    if (datos.telefono !== undefined) {
+      campos.telefono = datos.telefono;
+    }
 
     if (Object.keys(campos).length === 0) {
       throw { status: 400, message: "No hay campos para actualizar." };
@@ -187,8 +194,9 @@ export const usuariosService = {
       .select("id, email, nombre, telefono, rol")
       .single();
 
-    if (error)
+    if (error) {
       throw { status: 400, message: "No se pudo actualizar el perfil." };
+    }
 
     return actualizado;
   },
@@ -202,8 +210,9 @@ export const usuariosService = {
         .from("usuarios")
         .select("id, nombre, email, telefono, rol")
         .order("nombre", { ascending: true });
-      if (error)
+      if (error) {
         throw { status: 400, message: "No se pudo listar los usuarios." };
+      }
       return data || [];
     }
 
@@ -214,7 +223,9 @@ export const usuariosService = {
       .eq("id", filtro.negocioId)
       .maybeSingle();
 
-    if (errNegocio) throw errNegocio;
+    if (errNegocio) {
+      throw errNegocio;
+    }
     if (!negocio) {
       throw { status: 404, message: "Negocio no encontrado." };
     }
@@ -225,7 +236,9 @@ export const usuariosService = {
       .select("id")
       .eq("negocio_id", filtro.negocioId);
 
-    if (errSuc) throw errSuc;
+    if (errSuc) {
+      throw errSuc;
+    }
     const sucursalIds = (sucursales || []).map((s) => s.id);
 
     // Obtener profesionales de esas sucursales
@@ -234,7 +247,9 @@ export const usuariosService = {
       .select("usuario_id")
       .in("sucursal_id", sucursalIds);
 
-    if (errProf) throw errProf;
+    if (errProf) {
+      throw errProf;
+    }
     const profesionalUserIds = (profesionales || []).map((p) => p.usuario_id);
 
     // Usuarios a incluir: admin_negocio + profesionales
@@ -244,7 +259,9 @@ export const usuariosService = {
       ),
     ];
 
-    if (userIds.length === 0) return [];
+    if (userIds.length === 0) {
+      return [];
+    }
 
     const { data, error } = await supabase
       .from("usuarios")
@@ -252,8 +269,9 @@ export const usuariosService = {
       .in("id", userIds)
       .order("nombre", { ascending: true });
 
-    if (error)
+    if (error) {
       throw { status: 400, message: "No se pudo listar los usuarios." };
+    }
     return data || [];
   },
 
@@ -282,8 +300,9 @@ export const usuariosService = {
       datos.email.trim().toLowerCase() !== actual.email
     ) {
       const email = datos.email.trim().toLowerCase();
-      if (!email)
+      if (!email) {
         throw { status: 400, message: "El correo no puede estar vacío." };
+      }
 
       // Unicidad del correo
       const { data: existente } = await supabase

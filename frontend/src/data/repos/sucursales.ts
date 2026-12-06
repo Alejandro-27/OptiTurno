@@ -68,7 +68,9 @@ export const sucursalesRepositorioApi: SucursalesRepositorio = {
                 (s.negocios as { nombre?: string; slug?: string }).slug ===
                   negocioParam),
           );
-          if (encontrada) return encontrada;
+          if (encontrada) {
+            return encontrada;
+          }
         } catch {
           // continuar con el flujo normal
         }
@@ -91,7 +93,9 @@ export const sucursalesRepositorioApi: SucursalesRepositorio = {
       return await obtenerMiNegocio();
     } catch (error) {
       // 404 = no tiene negocio (requiere onboarding)
-      if (error instanceof ApiError && error.estado === 404) return null;
+      if (error instanceof ApiError && error.estado === 404) {
+        return null;
+      }
       throw error;
     }
   },

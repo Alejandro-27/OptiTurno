@@ -51,13 +51,17 @@ export const usuariosRepositorioMock: UsuariosRepositorio = {
   },
   async editarUsuario(id, datos) {
     const indice = usuariosMock.findIndex((u) => u.id === id);
-    if (indice === -1) throw new Error("El usuario no existe.");
+    if (indice === -1) {
+      throw new Error("El usuario no existe.");
+    }
 
     const email =
       datos.email !== undefined
         ? datos.email.trim().toLowerCase()
         : usuariosMock[indice].email;
-    if (!email) throw new Error("El correo no puede estar vacío.");
+    if (!email) {
+      throw new Error("El correo no puede estar vacío.");
+    }
     if (usuariosMock.some((u) => u.id !== id && u.email === email)) {
       throw new Error("El correo ya está en uso por otro usuario.");
     }

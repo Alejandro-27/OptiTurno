@@ -8,7 +8,9 @@ interface ErrorControlado {
 
 // Compatibilidad con el patrón histórico de los servicios: `throw { status, message }`.
 function esErrorControlado(error: unknown): error is ErrorControlado {
-  if (typeof error !== "object" || error === null) return false;
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
   const candidato = error as Record<string, unknown>;
   return (
     typeof candidato.status === "number" &&

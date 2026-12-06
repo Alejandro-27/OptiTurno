@@ -34,7 +34,9 @@ export default function AdminNegocioEliminar({
     }
   }, [negocio]);
 
-  if (!negocio) return null;
+  if (!negocio) {
+    return null;
+  }
 
   const puedeConfirmarHard =
     modo === "hard" && confirmText.trim() === negocio.nombre;
@@ -65,7 +67,9 @@ export default function AdminNegocioEliminar({
     <div
       className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onCerrar();
+        if (e.target === e.currentTarget) {
+          onCerrar();
+        }
       }}
     >
       <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4 animate-scale-up">

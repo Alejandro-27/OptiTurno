@@ -8,7 +8,9 @@ import { refrescarMisTurnos, refrescarTurnosAdmin, useStore } from "../store";
 let temporizador: ReturnType<typeof setTimeout> | null = null;
 
 function programarRefresco(refrescar: () => Promise<void>): void {
-  if (temporizador) clearTimeout(temporizador);
+  if (temporizador) {
+    clearTimeout(temporizador);
+  }
   temporizador = setTimeout(() => {
     refrescar().catch(() => undefined);
   }, 300);
@@ -22,7 +24,9 @@ function useRealtimeTurnos(): void {
   const inicializado = useStore((s) => s.inicializado);
 
   useEffect(() => {
-    if (usarMocks() || !supabase || !inicializado || !rol) return;
+    if (usarMocks() || !supabase || !inicializado || !rol) {
+      return;
+    }
 
     const refrescar =
       rol === "cliente" ? refrescarMisTurnos : refrescarTurnosAdmin;
@@ -37,7 +41,9 @@ function useRealtimeTurnos(): void {
       .subscribe();
 
     return () => {
-      if (temporizador) clearTimeout(temporizador);
+      if (temporizador) {
+        clearTimeout(temporizador);
+      }
       supabase.removeChannel(canal).catch(() => undefined);
     };
   }, [inicializado, rol]);

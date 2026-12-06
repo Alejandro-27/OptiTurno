@@ -95,7 +95,9 @@ export default function MisTurnosView() {
   };
 
   const confirmarCancelacion = async () => {
-    if (!turnoConfirmar) return;
+    if (!turnoConfirmar) {
+      return;
+    }
     setCancelando(turnoConfirmar.id);
     setError(null);
     try {
@@ -114,7 +116,9 @@ export default function MisTurnosView() {
   };
 
   const handleReagendar = async (nuevaFecha: string, nuevaHora: string) => {
-    if (!turnoReagendar) return;
+    if (!turnoReagendar) {
+      return;
+    }
     try {
       await reagendarTurnoCliente(turnoReagendar.id, nuevaFecha, nuevaHora);
       mostrarToast("Cita reagendada correctamente.", "exito");
@@ -405,7 +409,9 @@ function ReagendarModal({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
       }}
     >
       <div

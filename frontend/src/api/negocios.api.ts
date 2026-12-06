@@ -105,7 +105,9 @@ export const obtenerMiNegocio = async (): Promise<MiNegocioDTO | null> => {
     return data;
   } catch (error) {
     // 404 = no tiene negocio (requiere onboarding)
-    if (error instanceof ApiError && error.estado === 404) return null;
+    if (error instanceof ApiError && error.estado === 404) {
+      return null;
+    }
     throw error;
   }
 };

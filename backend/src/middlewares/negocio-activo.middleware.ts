@@ -16,19 +16,27 @@ export const verificarNegocioActivo = async (
   reply: FastifyReply,
 ) => {
   // Solo aplica a mutaciones
-  if (!METODOS_MUTACION.has(request.method)) return;
+  if (!METODOS_MUTACION.has(request.method)) {
+    return;
+  }
 
-  if (!request.usuario) return;
+  if (!request.usuario) {
+    return;
+  }
 
   const { rol, sucursal_id } = request.usuario;
 
   // Superadmin no se bloquea (gestión global)
-  if (rol === "superadmin") return;
+  if (rol === "superadmin") {
+    return;
+  }
 
   // admin_negocio y empleado: verificar negocio vinculado a su sucursal
   if (rol === "admin_negocio" || rol === "empleado") {
     const miSucursalId = sucursal_id;
-    if (!miSucursalId) return; // Sin sucursal asignada, no hay negocio que bloquear
+    if (!miSucursalId) {
+      return;
+    } // Sin sucursal asignada, no hay negocio que bloquear
 
     const { data: sucursal, error } = await supabase
       .from("sucursales")
@@ -36,7 +44,9 @@ export const verificarNegocioActivo = async (
       .eq("id", miSucursalId)
       .maybeSingle();
 
-    if (error || !sucursal) return; // No se encontró sucursal, no bloquear
+    if (error || !sucursal) {
+      return;
+    } // No se encontró sucursal, no bloquear
 
     // Obtener el negocio para verificar activo
     const { data: negocio, error: errNegocio } = await supabase
@@ -45,7 +55,9 @@ export const verificarNegocioActivo = async (
       .eq("id", sucursal.negocio_id)
       .maybeSingle();
 
-    if (errNegocio || !negocio) return;
+    if (errNegocio || !negocio) {
+      return;
+    }
 
     if (!negocio.activo) {
       return reply.status(403).send({

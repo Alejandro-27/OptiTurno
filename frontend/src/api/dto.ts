@@ -40,7 +40,9 @@ export const mensajePorEstado = (estado?: number): string =>
 // Devuelve una versión legible de cualquier error: ApiError normalizado por
 // el interceptor, AxiosError "crudo" (defensivo) o Error local del mock.
 export function mensajeDeError(error: unknown, fallback: string): string {
-  if (error instanceof ApiError) return error.message;
+  if (error instanceof ApiError) {
+    return error.message;
+  }
   if (error instanceof AxiosError) {
     const cuerpo = error.response?.data as { error?: unknown } | undefined;
     if (typeof cuerpo?.error === "string" && cuerpo.error.trim()) {
@@ -48,14 +50,18 @@ export function mensajeDeError(error: unknown, fallback: string): string {
     }
     return mensajePorEstado(error.response?.status);
   }
-  if (error instanceof Error && error.message.trim()) return error.message;
+  if (error instanceof Error && error.message.trim()) {
+    return error.message;
+  }
   return fallback;
 }
 
 // Errores que un formulario/banner debe mostrar inline (validación/negocio).
 // Los demás (5xx, red, 401/429) ya se notifican de forma global vía toast.
 export function esErrorInline(error: unknown): boolean {
-  if (!(error instanceof ApiError)) return false;
+  if (!(error instanceof ApiError)) {
+    return false;
+  }
   return (
     error.estado !== undefined &&
     error.estado < 500 &&

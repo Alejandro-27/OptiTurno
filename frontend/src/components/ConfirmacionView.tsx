@@ -24,7 +24,9 @@ function formateoCalendario(d: Date): string {
 function enlaceGoogleCalendar(
   r: ResumenTurnoReservado | null,
 ): string | undefined {
-  if (!r || !r.fechaISO || !r.horaInicio) return undefined;
+  if (!r || !r.fechaISO || !r.horaInicio) {
+    return undefined;
+  }
   const [hh, mm] = r.horaInicio.split(":").map(Number);
   const inicio = new Date(`${r.fechaISO}T00:00:00`);
   inicio.setHours(hh, mm);
@@ -40,7 +42,9 @@ function enlaceGoogleCalendar(
 }
 
 function enlaceWhatsApp(r: ResumenTurnoReservado | null): string | undefined {
-  if (!r) return undefined;
+  if (!r) {
+    return undefined;
+  }
   const texto =
     `Hola, te confirmo mi turno en OptiTurno:\n` +
     `- ${r.servicioNombre}\n- ${r.fecha} a las ${r.hora}\n- Profesional: ${r.profesionalNombre}`;
@@ -55,7 +59,9 @@ function formatearFecha(iso: string): string {
 function resumenDesdeMisTurnos(
   turno: MisTurnoDTO | undefined,
 ): ResumenTurnoReservado | null {
-  if (!turno) return null;
+  if (!turno) {
+    return null;
+  }
   return {
     servicioNombre: turno.servicios?.nombre || "Servicio",
     servicioPrecio: turno.servicios?.precio,
@@ -81,7 +87,9 @@ export default function ConfirmacionView() {
     estadoRuta ?? resumenDesdeMisTurnos(misTurnos[0]) ?? expectativa;
 
   useEffect(() => {
-    if (estadoRuta) return;
+    if (estadoRuta) {
+      return;
+    }
     cargarMisTurnos()
       .then((turnos) => setExpectativa(resumenDesdeMisTurnos(turnos[0])))
       .catch(() => undefined);

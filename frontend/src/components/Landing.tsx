@@ -26,7 +26,9 @@ export default function Landing() {
   );
 
   useEffect(() => {
-    if (!sesion) return;
+    if (!sesion) {
+      return;
+    }
     navigate(sesion.usuario.rol === "cliente" ? "/reservar" : "/admin", {
       replace: true,
     });
@@ -57,7 +59,9 @@ export default function Landing() {
     } else {
       setRedirectAfterAuth("/solicitar-negocio");
       const el = document.getElementById("registro");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
     }
   };
 

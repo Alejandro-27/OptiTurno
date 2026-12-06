@@ -95,18 +95,26 @@ export default function OnboardingWizard() {
   };
 
   const handleSiguiente = () => {
-    if (!validarPaso()) return;
+    if (!validarPaso()) {
+      return;
+    }
     const idx = PASOS.findIndex((p) => p.id === pasoActual);
-    if (idx < PASOS.length - 1) setPasoActual(PASOS[idx + 1].id);
+    if (idx < PASOS.length - 1) {
+      setPasoActual(PASOS[idx + 1].id);
+    }
   };
 
   const handleAnterior = () => {
     const idx = PASOS.findIndex((p) => p.id === pasoActual);
-    if (idx > 0) setPasoActual(PASOS[idx - 1].id);
+    if (idx > 0) {
+      setPasoActual(PASOS[idx - 1].id);
+    }
   };
 
   const handleEnviar = async () => {
-    if (!validarPaso()) return;
+    if (!validarPaso()) {
+      return;
+    }
     setErrorForm(null);
     setGuardando(true);
     try {
@@ -140,7 +148,9 @@ export default function OnboardingWizard() {
   };
 
   // Si ya completó, no renderizar el wizard
-  if (completado) return null;
+  if (completado) {
+    return null;
+  }
 
   return (
     <div

@@ -25,7 +25,9 @@ class CacheMemoria implements InterfazCache {
 
   async get<T>(clave: string): Promise<T | null> {
     const entrada = this.mapa.get(clave);
-    if (!entrada) return null;
+    if (!entrada) {
+      return null;
+    }
     if (entrada.expira < Date.now()) {
       this.mapa.delete(clave);
       return null;
@@ -42,14 +44,18 @@ class CacheMemoria implements InterfazCache {
       valor,
       expira: Date.now() + ttlSegundos * 1000,
     });
-    if (this.mapa.size > 500) this.limpiarExpirados();
+    if (this.mapa.size > 500) {
+      this.limpiarExpirados();
+    }
   }
 
   async del(patron: string): Promise<void> {
     if (patron.includes("*")) {
       const prefijo = patron.slice(0, patron.indexOf("*"));
       for (const clave of this.mapa.keys()) {
-        if (clave.startsWith(prefijo)) this.mapa.delete(clave);
+        if (clave.startsWith(prefijo)) {
+          this.mapa.delete(clave);
+        }
       }
       return;
     }
@@ -59,7 +65,9 @@ class CacheMemoria implements InterfazCache {
   private limpiarExpirados(): void {
     const ahora = Date.now();
     for (const [clave, entrada] of this.mapa) {
-      if (entrada.expira < ahora) this.mapa.delete(clave);
+      if (entrada.expira < ahora) {
+        this.mapa.delete(clave);
+      }
     }
   }
 }
@@ -87,7 +95,9 @@ class CacheRedis implements InterfazCache {
 
   async get<T>(clave: string): Promise<T | null> {
     const crudo = await this.cliente.get(clave);
-    if (!crudo) return null;
+    if (!crudo) {
+      return null;
+    }
     try {
       return JSON.parse(crudo) as T;
     } catch {
@@ -115,7 +125,9 @@ class CacheRedis implements InterfazCache {
           100,
         );
         cursor = siguiente;
-        if (claves.length > 0) await this.cliente.del(...claves);
+        if (claves.length > 0) {
+          await this.cliente.del(...claves);
+        }
       } while (cursor !== "0");
       return;
     }
@@ -182,7 +194,9 @@ export async function leerConCache<T>(
   origen: () => Promise<T>,
 ): Promise<T> {
   const cacheado = await cache.get<T>(clave);
-  if (cacheado !== null) return cacheado;
+  if (cacheado !== null) {
+    return cacheado;
+  }
   const datos = await origen();
   await cache.set(clave, datos, ttlSegundos);
   return datos;

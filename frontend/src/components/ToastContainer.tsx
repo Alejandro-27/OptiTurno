@@ -39,7 +39,9 @@ const CONFIG: Record<
 export default function ToastContainer() {
   const { toasts, descartar } = useToast();
 
-  if (toasts.length === 0) return null;
+  if (toasts.length === 0) {
+    return null;
+  }
 
   return (
     <div className="pointer-events-none fixed inset-x-4 top-4 z-[100] flex flex-col items-stretch gap-2 sm:items-end">

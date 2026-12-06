@@ -163,7 +163,7 @@ function preflightJsonText(contents) {
   function beginValue() {
     const container = currentContainer();
     if (!container) {
-      if (rootState !== "value") fail("has malformed JSON structure");
+      if (rootState !== "value") {fail("has malformed JSON structure");}
       rootState = "end";
     } else if (container.type === "array") {
       if (container.state !== "firstValueOrEnd" && container.state !== "value") {
@@ -178,7 +178,7 @@ function preflightJsonText(contents) {
       }
       container.state = "commaOrEnd";
     } else {
-      if (container.state !== "value") fail("has malformed JSON object structure");
+      if (container.state !== "value") {fail("has malformed JSON object structure");}
       container.state = "commaOrEnd";
     }
     countValue();
@@ -211,11 +211,11 @@ function preflightJsonText(contents) {
 
   function closeContainer(type) {
     const container = currentContainer();
-    if (!container || container.type !== type) fail("has mismatched JSON containers");
+    if (!container || container.type !== type) {fail("has mismatched JSON containers");}
     const canClose = type === "array"
       ? container.state === "firstValueOrEnd" || container.state === "commaOrEnd"
       : container.state === "firstKeyOrEnd" || container.state === "commaOrEnd";
-    if (!canClose) fail(`has malformed JSON ${type} structure`);
+    if (!canClose) {fail(`has malformed JSON ${type} structure`);}
     containers.pop();
   }
 
@@ -241,7 +241,7 @@ function preflightJsonText(contents) {
       }
       continue;
     }
-    if (isWhitespace(character)) continue;
+    if (isWhitespace(character)) {continue;}
 
     if (character === "\"") {
       beginString();
@@ -261,17 +261,17 @@ function preflightJsonText(contents) {
       container.state = "value";
     } else if (character === ",") {
       const container = currentContainer();
-      if (!container || container.state !== "commaOrEnd") fail("has malformed JSON collection structure");
+      if (!container || container.state !== "commaOrEnd") {fail("has malformed JSON collection structure");}
       container.state = container.type === "array" ? "value" : "key";
     } else {
       beginValue();
-      while (index + 1 < contents.length && !isTokenDelimiter(contents[index + 1])) index++;
+      while (index + 1 < contents.length && !isTokenDelimiter(contents[index + 1])) {index++;}
     }
   }
 
-  if (inString) fail("has an unterminated JSON string");
-  if (containers.length > 0) fail("has truncated JSON structure");
-  if (rootState !== "end") fail("has no JSON value");
+  if (inString) {fail("has an unterminated JSON string");}
+  if (containers.length > 0) {fail("has truncated JSON structure");}
+  if (rootState !== "end") {fail("has no JSON value");}
 }
 
 function preflightDocument(root) {
@@ -286,7 +286,7 @@ function preflightDocument(root) {
       errors.push(`$: exceeds ${LIMITS.preflightValues} total values`);
       return errors;
     }
-    if (value === null || typeof value !== "object") continue;
+    if (value === null || typeof value !== "object") {continue;}
     if (depth >= LIMITS.nestingDepth) {
       errors.push(`${location}: exceeds nesting depth limit ${LIMITS.nestingDepth}`);
       return errors;
@@ -323,9 +323,9 @@ function hasValidUnicodeScalarValues(value) {
   while (index < value.length) {
     const first = value.charCodeAt(index++);
     if (first >= 0xd800 && first <= 0xdbff) {
-      if (index >= value.length) return false;
+      if (index >= value.length) {return false;}
       const second = value.charCodeAt(index++);
-      if (second < 0xdc00 || second > 0xdfff) return false;
+      if (second < 0xdc00 || second > 0xdfff) {return false;}
     } else if (first >= 0xdc00 && first <= 0xdfff) {
       return false;
     }
@@ -352,7 +352,7 @@ function isCanonicalRef(value) {
 }
 
 function encodeCanonicalRef(value) {
-  if (!isCanonicalRef(value)) throw new TypeError("invalid canonical reference");
+  if (!isCanonicalRef(value)) {throw new TypeError("invalid canonical reference");}
   let encoded = "";
   for (const byte of Buffer.from(value, "utf8")) {
     const unreserved =
@@ -366,7 +366,7 @@ function encodeCanonicalRef(value) {
 }
 
 function canonicalCoverageId(refs) {
-  if (!isObject(refs)) throw new TypeError("canonical_refs must be an object");
+  if (!isObject(refs)) {throw new TypeError("canonical_refs must be an object");}
   const fields = hasOwn(refs, "lifecycle") ? [...REF_FIELDS, "lifecycle"] : REF_FIELDS;
   if (Object.keys(refs).length !== fields.length || fields.some((field) => !hasOwn(refs, field))) {
     throw new TypeError("canonical_refs has missing or unexpected fields");
@@ -375,8 +375,8 @@ function canonicalCoverageId(refs) {
 }
 
 function isSafeRelativePath(value) {
-  if (typeof value !== "string" || value.length === 0 || !hasValidUnicodeScalarValues(value) || value.trim() !== value || PATH_FORBIDDEN_CHARACTER.test(value) || value.includes("\\") || value.includes(":")) return false;
-  if (path.posix.isAbsolute(value) || path.win32.isAbsolute(value) || /^[A-Za-z]:/.test(value) || value.startsWith("~")) return false;
+  if (typeof value !== "string" || value.length === 0 || !hasValidUnicodeScalarValues(value) || value.trim() !== value || PATH_FORBIDDEN_CHARACTER.test(value) || value.includes("\\") || value.includes(":")) {return false;}
+  if (path.posix.isAbsolute(value) || path.win32.isAbsolute(value) || /^[A-Za-z]:/.test(value) || value.startsWith("~")) {return false;}
   return value.split("/").every((segment) =>
     segment !== "" &&
     segment !== "." &&
@@ -392,7 +392,7 @@ function isSafeAgentId(value) {
 }
 
 function isOwnedArtifactPath(value, agentId) {
-  if (!isSafeAgentId(agentId) || !isSafeRelativePath(value)) return false;
+  if (!isSafeAgentId(agentId) || !isSafeRelativePath(value)) {return false;}
   const prefix = `agents/${agentId}/artifacts/`;
   return value.startsWith(prefix) && value.length > prefix.length;
 }
@@ -403,18 +403,18 @@ function validateStringArray(value, location, errors, options = {}) {
     errors.push(`${location}: expected array`);
     return;
   }
-  if (!allowEmpty && value.length === 0) errors.push(`${location}: must not be empty`);
-  if (value.length > MAX_LIST_ITEMS) errors.push(`${location}: exceeds ${MAX_LIST_ITEMS} entries`);
+  if (!allowEmpty && value.length === 0) {errors.push(`${location}: must not be empty`);}
+  if (value.length > MAX_LIST_ITEMS) {errors.push(`${location}: exceeds ${MAX_LIST_ITEMS} entries`);}
   const seen = new Set();
   value.slice(0, MAX_LIST_ITEMS).forEach((entry, index) => {
     const entryLocation = `${location}[${index}]`;
     const valid = pathValue ? isSafeRelativePath(entry) : isVisibleText(entry);
-    if (!valid) errors.push(`${entryLocation}: invalid ${pathValue ? "repository-relative path" : "text"}`);
+    if (!valid) {errors.push(`${entryLocation}: invalid ${pathValue ? "repository-relative path" : "text"}`);}
     if (fingerprint && typeof entry === "string" && !FINGERPRINT_PATTERN.test(entry)) {
       errors.push(`${entryLocation}: invalid fingerprint`);
     }
-    if (typeof entry === "string" && seen.has(entry)) errors.push(`${entryLocation}: duplicate entry`);
-    if (typeof entry === "string") seen.add(entry);
+    if (typeof entry === "string" && seen.has(entry)) {errors.push(`${entryLocation}: duplicate entry`);}
+    if (typeof entry === "string") {seen.add(entry);}
   });
 }
 
@@ -423,7 +423,7 @@ function validateChecks(value, location, errors) {
     errors.push(`${location}: expected array`);
     return;
   }
-  if (value.length > MAX_LIST_ITEMS) errors.push(`${location}: exceeds ${MAX_LIST_ITEMS} entries`);
+  if (value.length > MAX_LIST_ITEMS) {errors.push(`${location}: exceeds ${MAX_LIST_ITEMS} entries`);}
   value.slice(0, MAX_LIST_ITEMS).forEach((check, index) => {
     const base = `${location}[${index}]`;
     if (!isObject(check)) {
@@ -431,13 +431,13 @@ function validateChecks(value, location, errors) {
       return;
     }
     for (const field of ["agent_id", "reviewed_paths", "invariant", "method", "result", "artifact"]) {
-      if (!hasOwn(check, field)) errors.push(`${base}: missing required field ${safeQuote(field)}`);
+      if (!hasOwn(check, field)) {errors.push(`${base}: missing required field ${safeQuote(field)}`);}
     }
-    if (!isSafeAgentId(check.agent_id)) errors.push(`${base}.agent_id: expected a canonical lowercase agent ID`);
+    if (!isSafeAgentId(check.agent_id)) {errors.push(`${base}.agent_id: expected a canonical lowercase agent ID`);}
     validateStringArray(check.reviewed_paths, `${base}.reviewed_paths`, errors, { allowEmpty: false, pathValue: true });
-    if (!isVisibleText(check.invariant)) errors.push(`${base}.invariant: invalid text`);
-    if (check.method !== "source" && check.method !== "local") errors.push(`${base}.method: expected "source" or "local"`);
-    if (!isVisibleText(check.result)) errors.push(`${base}.result: invalid text`);
+    if (!isVisibleText(check.invariant)) {errors.push(`${base}.invariant: invalid text`);}
+    if (check.method !== "source" && check.method !== "local") {errors.push(`${base}.method: expected "source" or "local"`);}
+    if (!isVisibleText(check.result)) {errors.push(`${base}.result: invalid text`);}
     if (check.method === "source" && check.artifact !== null) {
       errors.push(`${base}.artifact: source-only check must use null`);
     } else if (check.method === "local") {
@@ -451,20 +451,20 @@ function validateChecks(value, location, errors) {
 }
 
 function validateReviewedPathOwnership(unit, base, errors) {
-  if (!Array.isArray(unit.reviewed_paths) || !Array.isArray(unit.local_checks)) return;
+  if (!Array.isArray(unit.reviewed_paths) || !Array.isArray(unit.local_checks)) {return;}
   const aggregatePaths = new Set(unit.reviewed_paths.filter((value) => typeof value === "string"));
   const ownedPaths = new Set();
   for (const check of unit.local_checks) {
-    if (!isObject(check) || !Array.isArray(check.reviewed_paths)) continue;
+    if (!isObject(check) || !Array.isArray(check.reviewed_paths)) {continue;}
     for (const reviewedPath of check.reviewed_paths) {
-      if (typeof reviewedPath === "string") ownedPaths.add(reviewedPath);
+      if (typeof reviewedPath === "string") {ownedPaths.add(reviewedPath);}
     }
   }
   for (const reviewedPath of aggregatePaths) {
-    if (!ownedPaths.has(reviewedPath)) errors.push(`${base}.reviewed_paths: ${safeQuote(reviewedPath)} has no check owner`);
+    if (!ownedPaths.has(reviewedPath)) {errors.push(`${base}.reviewed_paths: ${safeQuote(reviewedPath)} has no check owner`);}
   }
   for (const reviewedPath of ownedPaths) {
-    if (!aggregatePaths.has(reviewedPath)) errors.push(`${base}.local_checks: owned path ${safeQuote(reviewedPath)} is absent from aggregate reviewed_paths`);
+    if (!aggregatePaths.has(reviewedPath)) {errors.push(`${base}.local_checks: owned path ${safeQuote(reviewedPath)} is absent from aggregate reviewed_paths`);}
   }
 }
 
@@ -473,7 +473,7 @@ function validateExcludedBlocks(value, location, errors) {
     errors.push(`${location}: expected array`);
     return;
   }
-  if (value.length > MAX_LIST_ITEMS) errors.push(`${location}: exceeds ${MAX_LIST_ITEMS} entries`);
+  if (value.length > MAX_LIST_ITEMS) {errors.push(`${location}: exceeds ${MAX_LIST_ITEMS} entries`);}
   const seen = new Set();
   value.slice(0, MAX_LIST_ITEMS).forEach((entry, index) => {
     const base = `${location}[${index}]`;
@@ -481,10 +481,10 @@ function validateExcludedBlocks(value, location, errors) {
       errors.push(`${base}: expected object`);
       return;
     }
-    if (!isVisibleText(entry.block)) errors.push(`${base}.block: invalid text`);
-    if (!isVisibleText(entry.reason)) errors.push(`${base}.reason: invalid text`);
-    if (typeof entry.block === "string" && seen.has(entry.block)) errors.push(`${base}.block: duplicate entry`);
-    if (typeof entry.block === "string") seen.add(entry.block);
+    if (!isVisibleText(entry.block)) {errors.push(`${base}.block: invalid text`);}
+    if (!isVisibleText(entry.reason)) {errors.push(`${base}.reason: invalid text`);}
+    if (typeof entry.block === "string" && seen.has(entry.block)) {errors.push(`${base}.block: duplicate entry`);}
+    if (typeof entry.block === "string") {seen.add(entry.block);}
   });
 }
 
@@ -521,21 +521,21 @@ function validateStateInvariants(unit, base, errors) {
     requireEmptyArray(unit, "local_checks", base, errors);
   };
   const requireOwner = () => {
-    if (!isSafeAgentId(unit.agent_id)) errors.push(`${base}.agent_id: unit with status ${safeQuote(unit.status)} requires a canonical lowercase agent ID`);
+    if (!isSafeAgentId(unit.agent_id)) {errors.push(`${base}.agent_id: unit with status ${safeQuote(unit.status)} requires a canonical lowercase agent ID`);}
   };
 
-  if (unit.status !== "candidate") requireEmptyArray(unit, "result_fingerprints", base, errors);
+  if (unit.status !== "candidate") {requireEmptyArray(unit, "result_fingerprints", base, errors);}
 
   switch (unit.status) {
     case "planned":
-      if (unit.agent_id !== null) errors.push(`${base}.agent_id: planned unit must be unassigned`);
+      if (unit.agent_id !== null) {errors.push(`${base}.agent_id: planned unit must be unassigned`);}
       emptyEvidence();
       requireEmptyArray(unit, "unresolved", base, errors);
       break;
     case "not_applicable":
     case "out_of_scope":
     case "deferred":
-      if (unit.agent_id !== null) errors.push(`${base}.agent_id: unit with status ${safeQuote(unit.status)} must be unassigned`);
+      if (unit.agent_id !== null) {errors.push(`${base}.agent_id: unit with status ${safeQuote(unit.status)} must be unassigned`);}
       emptyEvidence();
       requireNonemptyArray(unit, "unresolved", base, errors);
       break;
@@ -570,7 +570,7 @@ function validateAttempts(value, unit, base, errors) {
     errors.push(`${base}.attempts: expected array`);
     return;
   }
-  if (value.length > MAX_LIST_ITEMS) errors.push(`${base}.attempts: exceeds ${MAX_LIST_ITEMS} entries`);
+  if (value.length > MAX_LIST_ITEMS) {errors.push(`${base}.attempts: exceeds ${MAX_LIST_ITEMS} entries`);}
 
   const priorOwners = new Set();
   const priorArtifacts = new Set();
@@ -582,12 +582,12 @@ function validateAttempts(value, unit, base, errors) {
       return;
     }
     for (const field of ATTEMPT_FIELDS) {
-      if (!hasOwn(attempt, field)) errors.push(`${attemptBase}: missing required field ${safeQuote(field)}`);
+      if (!hasOwn(attempt, field)) {errors.push(`${attemptBase}: missing required field ${safeQuote(field)}`);}
     }
     if (!Number.isInteger(attempt.wave) || attempt.wave < 1) {
       errors.push(`${attemptBase}.wave: expected a positive integer`);
     } else {
-      if (attempt.wave <= previousWave) errors.push(`${attemptBase}.wave: archived attempt waves must be strictly increasing`);
+      if (attempt.wave <= previousWave) {errors.push(`${attemptBase}.wave: archived attempt waves must be strictly increasing`);}
       if (Number.isInteger(unit.wave) && attempt.wave >= unit.wave) {
         errors.push(`${attemptBase}.wave: archived attempt wave must precede current wave ${safeQuote(unit.wave)}`);
       }
@@ -609,22 +609,22 @@ function validateAttempts(value, unit, base, errors) {
     validateReviewedPathOwnership(attempt, attemptBase, errors);
     validateStringArray(attempt.result_fingerprints, `${attemptBase}.result_fingerprints`, errors, { fingerprint: true });
     validateStringArray(attempt.unresolved, `${attemptBase}.unresolved`, errors);
-    if (!isVisibleText(attempt.reassignment_reason)) errors.push(`${attemptBase}.reassignment_reason: invalid text`);
+    if (!isVisibleText(attempt.reassignment_reason)) {errors.push(`${attemptBase}.reassignment_reason: invalid text`);}
     validateStateInvariants(attempt, attemptBase, errors);
 
     if (Array.isArray(attempt.local_checks)) {
       attempt.local_checks.forEach((check, checkIndex) => {
-        if (!isObject(check)) return;
+        if (!isObject(check)) {return;}
         if (priorOwners.has(check.agent_id)) {
           errors.push(`${attemptBase}.local_checks[${checkIndex}].agent_id: prior assignment owner evidence must remain in its earlier attempt`);
         }
         if (typeof check.artifact === "string" && priorArtifacts.has(check.artifact)) {
           errors.push(`${attemptBase}.local_checks[${checkIndex}].artifact: artifact from an earlier attempt cannot be reused`);
         }
-        if (check.method === "local" && typeof check.artifact === "string") priorArtifacts.add(check.artifact);
+        if (check.method === "local" && typeof check.artifact === "string") {priorArtifacts.add(check.artifact);}
       });
     }
-    if (hasFreshOwner) priorOwners.add(attempt.agent_id);
+    if (hasFreshOwner) {priorOwners.add(attempt.agent_id);}
   });
 
   if (isSafeAgentId(unit.agent_id) && priorOwners.has(unit.agent_id)) {
@@ -632,7 +632,7 @@ function validateAttempts(value, unit, base, errors) {
   }
   if (Array.isArray(unit.local_checks)) {
     unit.local_checks.forEach((check, index) => {
-      if (!isObject(check)) return;
+      if (!isObject(check)) {return;}
       if (priorOwners.has(check.agent_id)) {
         errors.push(`${base}.local_checks[${index}].agent_id: prior assignment owner evidence must remain in its archived attempt`);
       }
@@ -646,15 +646,15 @@ function validateAttempts(value, unit, base, errors) {
 function collectUnitErrors(unit, index) {
   const errors = createErrorList();
   const base = `$[${index}]`;
-  if (!isObject(unit)) return [`${base}: expected object`];
+  if (!isObject(unit)) {return [`${base}: expected object`];}
 
   for (const field of REQUIRED_FIELDS) {
-    if (!hasOwn(unit, field)) errors.push(`${base}: missing required field ${safeQuote(field)}`);
+    if (!hasOwn(unit, field)) {errors.push(`${base}: missing required field ${safeQuote(field)}`);}
   }
   for (const field of ["surface", "boundary", "subsystem", "attack_class"]) {
-    if (!isVisibleText(unit[field])) errors.push(`${base}.${field}: invalid text`);
+    if (!isVisibleText(unit[field])) {errors.push(`${base}.${field}: invalid text`);}
   }
-  if (hasOwn(unit, "lifecycle") && !isVisibleText(unit.lifecycle)) errors.push(`${base}.lifecycle: invalid text`);
+  if (hasOwn(unit, "lifecycle") && !isVisibleText(unit.lifecycle)) {errors.push(`${base}.lifecycle: invalid text`);}
 
   let expectedId = null;
   if (!isObject(unit.canonical_refs)) {
@@ -701,10 +701,10 @@ function collectUnitErrors(unit, index) {
     });
   }
 
-  if (!PRIOR_STATUSES.has(unit.prior_status)) errors.push(`${base}.prior_status: invalid value ${safeQuote(unit.prior_status)}`);
-  if (!STATUSES.has(unit.status)) errors.push(`${base}.status: invalid value ${safeQuote(unit.status)}`);
-  if (!Number.isInteger(unit.wave) || unit.wave < 1) errors.push(`${base}.wave: expected a positive integer`);
-  if (unit.agent_id !== null && !isSafeAgentId(unit.agent_id)) errors.push(`${base}.agent_id: expected null or a safe agent ID`);
+  if (!PRIOR_STATUSES.has(unit.prior_status)) {errors.push(`${base}.prior_status: invalid value ${safeQuote(unit.prior_status)}`);}
+  if (!STATUSES.has(unit.status)) {errors.push(`${base}.status: invalid value ${safeQuote(unit.status)}`);}
+  if (!Number.isInteger(unit.wave) || unit.wave < 1) {errors.push(`${base}.wave: expected a positive integer`);}
+  if (unit.agent_id !== null && !isSafeAgentId(unit.agent_id)) {errors.push(`${base}.agent_id: expected null or a safe agent ID`);}
 
   validateAttempts(unit.attempts, unit, base, errors);
   validateStringArray(unit.reviewed_paths, `${base}.reviewed_paths`, errors, { pathValue: true });
@@ -730,22 +730,22 @@ function readFileWithinLimit(file) {
   try {
     descriptor = fs.openSync(file, fs.constants.O_RDONLY | noFollow | nonBlock);
   } catch (error) {
-    if (error && (error.code === "ELOOP" || error.code === "EMLINK")) throw new SafeInputError("input must not be a symlink");
+    if (error && (error.code === "ELOOP" || error.code === "EMLINK")) {throw new SafeInputError("input must not be a symlink");}
     throw error;
   }
   try {
     const stat = fs.fstatSync(descriptor);
-    if (!stat.isFile()) throw new SafeInputError("input must be a regular file");
-    if (stat.size > MAX_INPUT_BYTES) throw new SafeInputError(`input exceeds ${MAX_INPUT_BYTES} byte limit`);
+    if (!stat.isFile()) {throw new SafeInputError("input must be a regular file");}
+    if (stat.size > MAX_INPUT_BYTES) {throw new SafeInputError(`input exceeds ${MAX_INPUT_BYTES} byte limit`);}
 
     const chunks = [];
     const buffer = Buffer.allocUnsafe(64 * 1024);
     let bytesRead = 0;
     while (true) {
       const count = fs.readSync(descriptor, buffer, 0, buffer.length, null);
-      if (count === 0) break;
+      if (count === 0) {break;}
       bytesRead += count;
-      if (bytesRead > MAX_INPUT_BYTES) throw new SafeInputError(`input exceeds ${MAX_INPUT_BYTES} byte limit`);
+      if (bytesRead > MAX_INPUT_BYTES) {throw new SafeInputError(`input exceeds ${MAX_INPUT_BYTES} byte limit`);}
       chunks.push(Buffer.from(buffer.subarray(0, count)));
     }
     try {
@@ -770,7 +770,7 @@ function validateDocument(ledger) {
   }
 
   errors.push(...preflightDocument(ledger));
-  if (errors.length > 0) return errors;
+  if (errors.length > 0) {return errors;}
 
   const ids = new Map();
   const semantics = new Map();
@@ -778,8 +778,8 @@ function validateDocument(ledger) {
   for (let index = 0; index < ledger.length && errors.length < LIMITS.validationErrors; index++) {
     const unit = ledger[index];
     errors.push(...collectUnitErrors(unit, index));
-    if (errors.length >= LIMITS.validationErrors) break;
-    if (!isObject(unit) || typeof unit.coverage_id !== "string") continue;
+    if (errors.length >= LIMITS.validationErrors) {break;}
+    if (!isObject(unit) || typeof unit.coverage_id !== "string") {continue;}
 
     const key = hasValidSemanticFields(unit) ? semanticKey(unit) : null;
     if (ids.has(unit.coverage_id)) {
@@ -842,7 +842,7 @@ function run(file) {
     console.error("Failed to validate coverage ledger: unexpected validation error");
     return 1;
   }
-  for (const message of errors) console.error("ERROR:", message);
+  for (const message of errors) {console.error("ERROR:", message);}
   if (errors.length > 0) {
     const cap = errors.length === LIMITS.validationErrors ? `; output capped at ${LIMITS.validationErrors}` : "";
     console.error(`FAIL: ${errors.length} validation error(s)${cap}`);
@@ -869,4 +869,4 @@ module.exports = {
   validateDocument,
 };
 
-if (require.main === module) process.exit(run(process.argv[2]));
+if (require.main === module) {process.exit(run(process.argv[2]));}

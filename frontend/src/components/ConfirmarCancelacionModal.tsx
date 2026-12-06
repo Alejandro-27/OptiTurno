@@ -34,13 +34,17 @@ export default function ConfirmarCancelacionModal({
   onClose,
   onConfirmar,
 }: Props) {
-  if (!turno) return null;
+  if (!turno) {
+    return null;
+  }
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm animate-fade-in"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) {
+          onClose();
+        }
       }}
     >
       <div

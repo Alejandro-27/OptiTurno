@@ -23,7 +23,9 @@ export default function AdminTeamEliminar({ profesional, onCerrar }: Props) {
     }
   }, [profesional]);
 
-  if (!profesional) return null;
+  if (!profesional) {
+    return null;
+  }
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -45,7 +47,9 @@ export default function AdminTeamEliminar({ profesional, onCerrar }: Props) {
     <div
       className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onCerrar();
+        if (e.target === e.currentTarget) {
+          onCerrar();
+        }
       }}
     >
       <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 animate-scale-up">

@@ -61,7 +61,9 @@ export default function AdminNegocioForm({
   const [respPassword, setRespPassword] = useState("");
 
   useEffect(() => {
-    if (!abierto) return;
+    if (!abierto) {
+      return;
+    }
     setSaving(false);
     setError(null);
     setSlugManual(false);
@@ -80,18 +82,24 @@ export default function AdminNegocioForm({
     }
   }, [abierto, negocio]);
 
-  if (!abierto) return null;
+  if (!abierto) {
+    return null;
+  }
 
   const esEdicion = !!negocio;
 
   const handleNombreChange = (valor: string) => {
     setNombre(valor);
-    if (!slugManual) setSlug(slugify(valor));
+    if (!slugManual) {
+      setSlug(slugify(valor));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nombre.trim() || !slug.trim()) return;
+    if (!nombre.trim() || !slug.trim()) {
+      return;
+    }
     if (opcionResponsable === "nuevo") {
       if (!respNombre.trim() || !respEmail.trim() || !respPassword) {
         setError(
@@ -143,7 +151,9 @@ export default function AdminNegocioForm({
     <div
       className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onCerrar();
+        if (e.target === e.currentTarget) {
+          onCerrar();
+        }
       }}
     >
       <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 w-full max-w-md max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl rounded-2xl animate-scale-up flex flex-col">

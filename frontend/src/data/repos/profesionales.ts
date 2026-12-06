@@ -88,7 +88,9 @@ export const profesionalesRepositorioMock: ProfesionalesRepositorio = {
   },
   async editarProfesional(id, datos) {
     const indice = profesionalesMock.findIndex((p) => p.id === id);
-    if (indice === -1) throw new Error("El profesional no existe.");
+    if (indice === -1) {
+      throw new Error("El profesional no existe.");
+    }
     const actualizado: Profesional = {
       ...profesionalesMock[indice],
       nombre: datos.nombre ?? profesionalesMock[indice].nombre,
@@ -100,12 +102,16 @@ export const profesionalesRepositorioMock: ProfesionalesRepositorio = {
   },
   async eliminarProfesional(id) {
     const indice = profesionalesMock.findIndex((p) => p.id === id);
-    if (indice === -1) throw new Error("El profesional no existe.");
+    if (indice === -1) {
+      throw new Error("El profesional no existe.");
+    }
     profesionalesMock.splice(indice, 1);
   },
   async obtenerHorarioSemanal(id) {
     const indice = profesionalesMock.findIndex((p) => p.id === id);
-    if (indice === -1) throw new Error("El profesional no existe.");
+    if (indice === -1) {
+      throw new Error("El profesional no existe.");
+    }
     if (!horariosMock.has(id)) {
       horariosMock.set(
         id,
@@ -116,7 +122,9 @@ export const profesionalesRepositorioMock: ProfesionalesRepositorio = {
   },
   async guardarHorarioSemanal(id, schedule) {
     const indice = profesionalesMock.findIndex((p) => p.id === id);
-    if (indice === -1) throw new Error("El profesional no existe.");
+    if (indice === -1) {
+      throw new Error("El profesional no existe.");
+    }
     horariosMock.set(
       id,
       schedule.map((d) => ({ ...d })),

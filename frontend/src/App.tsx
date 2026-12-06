@@ -76,7 +76,9 @@ function SoloAdminConNegocio() {
   const esSuperadmin = sesion?.usuario.rol === "superadmin";
 
   // Mientras carga, no renderizar nada (el Suspense maneja el loading global)
-  if (cargando || (tieneNegocio === null && esAdminNegocio)) return null;
+  if (cargando || (tieneNegocio === null && esAdminNegocio)) {
+    return null;
+  }
 
   // Superadmin siempre pasa; admin_negocio solo si tiene negocio
   if (esAdminNegocio && !tieneNegocio && !esSuperadmin) {

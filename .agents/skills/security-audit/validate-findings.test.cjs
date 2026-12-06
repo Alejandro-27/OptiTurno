@@ -198,7 +198,7 @@ test("rejects empty required content", () => {
     [needsValidation, (finding) => { finding.validation_plan = { local: " " }; }],
     [rejected, (finding) => { finding.claimed_root_cause = ""; }],
   ];
-  for (const [factory, mutate] of cases) rejectMutation(factory, mutate);
+  for (const [factory, mutate] of cases) {rejectMutation(factory, mutate);}
 });
 
 test("preserves exact payload and replacement-code strings", () => {
@@ -227,7 +227,7 @@ test("rejects invalid scalars and whitespace, control, format, or default-ignora
       [needsValidation, (finding) => { finding.validation_plan = { local: invisible }; }],
       [rejected, (finding) => { finding.reason = invisible; }],
     ];
-    for (const [factory, mutate] of cases) rejectMutation(factory, mutate);
+    for (const [factory, mutate] of cases) {rejectMutation(factory, mutate);}
   }
 });
 
@@ -538,7 +538,7 @@ test("rejects unsupported and malformed schema keywords", () => {
 
 test("caps malformed 1000-finding validation output", () => {
   assert.equal(errorsFor(Array.from({ length: LIMITS.arrayItems }, () => null)).length, LIMITS.validationErrors);
-  if (!HAS_SAFE_INPUT_OPEN) return;
+  if (!HAS_SAFE_INPUT_OPEN) {return;}
 
   const result = runCli(JSON.stringify(Array.from({ length: LIMITS.arrayItems }, () => null)));
   const output = cliOutput(result);

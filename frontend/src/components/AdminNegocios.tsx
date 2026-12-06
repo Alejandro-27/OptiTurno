@@ -180,7 +180,9 @@ export default function AdminNegocios() {
   }, [recargar]);
 
   const cargarEquipo = async (negocioId: string) => {
-    if (usuariosNegocio[negocioId]) return;
+    if (usuariosNegocio[negocioId]) {
+      return;
+    }
     setCargandoEquipo(true);
     try {
       const data = await repositorios.negocios.listarUsuariosNegocio(negocioId);
@@ -384,10 +386,7 @@ export default function AdminNegocios() {
                           <div className="flex gap-1 justify-end">
                             <button
                               onClick={() => {
-                                const motivo = window.prompt(
-                                  "Motivo de rechazo (opcional):",
-                                );
-                                rechazarSolicitud(s.id, motivo || undefined);
+                                rechazarSolicitud(s.id, undefined);
                               }}
                               className="px-2 py-1.5 rounded text-[9px] text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-200 dark:border-rose-800 transition-colors"
                             >

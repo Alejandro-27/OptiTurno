@@ -101,7 +101,9 @@ export function metadatosParaRuta(ruta: string): MetadatosSEO {
 
 function asignarMeta(selector: string, valor: string): void {
   const etiqueta = document.head.querySelector(selector);
-  if (etiqueta) etiqueta.setAttribute("content", valor);
+  if (etiqueta) {
+    etiqueta.setAttribute("content", valor);
+  }
 }
 
 // Aplica título y meta description (normal + Open Graph/Twitter) por ruta.

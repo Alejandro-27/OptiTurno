@@ -98,11 +98,15 @@ export const verificarAutenticacion = async (
 export const getSucursalDelUsuario = async (
   request: FastifyRequest,
 ): Promise<string | string[] | null> => {
-  if (!request.usuario) return null;
+  if (!request.usuario) {
+    return null;
+  }
 
   const { rol, id, sucursal_id } = request.usuario;
 
-  if (rol === "superadmin") return null; // Sin filtro, acceso global
+  if (rol === "superadmin") {
+    return null;
+  } // Sin filtro, acceso global
 
   if (rol === "admin_negocio") {
     if (!sucursal_id) {
@@ -121,7 +125,9 @@ export const getSucursalDelUsuario = async (
       .eq("usuario_id", id)
       .single();
 
-    if (!profesional) return null;
+    if (!profesional) {
+      return null;
+    }
 
     const { data, error } = await supabase
       .from("profesional_sucursales")
@@ -129,7 +135,9 @@ export const getSucursalDelUsuario = async (
       .eq("profesional_id", profesional.id)
       .eq("activo", true);
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
     const sucursales = (data ?? []).map((r) => r.sucursal_id);
     return sucursales.length === 1 ? sucursales[0] : sucursales; // string o string[]
   }

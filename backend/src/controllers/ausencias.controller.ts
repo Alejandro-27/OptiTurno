@@ -17,7 +17,9 @@ export const listarAusenciasHandler = async (
   const profesional = await resolverProfesionalDeUsuarioService(
     request.usuario!.id,
   );
-  if (!profesional) return reply.status(200).send([]);
+  if (!profesional) {
+    return reply.status(200).send([]);
+  }
 
   const ausencias = await listarAusenciasService(profesional.id);
   return reply.status(200).send(ausencias);

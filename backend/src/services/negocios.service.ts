@@ -33,7 +33,9 @@ export const obtenerServiciosPorSucursalService = async (sucursalId: string) =>
       )
       .eq("sucursal_id", sucursalId);
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
     return data;
   });
 
@@ -72,7 +74,9 @@ export const obtenerProfesionalesPorSucursalService = async (
     }
 
     const { data, error } = await query;
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
     return data;
   });
 
@@ -87,7 +91,9 @@ export const listarSucursalesService = async () =>
       )
       .order("nombre", { ascending: true });
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
     return data || [];
   });
 
@@ -103,7 +109,9 @@ export const obtenerSucursalPorIdService = async (sucursalId: string) =>
       .eq("id", sucursalId)
       .maybeSingle();
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
     return data;
   });
 
@@ -119,7 +127,9 @@ export const resolverSucursalDeUsuarioService = async (usuarioId: string) =>
       .eq("id", usuarioId)
       .single();
 
-    if (!usuario) return null;
+    if (!usuario) {
+      return null;
+    }
 
     if (usuario.rol === "superadmin") {
       const sucursales = await listarSucursalesService();
@@ -141,7 +151,9 @@ export const resolverSucursalDeUsuarioService = async (usuarioId: string) =>
       .eq("usuario_id", usuarioId)
       .single();
 
-    if (!profesional) return null;
+    if (!profesional) {
+      return null;
+    }
 
     const { data: ps } = await supabase
       .from("profesional_sucursales")
@@ -151,7 +163,9 @@ export const resolverSucursalDeUsuarioService = async (usuarioId: string) =>
       .eq("activo", true)
       .maybeSingle();
 
-    if (!ps?.sucursal_id) return null;
+    if (!ps?.sucursal_id) {
+      return null;
+    }
     return obtenerSucursalPorIdService(ps.sucursal_id);
   });
 
@@ -165,7 +179,9 @@ export const verificarPertenenciaSucursalService = async (
   rol: string,
   sucursalId: string,
 ) => {
-  if (rol === "superadmin") return;
+  if (rol === "superadmin") {
+    return;
+  }
 
   if (rol === "admin_negocio") {
     const { data: usuario } = await supabase
@@ -231,12 +247,16 @@ export const verificarRecursoDeSucursalService = async (
     .eq("id", recursoId)
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   if (!recurso) {
     throw { status: 404, message: "El recurso solicitado no existe." };
   }
 
-  if (rol === "superadmin") return recurso.id;
+  if (rol === "superadmin") {
+    return recurso.id;
+  }
 
   if (rol === "admin_negocio") {
     const { data: usuario } = await supabase
@@ -345,7 +365,9 @@ export const actualizarServicioService = async (
     )
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   if (!data) {
     throw { status: 404, message: "El servicio solicitado no existe." };
   }
@@ -360,7 +382,9 @@ export const eliminarServicioService = async (servicioId: string) => {
     .select("id", { count: "exact", head: true })
     .eq("servicio_id", servicioId);
 
-  if (errorCount) throw errorCount;
+  if (errorCount) {
+    throw errorCount;
+  }
 
   if (count && count > 0) {
     throw {
@@ -374,7 +398,9 @@ export const eliminarServicioService = async (servicioId: string) => {
     .delete()
     .eq("id", servicioId);
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
 
   await invalidar(CLAVES.serviciosSucursal);
 };
@@ -408,7 +434,9 @@ export const listarNegociosAdminService = async (
 
     const { data, error, count } = await query;
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
     return {
       datos: data || [],
       total: count ?? 0,
@@ -431,7 +459,9 @@ export const obtenerNegocioPorIdService = async (
     .eq("id", negocioId)
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   if (!data) {
     throw { status: 404, message: "El negocio no existe." };
   }
@@ -461,7 +491,9 @@ export const cambiarEstadoNegocioService = async (
     .eq("id", negocioId)
     .maybeSingle();
 
-  if (errNegocio) throw errNegocio;
+  if (errNegocio) {
+    throw errNegocio;
+  }
   if (!negocio) {
     throw { status: 404, message: "El negocio no existe." };
   }
@@ -475,7 +507,9 @@ export const cambiarEstadoNegocioService = async (
     )
     .single();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   if (!data) {
     throw { status: 404, message: "El negocio no existe." };
   }
@@ -512,7 +546,9 @@ export const actualizarNegocioService = async (
     )
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   if (!data) {
     throw { status: 404, message: "El negocio no existe." };
   }
@@ -531,7 +567,9 @@ export const eliminarNegocioService = async (
     .eq("id", negocioId)
     .maybeSingle();
 
-  if (errNegocio) throw errNegocio;
+  if (errNegocio) {
+    throw errNegocio;
+  }
   if (!negocio) {
     throw { status: 404, message: "El negocio no existe." };
   }
@@ -615,7 +653,9 @@ export const eliminarNegocioService = async (
       .delete()
       .eq("id", negocioId);
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
   } else {
     // --- SOFT DELETE (mantener intacto) ---
     const { error } = await supabase
@@ -623,7 +663,9 @@ export const eliminarNegocioService = async (
       .update({ activo: false, updated_at: new Date().toISOString() })
       .eq("id", negocioId);
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
 
     // También desactivar sus sucursales en cascada
     await supabase
@@ -678,7 +720,9 @@ export const crearNegocioConResponsableService = async (datos: {
         .update({ rol: "admin_negocio" })
         .eq("id", usuario.id);
 
-      if (errRol) throw errRol;
+      if (errRol) {
+        throw errRol;
+      }
     }
 
     responsableId = usuario.id;
@@ -728,7 +772,9 @@ export const crearNegocioConResponsableService = async (datos: {
       },
     ]);
 
-    if (perfilError) throw perfilError;
+    if (perfilError) {
+      throw perfilError;
+    }
   }
 
   // 3. Crear el negocio vinculado al responsable
@@ -745,11 +791,12 @@ export const crearNegocioConResponsableService = async (datos: {
     .select()
     .single();
 
-  if (errN)
+  if (errN) {
     throw {
       status: 400,
       message: `No se pudo crear el negocio: ${errN.message}`,
     };
+  }
 
   await invalidar(CLAVES.negociosAdmin, CLAVES.sucursales);
   return negocio;
@@ -787,7 +834,9 @@ export const crearSolicitudNegocioService = async (
     .select()
     .single();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   return data;
 };
 
@@ -803,7 +852,9 @@ export const listarSolicitudesNegocioService = async () => {
     .eq("estado", "pendiente")
     .order("created_at", { ascending: false });
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   return data || [];
 };
 
@@ -819,7 +870,9 @@ export const obtenerSolicitudNegocioService = async (solicitudId: string) => {
     .eq("id", solicitudId)
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   return data;
 };
 
@@ -848,11 +901,12 @@ export const aprobarSolicitudNegocioService = async (solicitudId: string) => {
     .select()
     .single();
 
-  if (errN)
+  if (errN) {
     throw {
       status: 400,
       message: `No se pudo crear el negocio: ${errN.message}`,
     };
+  }
 
   // 2. Crear la sucursal inicial
   const { data: sucursal, error: errS } = await supabase
@@ -868,11 +922,12 @@ export const aprobarSolicitudNegocioService = async (solicitudId: string) => {
     .select()
     .single();
 
-  if (errS)
+  if (errS) {
     throw {
       status: 400,
       message: `No se pudo crear la sucursal: ${errS.message}`,
     };
+  }
 
   // 3. Actualizar el rol del usuario a admin_negocio y vincular sucursal
   const { error: errU } = await supabase
@@ -880,7 +935,9 @@ export const aprobarSolicitudNegocioService = async (solicitudId: string) => {
     .update({ rol: "admin_negocio", sucursal_id: sucursal.id })
     .eq("id", usuarioId);
 
-  if (errU) throw errU;
+  if (errU) {
+    throw errU;
+  }
 
   // 4. Marcar la solicitud como aprobada
   const { error: errSolicitud } = await supabase
@@ -888,7 +945,9 @@ export const aprobarSolicitudNegocioService = async (solicitudId: string) => {
     .update({ estado: "aprobada" })
     .eq("id", solicitudId);
 
-  if (errSolicitud) throw errSolicitud;
+  if (errSolicitud) {
+    throw errSolicitud;
+  }
 
   await invalidar(CLAVES.negociosAdmin, CLAVES.sucursales);
   return { negocio, sucursal };
@@ -911,7 +970,9 @@ export const rechazarSolicitudNegocioService = async (
     .update({ estado: "rechazada", motivo_rechazo: motivo_rechazo || null })
     .eq("id", solicitudId);
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   return { id: solicitudId, estado: "rechazada" };
 };
 
@@ -938,7 +999,9 @@ export const actualizarSucursalService = async (
     )
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   if (!data) {
     throw { status: 404, message: "La sucursal no existe." };
   }
@@ -959,7 +1022,9 @@ export const eliminarSucursalService = async (sucursalId: string) => {
     .eq("id", sucursalId)
     .maybeSingle();
 
-  if (errSuc) throw errSuc;
+  if (errSuc) {
+    throw errSuc;
+  }
   if (!sucursal) {
     throw { status: 404, message: "La sucursal no existe." };
   }
@@ -991,7 +1056,9 @@ export const eliminarSucursalService = async (sucursalId: string) => {
     .update({ activo: false, updated_at: new Date().toISOString() })
     .eq("id", sucursalId);
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
 
   await invalidar(
     CLAVES.sucursales,
@@ -1021,7 +1088,9 @@ export const listarActividadService = async (sucursalId: string) =>
       .order("created_at", { ascending: false })
       .limit(8);
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
 
     interface TurnoActividad {
       id: string;
@@ -1100,11 +1169,15 @@ export const listarDisponibilidadSemanalService = async (sucursalId: string) =>
       .select("dia_semana, hora_inicio, hora_fin")
       .eq("profesional_id", principal.id);
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
 
     return DIAS_SEMANA.map((d) => {
       const horario = (horarios || []).find((h) => h.dia_semana === d.numero);
-      if (!horario) return filaVacia(d.label);
+      if (!horario) {
+        return filaVacia(d.label);
+      }
       return {
         day: d.label,
         enabled: true,
@@ -1172,7 +1245,9 @@ export const guardarDisponibilidadSemanalService = async (
             hora_fin: `${registro.closeTime}:00`,
           },
         ]);
-        if (error) throw error;
+        if (error) {
+          throw error;
+        }
       }
     }
   }
@@ -1240,8 +1315,9 @@ export const sembrarDatosInicialesService = async () => {
     .select()
     .single();
 
-  if (errN)
+  if (errN) {
     throw { status: 400, message: `Error al crear negocio: ${errN.message}` };
+  }
 
   // Crear la sucursal
   const { data: sucursal, error: errS } = await supabase
@@ -1257,8 +1333,9 @@ export const sembrarDatosInicialesService = async () => {
     .select()
     .single();
 
-  if (errS)
+  if (errS) {
     throw { status: 400, message: `Error al crear sucursal: ${errS.message}` };
+  }
 
   // Crear los servicios
   const { data: servicios, error: errSer } = await supabase
@@ -1288,11 +1365,12 @@ export const sembrarDatosInicialesService = async () => {
     ])
     .select();
 
-  if (errSer)
+  if (errSer) {
     throw {
       status: 400,
       message: `Error al crear servicios: ${errSer.message}`,
     };
+  }
 
   // Crear el Profesional apuntando al usuario '11111111...' que creamos en el paso 1
   const { data: profesional, error: errProf } = await supabase
@@ -1307,11 +1385,12 @@ export const sembrarDatosInicialesService = async () => {
     .select()
     .single();
 
-  if (errProf)
+  if (errProf) {
     throw {
       status: 400,
       message: `Error al crear profesional: ${errProf.message}`,
     };
+  }
 
   // Crear los horarios laborales para el profesional
   const { error: errHorario } = await supabase
@@ -1349,11 +1428,12 @@ export const sembrarDatosInicialesService = async () => {
       },
     ]);
 
-  if (errHorario)
+  if (errHorario) {
     throw {
       status: 400,
       message: `Error al crear horarios: ${errHorario.message}`,
     };
+  }
 
   // Retornamos el payload listo con llaves descriptivas para mapear en Bruno
   return {

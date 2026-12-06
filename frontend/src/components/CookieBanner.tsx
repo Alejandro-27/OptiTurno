@@ -16,10 +16,14 @@ export default function CookieBanner() {
   const elegir = (valor: "aceptadas" | "rechazadas") => {
     guardarConsentimiento(valor);
     setVisible(false);
-    if (valor === "aceptadas") activarAnalitica();
+    if (valor === "aceptadas") {
+      activarAnalitica();
+    }
   };
 
-  if (!visible) return null;
+  if (!visible) {
+    return null;
+  }
 
   return (
     <div

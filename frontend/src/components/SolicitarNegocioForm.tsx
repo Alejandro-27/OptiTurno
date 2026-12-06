@@ -75,7 +75,9 @@ export default function SolicitarNegocioForm({
       navigate("/?redirect=/solicitar-negocio");
       return;
     }
-    if (!abierto) return;
+    if (!abierto) {
+      return;
+    }
     setSaving(false);
     setError(null);
     setNombreNegocio("");
@@ -108,7 +110,9 @@ export default function SolicitarNegocioForm({
     );
   }
 
-  if (!abierto) return null;
+  if (!abierto) {
+    return null;
+  }
 
   const handleSlugChange = (valor: string) => {
     setSlugSugerido(valor.toLowerCase().replace(/[^a-z0-9-]/g, "-"));
@@ -116,7 +120,9 @@ export default function SolicitarNegocioForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nombreNegocio.trim() || !slugSugerido.trim()) return;
+    if (!nombreNegocio.trim() || !slugSugerido.trim()) {
+      return;
+    }
     setError(null);
     setSaving(true);
     try {
@@ -151,7 +157,9 @@ export default function SolicitarNegocioForm({
     <div
       className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onCerrar();
+        if (e.target === e.currentTarget) {
+          onCerrar();
+        }
       }}
     >
       <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 w-full max-w-md max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl rounded-2xl animate-scale-up flex flex-col">

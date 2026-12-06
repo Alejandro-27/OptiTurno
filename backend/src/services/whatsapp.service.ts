@@ -24,14 +24,24 @@ export interface ResultadoEnvioWhatsApp {
  * "57" es el prefijo por defecto (Colombia): "300 123 4567" -> "573001234567".
  */
 export const normalizarTelefono = (telefono: string | null): string | null => {
-  if (!telefono) return null;
+  if (!telefono) {
+    return null;
+  }
   const teniaMas = telefono.trim().startsWith("+");
   let digitos = telefono.replace(/\D/g, "");
-  if (!digitos) return null;
+  if (!digitos) {
+    return null;
+  }
   // Prefijo internacional presente: 10-15 dígitos que no empiezan en 0.
-  if (digitos.startsWith("00")) digitos = digitos.slice(2);
-  if (digitos.startsWith("0")) digitos = digitos.slice(1);
-  if (digitos.length <= 10 && !teniaMas) digitos = `57${digitos}`;
+  if (digitos.startsWith("00")) {
+    digitos = digitos.slice(2);
+  }
+  if (digitos.startsWith("0")) {
+    digitos = digitos.slice(1);
+  }
+  if (digitos.length <= 10 && !teniaMas) {
+    digitos = `57${digitos}`;
+  }
   return digitos.length >= 11 && digitos.length <= 15 ? digitos : null;
 };
 
@@ -99,7 +109,9 @@ export const enviarTextoWhatsApp = async (
 
 /** Estado de la instancia en Evolution (open = conectada, close = sin QR). */
 export const consultarEstadoInstancia = async (): Promise<string | null> => {
-  if (!whatsappHabilitado()) return null;
+  if (!whatsappHabilitado()) {
+    return null;
+  }
   try {
     const respuesta = await fetch(
       `${configWhatsApp.apiUrl}/instance/connectionState/${encodeURIComponent(
@@ -110,7 +122,9 @@ export const consultarEstadoInstancia = async (): Promise<string | null> => {
         signal: AbortSignal.timeout(configWhatsApp.timeoutMs),
       },
     );
-    if (!respuesta.ok) return null;
+    if (!respuesta.ok) {
+      return null;
+    }
     const cuerpo = (await respuesta.json()) as {
       instance?: { state?: string };
     };

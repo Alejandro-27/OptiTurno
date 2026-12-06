@@ -53,7 +53,9 @@ export default function AdminSucursalForm({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!abierto) return;
+    if (!abierto) {
+      return;
+    }
     setSaving(false);
     setError(null);
     setActivo(true);
@@ -69,13 +71,17 @@ export default function AdminSucursalForm({
     }
   }, [abierto, sucursal]);
 
-  if (!abierto) return null;
+  if (!abierto) {
+    return null;
+  }
 
   const esEdicion = !!sucursal;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nombre.trim() || !direccion.trim() || !telefono.trim()) return;
+    if (!nombre.trim() || !direccion.trim() || !telefono.trim()) {
+      return;
+    }
     setError(null);
     setSaving(true);
     try {
@@ -112,7 +118,9 @@ export default function AdminSucursalForm({
     <div
       className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onCerrar();
+        if (e.target === e.currentTarget) {
+          onCerrar();
+        }
       }}
     >
       <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 w-full max-w-md max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl rounded-2xl animate-scale-up flex flex-col">

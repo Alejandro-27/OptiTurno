@@ -33,9 +33,13 @@ export function setSessionToken(token: string | null): void {
 export function getSesionPersistida(): SesionDTO | null {
   try {
     const cruda = localStorage.getItem(CLAVE_SESION);
-    if (!cruda) return null;
+    if (!cruda) {
+      return null;
+    }
     const sesion = JSON.parse(cruda) as SesionDTO;
-    if (!sesion?.token || !sesion?.usuario?.id) return null;
+    if (!sesion?.token || !sesion?.usuario?.id) {
+      return null;
+    }
     return sesion;
   } catch {
     return null;

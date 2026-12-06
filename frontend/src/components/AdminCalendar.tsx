@@ -55,7 +55,9 @@ function fechaISO(fecha: Date): string {
 function duracionMin(b: BookingEvent): number {
   const fin = minutosDe(b.timeEnd);
   const ini = minutosDe(b.timeStart);
-  if (fin > ini) return fin - ini;
+  if (fin > ini) {
+    return fin - ini;
+  }
   return b.duracionMin || 30;
 }
 
@@ -121,7 +123,9 @@ export default function AdminCalendar() {
 
   const turnosBuscados = turnosVisibles.filter((b) => {
     const termino = searchTerm.trim().toLowerCase();
-    if (!termino) return true;
+    if (!termino) {
+      return true;
+    }
     return (
       b.clientName.toLowerCase().includes(termino) ||
       b.serviceName.toLowerCase().includes(termino)
@@ -167,7 +171,9 @@ export default function AdminCalendar() {
     const days: (Date | null)[] = [];
     const startingDayOfWeek =
       firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
-    for (let i = 0; i < startingDayOfWeek; i++) days.push(null);
+    for (let i = 0; i < startingDayOfWeek; i++) {
+      days.push(null);
+    }
     for (let day = 1; day <= lastDay.getDate(); day++) {
       days.push(new Date(year, month, day));
     }

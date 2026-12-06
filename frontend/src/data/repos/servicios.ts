@@ -25,7 +25,9 @@ const semillaServicios = (): Service[] =>
 
 export const serviciosRepositorioMock: ServiciosRepositorio = {
   async listarServicios() {
-    if (!cacheServicios) cacheServicios = semillaServicios();
+    if (!cacheServicios) {
+      cacheServicios = semillaServicios();
+    }
     return cacheServicios;
   },
   async crearServicio(svc) {

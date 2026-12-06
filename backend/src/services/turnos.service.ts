@@ -62,7 +62,9 @@ export const crearTurnoService = async (datos: CrearTurnoInput) => {
     .eq("profesional_id", profesional_id)
     .eq("dia_semana", numeroDiaSemana);
 
-  if (errorHorarios) throw errorHorarios;
+  if (errorHorarios) {
+    throw errorHorarios;
+  }
 
   if (!horariosLaborales || horariosLaborales.length === 0) {
     throw {
@@ -89,13 +91,17 @@ export const crearTurnoService = async (datos: CrearTurnoInput) => {
     .eq("profesional_id", profesional_id)
     .eq("fecha", fecha);
 
-  if (errorAusencias) throw errorAusencias;
+  if (errorAusencias) {
+    throw errorAusencias;
+  }
 
   const inicioReserva = aFechaHora(fecha, hora_inicio);
   const finReserva = aFechaHora(fecha, hora_fin);
 
   const bloqueado = (ausencias || []).some((a) => {
-    if (!a.hora_inicio || !a.hora_fin) return true;
+    if (!a.hora_inicio || !a.hora_fin) {
+      return true;
+    }
     const ausInicio = aFechaHora(fecha, a.hora_inicio);
     const ausFin = aFechaHora(fecha, a.hora_fin);
     return inicioReserva < ausFin && finReserva > ausInicio;
@@ -160,7 +166,9 @@ export const limpiarTurnosExpiradosService = async (
     .lt("created_at", tiempoLimiteISO)
     .select("id");
 
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
 
   if (count && count > 0) {
     await invalidarDatosTurnos();
@@ -210,7 +218,9 @@ export const consultarDisponibilidadService = async (
         .is("hora_inicio", null)
         .maybeSingle();
 
-      if (errorAusencia) throw errorAusencia;
+      if (errorAusencia) {
+        throw errorAusencia;
+      }
 
       if (ausenciaDiaCompleto) {
         return {
@@ -227,7 +237,9 @@ export const consultarDisponibilidadService = async (
           .eq("fecha", fecha)
           .not("hora_inicio", "is", null);
 
-      if (errorAusParcial) throw errorAusParcial;
+      if (errorAusParcial) {
+        throw errorAusParcial;
+      }
 
       const { data: turnosOcupados, error: errorTurnos } = await supabase
         .from("turnos")
@@ -236,7 +248,9 @@ export const consultarDisponibilidadService = async (
         .eq("fecha", fecha)
         .in("estado", ["confirmado", "pendiente_pago"]);
 
-      if (errorTurnos) throw errorTurnos;
+      if (errorTurnos) {
+        throw errorTurnos;
+      }
 
       return {
         fecha,
@@ -269,7 +283,9 @@ export const listarTurnosClienteService = async (usuarioId: string) =>
       .order("fecha", { ascending: false })
       .order("hora_inicio", { ascending: false });
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
     return turnos || [];
   });
 
@@ -382,7 +398,9 @@ export const reagendarTurnoService = async (
   const finNuevo = aFechaHora(nuevaFecha, nuevaHoraFin);
 
   const bloqueado = (ausencias || []).some((a) => {
-    if (!a.hora_inicio || !a.hora_fin) return true;
+    if (!a.hora_inicio || !a.hora_fin) {
+      return true;
+    }
     const ausInicio = aFechaHora(nuevaFecha, a.hora_inicio);
     const ausFin = aFechaHora(nuevaFecha, a.hora_fin);
     return inicioNuevo < ausFin && finNuevo > ausInicio;
@@ -492,7 +510,9 @@ export const listarTurnosAdminService = async (
     const idsDirectos = (directos || []).map((p) => p.id);
     const todosIds = Array.from(new Set([...idsFromPs, ...idsDirectos]));
 
-    if (todosIds.length === 0) return [];
+    if (todosIds.length === 0) {
+      return [];
+    }
 
     let query = supabase
       .from("turnos")
@@ -508,14 +528,18 @@ export const listarTurnosAdminService = async (
       .order("hora_inicio", { ascending: true });
 
     if (profesionalId) {
-      if (!todosIds.includes(profesionalId)) return [];
+      if (!todosIds.includes(profesionalId)) {
+        return [];
+      }
       query = query.eq("profesional_id", profesionalId);
     } else {
       query = query.in("profesional_id", todosIds);
     }
 
     const { data: turnos, error } = await query;
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
     return turnos || [];
   });
 };
@@ -759,7 +783,9 @@ export const bloquearHorarioService = async (
         .update({ estado: "pendiente_reagendamiento" })
         .in("id", ids);
 
-      if (errUpdate) throw errUpdate;
+      if (errUpdate) {
+        throw errUpdate;
+      }
       turnosAfectados += ids.length;
     }
 
@@ -776,7 +802,9 @@ export const bloquearHorarioService = async (
       .from("profesional_ausencias")
       .insert([ausencia]);
 
-    if (errInsert && errInsert.code !== "23505") throw errInsert;
+    if (errInsert && errInsert.code !== "23505") {
+      throw errInsert;
+    }
   }
 
   await invalidarDatosTurnos();

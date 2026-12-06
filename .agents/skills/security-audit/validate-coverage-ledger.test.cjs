@@ -318,7 +318,7 @@ test("requires owned artifacts for local checks and null artifacts for source ch
 });
 
 test("requires canonical lowercase filesystem-safe agent IDs", () => {
-  for (const value of ["hunter-1", "verifier_2", "a0"]) assert.equal(isSafeAgentId(value), true, value);
+  for (const value of ["hunter-1", "verifier_2", "a0"]) {assert.equal(isSafeAgentId(value), true, value);}
   for (const value of ["Hunter-1", "hunter.1", "hunter-1.", "hunter ", "con", "prn", "aux", "nul", "com1", "lpt9", "../hunter"]) {
     assert.equal(isSafeAgentId(value), false, value);
   }
@@ -667,9 +667,9 @@ test("rejects a symlink through the CLI", { skip: process.platform === "win32" |
 
 test("rejects deeply nested input without recursion failure", () => {
   let nested = 0;
-  for (let depth = 0; depth < 20000; depth++) nested = [nested];
+  for (let depth = 0; depth < 20000; depth++) {nested = [nested];}
   assert(errorsFor(nested).some((error) => error.includes("exceeds nesting depth limit 64")));
-  if (!HAS_SAFE_INPUT_OPEN) return;
+  if (!HAS_SAFE_INPUT_OPEN) {return;}
 
   const result = runCli(`${"[".repeat(20000)}0${"]".repeat(20000)}`);
   const output = cliOutput(result);
@@ -700,7 +700,7 @@ test("rejects multi-megabyte nesting under a constrained Node heap", { skip: !HA
 
 test("caps malformed 10000-unit validation output", () => {
   assert.equal(errorsFor(Array.from({ length: LIMITS.units }, () => null)).length, LIMITS.validationErrors);
-  if (!HAS_SAFE_INPUT_OPEN) return;
+  if (!HAS_SAFE_INPUT_OPEN) {return;}
 
   const result = runCli(JSON.stringify(Array.from({ length: LIMITS.units }, () => null)));
   const output = cliOutput(result);
