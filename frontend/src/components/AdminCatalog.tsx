@@ -40,6 +40,9 @@ export default function AdminCatalog() {
   const [formDuration, setFormDuration] = useState<number>(30);
   const [formStatus, setFormStatus] = useState<"Activo" | "Pausado">("Activo");
 
+  // Estado de carga para evitar doble clic / reenvíos concurrentes
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   // Handle delete
   const handleDelete = async (id: string) => {
     setOperationError(null);
@@ -92,38 +95,43 @@ export default function AdminCatalog() {
   };
 
   // Submit Drawer Form
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim()) {
       return;
     }
+    if (isSubmitting) {
+      return; // Evita reenvíos concurrentes por doble clic
+    }
     setOperationError(null);
+    setIsSubmitting(true);
 
-    guardarServicio({
-      id: editingService?.id,
-      name: formName,
-      category: formCategory,
-      price: Number(formPrice),
-      duration: Number(formDuration),
-      status: formStatus,
-      icon: editingService?.icon || "scissors",
-    })
-      .then(() => {
-        setIsDrawerOpen(false);
-        mostrarToast(
-          editingService
-            ? "Servicio actualizado correctamente."
-            : "Servicio creado correctamente.",
-          "exito",
-        );
-      })
-      .catch((err) => {
-        if (esErrorInline(err)) {
-          setOperationError(
-            mensajeDeError(err, "No se pudo guardar el servicio."),
-          );
-        }
+    try {
+      await guardarServicio({
+        id: editingService?.id,
+        name: formName,
+        category: formCategory,
+        price: Number(formPrice),
+        duration: Number(formDuration),
+        status: formStatus,
+        icon: editingService?.icon || "scissors",
       });
+      setIsDrawerOpen(false);
+      mostrarToast(
+        editingService
+          ? "Servicio actualizado correctamente."
+          : "Servicio creado correctamente.",
+        "exito",
+      );
+    } catch (err) {
+      if (esErrorInline(err)) {
+        setOperationError(
+          mensajeDeError(err, "No se pudo guardar el servicio."),
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const filteredServices = servicios.filter((s) => {
@@ -456,9 +464,17 @@ export default function AdminCatalog() {
                 <button
                   type="button"
                   onClick={() => formRef.current?.requestSubmit()}
-                  className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-indigo-600/15"
+                  disabled={isSubmitting}
+                  className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-indigo-600/15"
                 >
-                  Guardar
+                  {isSubmitting ? (
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                      Guardando...
+                    </span>
+                  ) : (
+                    "Guardar"
+                  )}
                 </button>
               </div>
             </div>

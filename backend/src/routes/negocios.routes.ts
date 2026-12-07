@@ -30,6 +30,7 @@ import {
   permitirRoles,
 } from "../middlewares/auth.middleware.js";
 import { verificarNegocioActivo } from "../middlewares/negocio-activo.middleware.js";
+import { verificarPropiedadNegocio } from "../middlewares/verificar-propiedad-negocio.middleware.js";
 
 export const negociosRoutes = async (fastify: FastifyInstance) => {
   // Catálogos públicos para armar la interfaz en el frontend
@@ -92,7 +93,12 @@ export const negociosRoutes = async (fastify: FastifyInstance) => {
   fastify.put(
     "/negocios/:id",
     {
-      preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])],
+      preHandler: [
+        verificarAutenticacion,
+        permitirRoles(["admin_negocio", "superadmin"]),
+        verificarNegocioActivo,
+        verificarPropiedadNegocio,
+      ],
     },
     actualizarNegocioHandler,
   );
