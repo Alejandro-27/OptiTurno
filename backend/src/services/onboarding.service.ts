@@ -115,10 +115,12 @@ export const crearNegocioOnboardingService = async (
 
 /**
  * Resuelve el negocio del usuario autenticado (admin_negocio).
+ * Busca por admin_usuario_id directo O por sucursal asignada al usuario.
  * Devuelve null si no tiene negocio vinculado.
  */
 export const obtenerMiNegocioService = async (usuarioId: string) => {
-  const { data, error } = await supabase
+  // 1. Intento directo: el usuario es el admin_usuario_id del negocio
+  const { data: dataDirecto, error: errorDirecto } = await supabase
     .from("negocios")
     .select(
       "id, nombre, slug, admin_usuario_id, sucursales: sucursales (id, nombre, direccion, telefono)",
@@ -126,8 +128,38 @@ export const obtenerMiNegocioService = async (usuarioId: string) => {
     .eq("admin_usuario_id", usuarioId)
     .maybeSingle();
 
-  if (error) {
-    throw error;
+  if (errorDirecto) {
+    throw errorDirecto;
   }
-  return data;
+  if (dataDirecto) {
+    return dataDirecto;
+  }
+
+  // 2. Intento por sucursal: el usuario tiene sucursal_id asignada, buscar el negocio de esa sucursal
+  const { data: usuario, error: errorUsuario } = await supabase
+    .from("usuarios")
+    .select("sucursal_id")
+    .eq("id", usuarioId)
+    .maybeSingle();
+
+  if (errorUsuario) {
+    throw errorUsuario;
+  }
+
+  if (usuario?.sucursal_id) {
+    const { data: dataSucursal, error: errorSucursal } = await supabase
+      .from("negocios")
+      .select(
+        "id, nombre, slug, admin_usuario_id, sucursales: sucursales (id, nombre, direccion, telefono)",
+      )
+      .eq("sucursales.id", usuario.sucursal_id)
+      .maybeSingle();
+
+    if (errorSucursal) {
+      throw errorSucursal;
+    }
+    return dataSucursal;
+  }
+
+  return null;
 };

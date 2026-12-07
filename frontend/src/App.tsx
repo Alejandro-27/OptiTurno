@@ -90,6 +90,7 @@ function SoloAdminConNegocio() {
 export default function App() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const listo = useStore((s) => s.listo);
 
   // SEO dinámico + telemetría (GA4 silencioso en localhost / sin var configurada)
   useSEO(pathname);
@@ -104,8 +105,32 @@ export default function App() {
     iniciarApp().catch(() => undefined);
   }, []);
 
+  // Mientras se hidrata la sesión (lectura de localStorage + validación contra
+  // el backend), mostramos un esqueleto de carga para evitar parpadeos de rutas
+  // y redireccionamientos prematuros antes de saber si el usuario está autenticado.
+  if (!listo) {
+    return (
+      <ToastProvider>
+        <div className="flex min-h-dvh items-center justify-center bg-slate-50 dark:bg-slate-950">
+          <div className="flex flex-col items-center gap-3">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent"></div>
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              Cargando OptiTurno…
+            </p>
+          </div>
+        </div>
+      </ToastProvider>
+    );
+  }
+
   return (
     <ToastProvider>
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white"
+      >
+        Saltar al contenido
+      </a>
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white"

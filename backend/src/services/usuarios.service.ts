@@ -98,17 +98,32 @@ export const usuariosService = {
       .select();
 
     if (perfilError) {
-      throw perfilError;
+      // Rollback: eliminar el usuario de Auth para no dejar cuentas huérfanas.
+      await supabase.auth.admin.deleteUser(userUUID).catch(() => {
+        // Si falla la limpieza, se registra pero no se oculta el error original.
+        console.warn(
+          `[rollback] No se pudo eliminar el usuario de Auth huérfano ${userUUID}`,
+        );
+      });
+      throw {
+        status: 400,
+        message:
+          "No se pudo crear el perfil de usuario. Cuenta de Auth eliminada.",
+      };
     }
 
     // Retornamos el objeto estructurado
     if (!perfilData || perfilData.length === 0) {
-      return {
-        id: userUUID,
-        nombre: datos.nombre,
-        email: datos.email,
-        telefono: datos.telefono || null,
-        rol,
+      // Rollback: si no hay filas, el perfil no se creó; eliminar usuario de Auth.
+      await supabase.auth.admin.deleteUser(userUUID).catch(() => {
+        console.warn(
+          `[rollback] No se pudo eliminar el usuario de Auth huérfano ${userUUID}`,
+        );
+      });
+      throw {
+        status: 400,
+        message:
+          "No se pudo crear el perfil de usuario. Cuenta de Auth eliminada.",
       };
     }
 

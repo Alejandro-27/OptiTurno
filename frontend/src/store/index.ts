@@ -30,6 +30,9 @@ export interface AppState {
   inicializado: boolean;
   cargando: boolean;
   error: string | null;
+  // Indica que la hidratación de sesión ha terminado (sesión válida o inválida).
+  listo: boolean;
+  errorSesion: string | null;
   servicios: Service[];
   turnos: BookingEvent[];
   logs: ActivityLog[];
@@ -55,6 +58,8 @@ const estadoInicial: AppState = {
   inicializado: false,
   cargando: true,
   error: null,
+  listo: false,
+  errorSesion: null,
   servicios: [],
   turnos: [],
   logs: [],
@@ -139,13 +144,32 @@ const resolverProfesionalPropio = (
 };
 
 export async function iniciarApp(): Promise<void> {
-  if (estado.inicializado) {
+  if (estado.listo) {
     return;
   }
-  setEstado((e) => ({ ...e, cargando: true }));
+  setEstado((e) => ({ ...e, cargando: true, listo: false }));
 
   // 1. Restaurar la sesión persistida (regla #1: siempre vía el repo de auth/session.ts)
   const sesion = await repositorios.auth.recuperarSesion();
+
+  // 2. Validar la sesión contra el backend si existe en localStorage.
+  //    Si el token expiró o el usuario fue eliminado, limpiamos la sesión.
+  if (sesion) {
+    try {
+      const perfilValidado = await repositorios.auth.obtenerPerfil();
+      // Reemplazamos la sesión con el perfil actualizado del backend.
+      sesion.usuario = perfilValidado;
+    } catch {
+      // Sesión inválida/expirada: limpiar y continuar sin sesión.
+      repositorios.auth.logout();
+      setEstado((e) => ({
+        ...e,
+        sesion: null,
+        errorSesion: "Tu sesión ha expirado. Inicia sesión nuevamente.",
+      }));
+    }
+  }
+
   const esAdmin = Boolean(sesion && sesion.usuario.rol !== "cliente");
 
   // 2. Resolver sucursales según el rol:
@@ -263,6 +287,7 @@ export async function iniciarApp(): Promise<void> {
   setEstado((e) => ({
     ...e,
     inicializado: true,
+    listo: true,
     cargando: false,
     sucursalesIds,
     sucursalActivaId,

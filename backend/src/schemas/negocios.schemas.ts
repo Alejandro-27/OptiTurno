@@ -60,10 +60,17 @@ export const actualizarNegocioSchema = z
   .object({
     nombre: z.string().trim().min(2).optional(),
     slug: z.string().trim().min(2).optional(),
+    categoria: z.string().trim().min(1).optional(),
   })
-  .refine((d) => d.nombre !== undefined || d.slug !== undefined, {
-    message: "No hay campos para actualizar.",
-  });
+  .refine(
+    (d) =>
+      d.nombre !== undefined ||
+      d.slug !== undefined ||
+      d.categoria !== undefined,
+    {
+      message: "No hay campos para actualizar.",
+    },
+  );
 
 export const crearSucursalSchema = z.object({
   negocio_id: uuidSchema,

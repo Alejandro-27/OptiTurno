@@ -3,6 +3,7 @@ import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import dotenv from "dotenv";
+import { supabase } from "./config/database";
 import { turnosRouter } from "./routes/turnos.routes.js";
 import { iniciarKeepAlive } from "./services/keepAlive";
 import { negociosRoutes } from "./routes/negocios.routes.js";
@@ -84,9 +85,21 @@ const start = async () => {
     await fastify.register(onboardingRoutes, { prefix: "/api/onboarding" });
     await fastify.register(recordatoriosPlugin);
 
-    // Health Check global
+    // Health Check global — responde rápido y verifica conectividad con Supabase.
     fastify.get("/api/ping", async () => {
-      return { status: "online", architecture: "Modular/Clean" };
+      let dbOk = false;
+      try {
+        // Consulta ligera: solo headers, sin traer filas.
+        await supabase.from("usuarios").select("id", { head: true }).limit(1);
+        dbOk = true;
+      } catch {
+        dbOk = false;
+      }
+      return {
+        status: "online",
+        architecture: "Modular/Clean",
+        database: dbOk ? "ok" : "error",
+      };
     });
 
     const port = Number(process.env.PORT) || 5000;

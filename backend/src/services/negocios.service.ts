@@ -773,6 +773,12 @@ export const crearNegocioConResponsableService = async (datos: {
     ]);
 
     if (perfilError) {
+      // Rollback: eliminar el usuario de Auth si falla el perfil.
+      await supabase.auth.admin.deleteUser(responsableId).catch(() => {
+        console.warn(
+          `[rollback] No se pudo eliminar el usuario de Auth huérfano ${responsableId}`,
+        );
+      });
       throw perfilError;
     }
   }
@@ -792,6 +798,21 @@ export const crearNegocioConResponsableService = async (datos: {
     .single();
 
   if (errN) {
+    // Rollback: eliminar el usuario de Auth y el perfil si falla el negocio.
+    if (responsableId) {
+      await supabase.auth.admin.deleteUser(responsableId).catch(() => {
+        console.warn(
+          `[rollback] No se pudo eliminar el usuario de Auth huérfano ${responsableId}`,
+        );
+      });
+      try {
+        await supabase.from("usuarios").delete().eq("id", responsableId);
+      } catch {
+        console.warn(
+          `[rollback] No se pudo eliminar el perfil huérfano ${responsableId}`,
+        );
+      }
+    }
     throw {
       status: 400,
       message: `No se pudo crear el negocio: ${errN.message}`,
