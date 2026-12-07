@@ -244,7 +244,7 @@ export default function ClientPwa() {
     setStep((prev) => Math.max(1, prev - 1) as 1 | 2 | 3);
   };
 
-  const infoServicio = (
+  const infoServicio = selectedService ? (
     <div className="space-y-1 text-left">
       <span className="label-overline block">{selectedService.category}</span>
       <h3 className="text-sm font-display font-semibold text-slate-900 dark:text-slate-50">
@@ -265,7 +265,7 @@ export default function ClientPwa() {
         </p>
       )}
     </div>
-  );
+  ) : null;
 
   return (
     <div className="mx-auto w-full select-none">
