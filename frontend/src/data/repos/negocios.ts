@@ -9,6 +9,11 @@ import type {
   ActualizarSucursalInputDTO,
   SolicitudNegocioDTO,
   CrearSolicitudNegocioInputDTO,
+  UsuarioAdminDTO,
+  CrearUsuarioAdminInputDTO,
+  ListarUsuariosAdminResponse,
+  ActualizarUsuarioAdminInputDTO,
+  Rol,
 } from "../../api/dto";
 import {
   listarNegocios as listarNegociosApi,
@@ -27,6 +32,10 @@ import {
   cambiarEstadoNegocio as cambiarEstadoNegocioApi,
   listarNegociosPublicoApi,
   listarSucursalesPublicoApi,
+  listarUsuariosAdmin as listarUsuariosAdminApi,
+  crearUsuarioAdmin as crearUsuarioAdminApi,
+  actualizarUsuarioAdmin as actualizarUsuarioAdminApi,
+  eliminarUsuarioAdmin as eliminarUsuarioAdminApi,
 } from "../../api/negocios.api";
 
 export interface NegociosRepositorio {
@@ -68,6 +77,19 @@ export interface NegociosRepositorio {
     busqueda?: string,
   ): Promise<NegociosListResponse>;
   listarSucursalesPublico(negocioId: string): Promise<SucursalPublicaDTO[]>;
+  // Gestión de usuarios para superadmin
+  listarUsuariosAdmin(
+    pagina?: number,
+    limite?: number,
+    busqueda?: string,
+    rol?: Rol,
+  ): Promise<ListarUsuariosAdminResponse>;
+  crearUsuarioAdmin(input: CrearUsuarioAdminInputDTO): Promise<UsuarioAdminDTO>;
+  actualizarUsuarioAdmin(
+    id: string,
+    input: ActualizarUsuarioAdminInputDTO,
+  ): Promise<UsuarioAdminDTO>;
+  eliminarUsuarioAdmin(id: string): Promise<{ id: string; eliminado: boolean }>;
 }
 
 const NEGOCIOS_MOCK: NegocioAdminDTO[] = [
@@ -164,6 +186,74 @@ export const negociosRepositorioMock: NegociosRepositorio = {
       return [];
     }
     return negocio.sucursales.filter((s) => s.activo).map((s) => ({ ...s }));
+  },
+  async listarUsuariosAdmin(
+    pagina = 1,
+    limite = 20,
+    busqueda?: string,
+    rol?: Rol,
+  ) {
+    const todos: UsuarioAdminDTO[] = NEGOCIOS_MOCK.flatMap((n) =>
+      n.sucursales.flatMap((_s) => ({
+        id: n.admin_usuario_id || "",
+        nombre: n.nombre,
+        email: n.admin_usuario_id || "",
+        rol: "admin_negocio" as const,
+        telefono: n.sucursales[0]?.telefono || null,
+        sucursal_id: n.sucursales[0]?.id || null,
+      })),
+    );
+    let filtrados = todos.filter((u) => u.id);
+    if (busqueda) {
+      const q = busqueda.toLowerCase();
+      filtrados = filtrados.filter(
+        (u) =>
+          u.nombre.toLowerCase().includes(q) ||
+          u.email.toLowerCase().includes(q) ||
+          (u.telefono || "").toLowerCase().includes(q),
+      );
+    }
+    if (rol) {
+      filtrados = filtrados.filter((u) => u.rol === rol);
+    }
+    const from = (pagina - 1) * limite;
+    const to = from + limite - 1;
+    const paginaDatos = filtrados.slice(from, to + 1);
+    return {
+      datos: paginaDatos,
+      total: filtrados.length,
+      pagina,
+      limite,
+      paginas: Math.ceil(filtrados.length / limite),
+    };
+  },
+  async crearUsuarioAdmin(input) {
+    const nuevo: UsuarioAdminDTO = {
+      id: uuid(),
+      nombre: input.nombre,
+      email: input.email,
+      rol: input.rol,
+      telefono: input.telefono || null,
+    };
+    return { ...nuevo };
+  },
+  async actualizarUsuarioAdmin(id, input) {
+    const index = NEGOCIOS_MOCK.findIndex((n) => n.admin_usuario_id === id);
+    if (index === -1) {
+      throw new Error("El usuario no existe.");
+    }
+    const negocio = NEGOCIOS_MOCK[index];
+    const actualizado: UsuarioAdminDTO = {
+      id,
+      nombre: input.nombre ?? negocio.admin_usuario_id ?? "",
+      email: input.email ?? negocio.admin_usuario_id ?? "",
+      rol: input.rol ?? "admin_negocio",
+      telefono: input.telefono ?? negocio.sucursales[0]?.telefono ?? null,
+    };
+    return actualizado;
+  },
+  async eliminarUsuarioAdmin(id) {
+    return { id, eliminado: true };
   },
   async crearNegocio(input) {
     const negocio: NegocioAdminDTO = {
@@ -379,5 +469,17 @@ export const negociosRepositorioApi: NegociosRepositorio = {
   },
   async listarSucursalesPublico(negocioId) {
     return listarSucursalesPublicoApi(negocioId);
+  },
+  async listarUsuariosAdmin(pagina, limite, busqueda, rol) {
+    return listarUsuariosAdminApi(pagina, limite, busqueda, rol);
+  },
+  async crearUsuarioAdmin(input) {
+    return crearUsuarioAdminApi(input);
+  },
+  async actualizarUsuarioAdmin(id, input) {
+    return actualizarUsuarioAdminApi(id, input);
+  },
+  async eliminarUsuarioAdmin(id) {
+    return eliminarUsuarioAdminApi(id);
   },
 };

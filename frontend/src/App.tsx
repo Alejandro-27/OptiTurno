@@ -33,6 +33,7 @@ const AdminAvailability = lazy(() => import("./components/AdminAvailability"));
 const AdminProfile = lazy(() => import("./components/AdminProfile"));
 const AdminTeam = lazy(() => import("./components/AdminTeam"));
 const AdminNegocios = lazy(() => import("./components/AdminNegocios"));
+const AdminUsuarios = lazy(() => import("./components/AdminUsuarios"));
 const OnboardingWizard = lazy(() => import("./components/OnboardingWizard"));
 const SolicitarNegocioForm = lazy(
   () => import("./components/SolicitarNegocioForm"),
@@ -262,6 +263,14 @@ export default function App() {
                   <SoloNoEmpleado>
                     <AdminProfile />
                   </SoloNoEmpleado>
+                }
+              />
+              <Route
+                path="usuarios"
+                element={
+                  <SoloSuperadmin>
+                    <AdminUsuarios />
+                  </SoloSuperadmin>
                 }
               />
               <Route path="*" element={<Navigate to="/admin" replace />} />

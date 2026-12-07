@@ -17,6 +17,11 @@ import type {
   ActualizarSucursalInputDTO,
   SolicitudNegocioDTO,
   CrearSolicitudNegocioInputDTO,
+  UsuarioAdminDTO,
+  CrearUsuarioAdminInputDTO,
+  ListarUsuariosAdminResponse,
+  ActualizarUsuarioAdminInputDTO,
+  Rol,
 } from "./dto";
 import { ApiError } from "./dto";
 
@@ -281,6 +286,57 @@ export const rechazarSolicitudNegocio = async (
       estado: "rechazada",
       motivo_rechazo,
     },
+  );
+  return data;
+};
+
+// --- Gestión de usuarios para superadmin ---
+
+// Listar usuarios con paginación, búsqueda y filtros (solo superadmin)
+export const listarUsuariosAdmin = async (
+  pagina?: number,
+  limite?: number,
+  busqueda?: string,
+  rol?: Rol,
+): Promise<ListarUsuariosAdminResponse> => {
+  const { data } = await apiClient.get<ListarUsuariosAdminResponse>(
+    "/api/usuarios/admin",
+    {
+      params: { pagina, limite, busqueda, rol },
+    },
+  );
+  return data;
+};
+
+// Crear usuario (solo superadmin)
+export const crearUsuarioAdmin = async (
+  input: CrearUsuarioAdminInputDTO,
+): Promise<UsuarioAdminDTO> => {
+  const { data } = await apiClient.post<UsuarioAdminDTO>(
+    "/api/usuarios/admin",
+    input,
+  );
+  return data;
+};
+
+// Actualizar usuario (solo superadmin)
+export const actualizarUsuarioAdmin = async (
+  id: string,
+  input: ActualizarUsuarioAdminInputDTO,
+): Promise<UsuarioAdminDTO> => {
+  const { data } = await apiClient.put<UsuarioAdminDTO>(
+    `/api/usuarios/admin/${id}`,
+    input,
+  );
+  return data;
+};
+
+// Eliminar usuario (solo superadmin)
+export const eliminarUsuarioAdmin = async (
+  id: string,
+): Promise<{ id: string; eliminado: boolean }> => {
+  const { data } = await apiClient.delete<{ id: string; eliminado: boolean }>(
+    `/api/usuarios/admin/${id}`,
   );
   return data;
 };

@@ -1,6 +1,8 @@
 import { AxiosError } from "axios";
 import type { EstadoServicio, EstadoTurno, Rol } from "../types/enums";
 
+export type { Rol };
+
 // ============================================================
 // Errores HTTP humanizados (design.md §7 / regla #9 del AGENTS raíz)
 // El interceptor de api.client.ts normaliza todo error a ApiError:
@@ -217,11 +219,40 @@ export interface UsuarioAdminDTO {
   email: string;
   rol: Rol;
   telefono?: string | null;
+  sucursal_id?: string | null;
 }
 
 export interface EditarUsuarioInputDTO {
   email?: string;
   rol?: Rol;
+}
+
+// Crear usuario (solo superadmin)
+export interface CrearUsuarioAdminInputDTO {
+  nombre: string;
+  email: string;
+  telefono?: string;
+  rol: Rol;
+  password: string;
+  sucursal_id?: string | null;
+}
+
+// Respuesta paginada de listado de usuarios (solo superadmin)
+export interface ListarUsuariosAdminResponse {
+  datos: UsuarioAdminDTO[];
+  total: number;
+  pagina: number;
+  limite: number;
+  paginas: number;
+}
+
+// Actualizar usuario (solo superadmin)
+export interface ActualizarUsuarioAdminInputDTO {
+  nombre?: string;
+  email?: string;
+  telefono?: string;
+  rol?: Rol;
+  sucursal_id?: string | null;
 }
 
 export interface SesionDTO {

@@ -80,6 +80,12 @@ const ITEMS: ItemNav[] = [
     icono: UserCheck,
     visible: (empleado) => !empleado,
   },
+  {
+    to: "/admin/usuarios",
+    etiqueta: "Usuarios",
+    icono: User,
+    visible: (_empleado, superadmin) => superadmin,
+  },
 ];
 
 const TABS: Record<string, { titulo: string; subtitulo: string }> = {
