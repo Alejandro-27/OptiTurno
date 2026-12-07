@@ -56,13 +56,6 @@ export const negociosRoutes = async (fastify: FastifyInstance) => {
     listarSucursalesPublicoHandler,
   );
 
-  // Catálogo público de negocios (sin autenticación) para clientes
-  fastify.get("/negocios/public", listarNegociosPublicoHandler);
-  fastify.get(
-    "/negocios/public/:negocioId/sucursales",
-    listarSucursalesPublicoHandler,
-  );
-
   // Endpoint temporal de desarrollo para rellenar datos rápido.
   // Solo accesible por el Super Administrador del sistema
   fastify.post(
