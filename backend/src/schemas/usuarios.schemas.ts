@@ -97,6 +97,16 @@ export const listarUsuariosAdminSchema = z.object({
     .regex(/^\d+$/)
     .optional()
     .transform((v) => (v ? Number(v) : 20)),
-  busqueda: z.string().trim().optional(),
-  rol: ROL_SISTEMA.optional(),
+  busqueda: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v === "" ? undefined : v)),
+  rol: z
+    .string()
+    .optional()
+    .transform((v) => (v === "" ? undefined : v))
+    .refine((v) => v === undefined || ROL_SISTEMA.safeParse(v).success, {
+      message: "Rol inválido.",
+    }),
 });
