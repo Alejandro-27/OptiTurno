@@ -7,6 +7,8 @@ import {
   loginSchema,
   actualizarPerfilSchema,
   editarUsuarioSchema,
+  crearUsuarioAdminSchema,
+  listarUsuariosAdminSchema,
 } from "../schemas/usuarios.schemas";
 
 export const usuariosController = {
@@ -58,5 +60,43 @@ export const usuariosController = {
       datos,
     );
     return reply.status(200).send(actualizado);
+  },
+
+  // Lista usuarios con paginación, búsqueda y filtros (solo superadmin)
+  async listarUsuariosAdmin(request: FastifyRequest, reply: FastifyReply) {
+    const filtro = validarCuerpo(
+      listarUsuariosAdminSchema,
+      request.query as unknown,
+    );
+    const resultado = await usuariosService.listarUsuariosAdmin(filtro);
+    return reply.status(200).send(resultado);
+  },
+
+  // Crea un usuario con cuenta en Auth + perfil (solo superadmin)
+  async crearUsuarioAdmin(request: FastifyRequest, reply: FastifyReply) {
+    const datos = validarCuerpo(crearUsuarioAdminSchema, request.body);
+    const creado = await usuariosService.crearUsuarioAdmin(datos);
+    return reply.status(201).send(creado);
+  },
+
+  // Actualiza un usuario (solo superadmin)
+  async actualizarUsuarioAdmin(request: FastifyRequest, reply: FastifyReply) {
+    const { id } = validarParams(idParamsSchema, request.params);
+    const datos = validarCuerpo(
+      crearUsuarioAdminSchema.partial(),
+      request.body,
+    );
+    const actualizado = await usuariosService.actualizarUsuarioAdmin(id, datos);
+    return reply.status(200).send(actualizado);
+  },
+
+  // Elimina un usuario (solo superadmin)
+  async eliminarUsuarioAdmin(request: FastifyRequest, reply: FastifyReply) {
+    const { id } = validarParams(idParamsSchema, request.params);
+    const resultado = await usuariosService.eliminarUsuarioAdmin(
+      id,
+      request.usuario!.id,
+    );
+    return reply.status(200).send(resultado);
   },
 };

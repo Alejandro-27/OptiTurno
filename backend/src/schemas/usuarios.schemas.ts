@@ -72,3 +72,31 @@ export const editarUsuarioSchema = z
   .refine((d) => d.email !== undefined || d.rol !== undefined, {
     message: "No hay cambios para aplicar.",
   });
+
+// Crear usuario (solo superadmin)
+export const crearUsuarioAdminSchema = z.object({
+  nombre: z.string().trim().min(2, "El nombre es obligatorio."),
+  email: emailObligatorio,
+  telefono: telefonoOpcional,
+  rol: ROL_SISTEMA,
+  password: z
+    .string()
+    .min(6, "La contraseña debe tener al menos 6 caracteres."),
+  sucursal_id: z.string().uuid().optional(),
+});
+
+// Listar usuarios con paginación y filtros (solo superadmin)
+export const listarUsuariosAdminSchema = z.object({
+  pagina: z
+    .string()
+    .regex(/^\d+$/)
+    .optional()
+    .transform((v) => (v ? Number(v) : 1)),
+  limite: z
+    .string()
+    .regex(/^\d+$/)
+    .optional()
+    .transform((v) => (v ? Number(v) : 20)),
+  busqueda: z.string().trim().optional(),
+  rol: ROL_SISTEMA.optional(),
+});

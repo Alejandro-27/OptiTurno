@@ -36,6 +36,8 @@ import {
   aprobarSolicitudNegocioService,
   rechazarSolicitudNegocioService,
   cambiarEstadoNegocioService,
+  listarNegociosPublicoService,
+  listarSucursalesPublicoService,
 } from "../services/negocios.service.js";
 import { usuariosService } from "../services/usuarios.service.js";
 import { idParamsSchema, sucursalParamsSchema } from "../schemas/common.js";
@@ -279,6 +281,52 @@ export const listarNegociosHandler = async (
     request.usuario!.rol,
   );
   return reply.status(200).send(negocios);
+};
+
+// Lista negocios activos para catálogo público (cliente)
+// Soporta paginación y búsqueda: ?page=&limit=&busqueda=
+export const listarNegociosPublicoHandler = async (
+  request: FastifyRequest,
+  reply: FastifyReply,
+) => {
+  const { page, limite } = validarCuerpo(
+    z.object({
+      page: z
+        .string()
+        .regex(/^\d+$/)
+        .optional()
+        .transform((val) => (val ? Number(val) : 1)),
+      limite: z
+        .string()
+        .regex(/^\d+$/)
+        .optional()
+        .transform((val) => (val ? Number(val) : 20)),
+    }),
+    request.query as unknown,
+  );
+  const pagina = page ?? 1;
+  const limiteNum = limite ?? 20;
+  const busqueda =
+    (request.query as { busqueda?: string }).busqueda || undefined;
+  const negocios = await listarNegociosPublicoService(
+    pagina,
+    limiteNum,
+    busqueda,
+  );
+  return reply.status(200).send(negocios);
+};
+
+// Lista sucursales activas de un negocio específico (público)
+export const listarSucursalesPublicoHandler = async (
+  request: FastifyRequest,
+  reply: FastifyReply,
+) => {
+  const { negocioId } = validarParams(
+    z.object({ negocioId: z.string().uuid() }),
+    request.params,
+  );
+  const sucursales = await listarSucursalesPublicoService(negocioId);
+  return reply.status(200).send(sucursales);
 };
 
 // Obtiene un negocio por su id (admin_negocio solo el suyo, superadmin cualquier)

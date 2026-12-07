@@ -3,6 +3,7 @@ import type {
   ServicioDTO,
   ProfesionalDTO,
   SucursalDTO,
+  SucursalPublicaDTO,
   SeederResponseDTO,
   OnboardingNegocioInput,
   OnboardingNegocioResultado,
@@ -130,6 +131,32 @@ export const listarUsuariosNegocio = async (
 // Soporta paginación: ?page=&limit=
 export const listarNegocios = async (): Promise<NegociosListResponse> => {
   const { data } = await apiClient.get<NegociosListResponse>("/negocios");
+  return data;
+};
+
+// Lista negocios activos para catálogo público (cliente)
+// Soporta paginación y búsqueda: ?page=&limit=&busqueda=
+export const listarNegociosPublicoApi = async (
+  pagina?: number,
+  limite?: number,
+  busqueda?: string,
+): Promise<NegociosListResponse> => {
+  const { data } = await apiClient.get<NegociosListResponse>(
+    "/negocios/public",
+    {
+      params: { pagina, limite, busqueda },
+    },
+  );
+  return data;
+};
+
+// Lista sucursales activas de un negocio específico (público)
+export const listarSucursalesPublicoApi = async (
+  negocioId: string,
+): Promise<SucursalPublicaDTO[]> => {
+  const { data } = await apiClient.get<SucursalPublicaDTO[]>(
+    `/negocios/public/${negocioId}/sucursales`,
+  );
   return data;
 };
 

@@ -53,4 +53,44 @@ export default async function usuariosRoutes(fastify: FastifyInstance) {
     },
     usuariosController.editarUsuario,
   );
+
+  // ============================================================
+  // Gestión de usuarios para superadmin (CRUD completo + paginación)
+  // ============================================================
+
+  // Lista usuarios con paginación, búsqueda y filtros (solo superadmin)
+  fastify.get(
+    "/admin",
+    {
+      preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])],
+    },
+    usuariosController.listarUsuariosAdmin,
+  );
+
+  // Crea un usuario con cuenta en Auth + perfil (solo superadmin)
+  fastify.post(
+    "/admin",
+    {
+      preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])],
+    },
+    usuariosController.crearUsuarioAdmin,
+  );
+
+  // Actualiza un usuario (solo superadmin)
+  fastify.put(
+    "/admin/:id",
+    {
+      preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])],
+    },
+    usuariosController.actualizarUsuarioAdmin,
+  );
+
+  // Elimina un usuario (solo superadmin)
+  fastify.delete(
+    "/admin/:id",
+    {
+      preHandler: [verificarAutenticacion, permitirRoles(["superadmin"])],
+    },
+    usuariosController.eliminarUsuarioAdmin,
+  );
 }

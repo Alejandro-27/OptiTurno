@@ -323,6 +323,26 @@ export interface NegociosListResponse {
   paginas: number;
 }
 
+// Negocio público (catálogo cliente - sin datos sensibles)
+export interface NegocioPublicoDTO {
+  id: string;
+  nombre: string;
+  slug: string;
+  categoria: string | null;
+  activo: boolean;
+  sucursales: SucursalPublicaDTO[];
+}
+
+// Sucursal pública (catálogo cliente)
+export interface SucursalPublicaDTO {
+  id: string;
+  negocio_id: string;
+  nombre: string;
+  direccion: string | null;
+  telefono: string | null;
+  activo: boolean;
+}
+
 export interface CrearNegocioInputDTO {
   nombre: string;
   slug: string;

@@ -20,6 +20,8 @@ import {
   obtenerMiSucursalHandler,
   listarUsuariosNegocioHandler,
   listarNegociosHandler,
+  listarNegociosPublicoHandler,
+  listarSucursalesPublicoHandler,
   crearSolicitudNegocioHandler,
   listarSolicitudesNegocioHandler,
   aprobarSolicitudNegocioHandler,
@@ -45,6 +47,20 @@ export const negociosRoutes = async (fastify: FastifyInstance) => {
   fastify.get(
     "/sucursales/:sucursalId/profesionales",
     listarProfesionalesHandler,
+  );
+
+  // Catálogo público de negocios (sin autenticación) para clientes
+  fastify.get("/negocios/public", listarNegociosPublicoHandler);
+  fastify.get(
+    "/negocios/public/:negocioId/sucursales",
+    listarSucursalesPublicoHandler,
+  );
+
+  // Catálogo público de negocios (sin autenticación) para clientes
+  fastify.get("/negocios/public", listarNegociosPublicoHandler);
+  fastify.get(
+    "/negocios/public/:negocioId/sucursales",
+    listarSucursalesPublicoHandler,
   );
 
   // Endpoint temporal de desarrollo para rellenar datos rápido.

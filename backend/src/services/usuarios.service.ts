@@ -1,5 +1,8 @@
 import { supabase, supabaseAuth } from "../config/database";
 
+// Roles del sistema
+export type Rol = "cliente" | "admin_negocio" | "superadmin" | "empleado";
+
 // Roles que un usuario puede solicitar en el registro público.
 // Registro restringido a clientes: los comercios los crea un superadmin.
 // NUNCA incluir 'superadmin'/'empleado'/'admin_negocio': los asigna la lógica admin.
@@ -380,5 +383,276 @@ export const usuariosService = {
     }
 
     return actualizado;
+  },
+
+  // Lista usuarios con paginación, búsqueda y filtros (solo superadmin)
+  async listarUsuariosAdmin(filtro: {
+    pagina?: number;
+    limite?: number;
+    busqueda?: string;
+    rol?: string;
+  }) {
+    const pagina = filtro.pagina ?? 1;
+    const limite = filtro.limite ?? 20;
+    const busqueda = filtro.busqueda?.trim();
+    const rol = filtro.rol;
+
+    let query = supabase
+      .from("usuarios")
+      .select("id, nombre, email, telefono, rol, sucursal_id, creado_en", {
+        count: "exact",
+      })
+      .order("nombre", { ascending: true });
+
+    // Filtro por rol
+    if (rol) {
+      query = query.eq("rol", rol);
+    }
+
+    // Búsqueda por nombre, email o teléfono
+    if (busqueda) {
+      query = query.or(
+        `nombre.ilike.%${busqueda}%,email.ilike.%${busqueda}%,telefono.ilike.%${busqueda}%`,
+      );
+    }
+
+    const from = (pagina - 1) * limite;
+    const to = from + limite - 1;
+    query = query.range(from, to);
+
+    const { data, error, count } = await query;
+
+    if (error) {
+      throw { status: 400, message: "No se pudo listar los usuarios." };
+    }
+
+    return {
+      datos: data || [],
+      total: count ?? 0,
+      pagina,
+      limite,
+      paginas: Math.ceil((count ?? 0) / limite),
+    };
+  },
+
+  // Crea un usuario (solo superadmin) con cuenta en Supabase Auth + perfil en usuarios
+  async crearUsuarioAdmin(datos: {
+    nombre: string;
+    email: string;
+    telefono?: string;
+    rol: Rol;
+    password: string;
+    sucursal_id?: string;
+  }) {
+    // Verificar unicidad de email
+    const { data: existente } = await supabase
+      .from("usuarios")
+      .select("id")
+      .eq("email", datos.email.trim().toLowerCase())
+      .maybeSingle();
+
+    if (existente) {
+      throw { status: 409, message: "El correo ya está registrado." };
+    }
+
+    // Crear en Supabase Auth
+    const { data: authData, error: authError } =
+      await supabase.auth.admin.createUser({
+        email: datos.email.trim().toLowerCase(),
+        password: datos.password,
+        email_confirm: true,
+        user_metadata: {
+          nombre: datos.nombre,
+          telefono: datos.telefono || null,
+        },
+      });
+
+    if (authError || !authData.user) {
+      throw { status: 400, message: "No se pudo crear la cuenta de Auth." };
+    }
+
+    const userUUID = authData.user.id;
+
+    // Insertar perfil en tabla pública usuarios
+    const { data: perfilData, error: perfilError } = await supabase
+      .from("usuarios")
+      .insert([
+        {
+          id: userUUID,
+          nombre: datos.nombre,
+          email: datos.email.trim().toLowerCase(),
+          telefono: datos.telefono || null,
+          rol: datos.rol,
+          sucursal_id: datos.sucursal_id || null,
+          acepto_terminos: true,
+          acepto_privacidad: true,
+        },
+      ])
+      .select()
+      .single();
+
+    if (perfilError) {
+      // Rollback: eliminar usuario de Auth
+      await supabase.auth.admin.deleteUser(userUUID).catch(() => {
+        console.warn(
+          `[rollback] No se pudo eliminar usuario de Auth huérfano ${userUUID}`,
+        );
+      });
+      throw { status: 400, message: "No se pudo crear el perfil de usuario." };
+    }
+
+    return perfilData;
+  },
+
+  // Actualiza un usuario (solo superadmin)
+  async actualizarUsuarioAdmin(
+    usuarioId: string,
+    datos: {
+      nombre?: string;
+      email?: string;
+      telefono?: string;
+      rol?: string;
+      sucursal_id?: string;
+    },
+  ) {
+    const { data: actual, error: errActual } = await supabase
+      .from("usuarios")
+      .select("email, rol")
+      .eq("id", usuarioId)
+      .single();
+
+    if (errActual || !actual) {
+      throw { status: 404, message: "El usuario no existe." };
+    }
+
+    // Evitar que el superadmin se quite sus propios permisos
+    if (datos.rol !== undefined && datos.rol !== actual.rol) {
+      if (!(ROLES_SISTEMA as readonly string[]).includes(datos.rol)) {
+        throw { status: 400, message: "El rol indicado no es válido." };
+      }
+      // No puede quitarse el rol de superadmin si es el único
+      if (actual.rol === "superadmin" && datos.rol !== "superadmin") {
+        const { count } = await supabase
+          .from("usuarios")
+          .select("id", { count: "exact", head: true })
+          .eq("rol", "superadmin");
+        if (count && count <= 1) {
+          throw {
+            status: 400,
+            message: "No puede eliminar el último superadmin del sistema.",
+          };
+        }
+      }
+    }
+
+    const cambios: {
+      nombre?: string;
+      email?: string;
+      telefono?: string;
+      rol?: string;
+      sucursal_id?: string;
+    } = {};
+
+    if (datos.nombre !== undefined) {
+      cambios.nombre = datos.nombre.trim();
+    }
+    if (datos.email !== undefined && datos.email.trim() !== actual.email) {
+      const email = datos.email.trim().toLowerCase();
+      const { data: existente } = await supabase
+        .from("usuarios")
+        .select("id")
+        .eq("email", email)
+        .neq("id", usuarioId)
+        .maybeSingle();
+      if (existente) {
+        throw { status: 409, message: "El correo ya está en uso." };
+      }
+      cambios.email = email;
+      // Sincronizar en Supabase Auth
+      await supabase.auth.admin.updateUserById(usuarioId, {
+        email,
+        email_confirm: true,
+      });
+    }
+    if (datos.telefono !== undefined) {
+      cambios.telefono = datos.telefono;
+    }
+    if (datos.rol !== undefined) {
+      cambios.rol = datos.rol;
+    }
+    if (datos.sucursal_id !== undefined) {
+      cambios.sucursal_id = datos.sucursal_id;
+    }
+
+    if (Object.keys(cambios).length === 0) {
+      throw { status: 400, message: "No hay cambios para aplicar." };
+    }
+
+    const { data: actualizado, error } = await supabase
+      .from("usuarios")
+      .update(cambios)
+      .eq("id", usuarioId)
+      .select("id, nombre, email, telefono, rol, sucursal_id")
+      .single();
+
+    if (error || !actualizado) {
+      throw { status: 400, message: "No se pudo actualizar el usuario." };
+    }
+
+    return actualizado;
+  },
+
+  // Elimina un usuario (solo superadmin)
+  async eliminarUsuarioAdmin(usuarioId: string, actorId: string) {
+    const { data: actual, error: errActual } = await supabase
+      .from("usuarios")
+      .select("email, rol")
+      .eq("id", usuarioId)
+      .single();
+
+    if (errActual || !actual) {
+      throw { status: 404, message: "El usuario no existe." };
+    }
+
+    // No puede eliminarse a sí mismo
+    if (usuarioId === actorId) {
+      throw { status: 400, message: "No puede eliminar su propia cuenta." };
+    }
+
+    // No puede eliminar al último superadmin
+    if (actual.rol === "superadmin") {
+      const { count } = await supabase
+        .from("usuarios")
+        .select("id", { count: "exact", head: true })
+        .eq("rol", "superadmin");
+      if (count && count <= 1) {
+        throw {
+          status: 400,
+          message: "No puede eliminar el último superadmin del sistema.",
+        };
+      }
+    }
+
+    // Eliminar de Supabase Auth
+    const { error: authError } =
+      await supabase.auth.admin.deleteUser(usuarioId);
+    if (authError) {
+      throw { status: 400, message: "No se pudo eliminar la cuenta de Auth." };
+    }
+
+    // Eliminar de tabla pública usuarios
+    const { error: perfilError } = await supabase
+      .from("usuarios")
+      .delete()
+      .eq("id", usuarioId);
+
+    if (perfilError) {
+      throw {
+        status: 400,
+        message: "No se pudo eliminar el perfil de usuario.",
+      };
+    }
+
+    return { id: usuarioId, eliminado: true };
   },
 };

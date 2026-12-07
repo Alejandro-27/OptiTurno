@@ -446,6 +446,62 @@ export const listarNegociosAdminService = async (
     };
   });
 
+// Lista negocios activos para catálogo público (cliente)
+// Soporta paginación y búsqueda: ?page=&limit=&busqueda=
+export const listarNegociosPublicoService = async (
+  pagina = 1,
+  limite = 20,
+  busqueda?: string,
+) => {
+  const clave = `${CLAVES.negociosPublico}:pagina:${pagina}:limite:${limite}:busqueda:${busqueda ?? ""}`;
+  return leerConCache(clave, 300, async () => {
+    let query = supabase
+      .from("negocios")
+      .select(
+        "id, nombre, slug, categoria, activo, admin_usuario_id, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
+        { count: "exact" },
+      )
+      .eq("activo", true)
+      .order("nombre", { ascending: true });
+
+    if (busqueda) {
+      query = query.ilike("nombre", `%${busqueda}%`);
+    }
+
+    const from = (pagina - 1) * limite;
+    const to = from + limite - 1;
+    query = query.range(from, to);
+
+    const { data, error, count } = await query;
+
+    if (error) {
+      throw error;
+    }
+    return {
+      datos: data || [],
+      total: count ?? 0,
+      pagina,
+      limite,
+      paginas: Math.ceil((count ?? 0) / limite),
+    };
+  });
+};
+
+// Lista sucursales activas de un negocio específico (catálogo público)
+export const listarSucursalesPublicoService = async (negocioId: string) => {
+  const { data, error } = await supabase
+    .from("sucursales")
+    .select("id, negocio_id, nombre, direccion, telefono, activo")
+    .eq("negocio_id", negocioId)
+    .eq("activo", true)
+    .order("nombre", { ascending: true });
+
+  if (error) {
+    throw error;
+  }
+  return data || [];
+};
+
 // Obtiene un negocio por id. admin_negocio solo puede leer el suyo propio.
 export const obtenerNegocioPorIdService = async (
   negocioId: string,

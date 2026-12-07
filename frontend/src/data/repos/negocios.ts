@@ -2,6 +2,7 @@ import type {
   NegocioAdminDTO,
   NegociosListResponse,
   SucursalAdminDTO,
+  SucursalPublicaDTO,
   CrearNegocioInputDTO,
   ActualizarNegocioInputDTO,
   CrearSucursalInputDTO,
@@ -24,6 +25,8 @@ import {
   aprobarSolicitudNegocio as aprobarSolicitudNegocioApi,
   rechazarSolicitudNegocio as rechazarSolicitudNegocioApi,
   cambiarEstadoNegocio as cambiarEstadoNegocioApi,
+  listarNegociosPublicoApi,
+  listarSucursalesPublicoApi,
 } from "../../api/negocios.api";
 
 export interface NegociosRepositorio {
@@ -58,6 +61,13 @@ export interface NegociosRepositorio {
     id: string,
     motivo_rechazo?: string,
   ): Promise<{ id: string; estado: string }>;
+  // Catálogo público (cliente)
+  listarNegociosPublico(
+    pagina?: number,
+    limite?: number,
+    busqueda?: string,
+  ): Promise<NegociosListResponse>;
+  listarSucursalesPublico(negocioId: string): Promise<SucursalPublicaDTO[]>;
 }
 
 const NEGOCIOS_MOCK: NegocioAdminDTO[] = [
@@ -127,6 +137,33 @@ export const negociosRepositorioMock: NegociosRepositorio = {
       limite: datos.length,
       paginas: 1,
     };
+  },
+  async listarNegociosPublico(pagina = 1, limite = 20, busqueda?: string) {
+    let datos = NEGOCIOS_MOCK.filter((n) => n.activo);
+    if (busqueda) {
+      const q = busqueda.toLowerCase();
+      datos = datos.filter((n) => n.nombre.toLowerCase().includes(q));
+    }
+    const from = (pagina - 1) * limite;
+    const to = from + limite - 1;
+    const paginaDatos = datos.slice(from, to + 1);
+    return {
+      datos: paginaDatos.map((n) => ({
+        ...n,
+        sucursales: n.sucursales.filter((s) => s.activo).map((s) => ({ ...s })),
+      })),
+      total: datos.length,
+      pagina,
+      limite,
+      paginas: Math.ceil(datos.length / limite),
+    };
+  },
+  async listarSucursalesPublico(negocioId) {
+    const negocio = NEGOCIOS_MOCK.find((n) => n.id === negocioId);
+    if (!negocio) {
+      return [];
+    }
+    return negocio.sucursales.filter((s) => s.activo).map((s) => ({ ...s }));
   },
   async crearNegocio(input) {
     const negocio: NegocioAdminDTO = {
@@ -298,11 +335,11 @@ export const negociosRepositorioApi: NegociosRepositorio = {
   async listarNegocios() {
     return listarNegociosApi();
   },
-  async crearNegocio(input) {
-    return crearNegocioApi(input);
-  },
   async obtenerNegocioPorId(id) {
     return obtenerNegocioPorIdApi(id);
+  },
+  async crearNegocio(input) {
+    return crearNegocioApi(input);
   },
   async actualizarNegocio(id, input) {
     return actualizarNegocioApi(id, input);
@@ -336,5 +373,11 @@ export const negociosRepositorioApi: NegociosRepositorio = {
   },
   async rechazarSolicitudNegocio(id, motivo_rechazo) {
     return rechazarSolicitudNegocioApi(id, motivo_rechazo);
+  },
+  async listarNegociosPublico(pagina, limite, busqueda) {
+    return listarNegociosPublicoApi(pagina, limite, busqueda);
+  },
+  async listarSucursalesPublico(negocioId) {
+    return listarSucursalesPublicoApi(negocioId);
   },
 };

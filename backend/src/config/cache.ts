@@ -218,6 +218,7 @@ export const CLAVES = {
   sucursalPorId: (sucursalId: string) => `ot:sucursal:id:${sucursalId}`,
   sucursalDeUsuario: (usuarioId: string) => `ot:sucursal:usr:${usuarioId}`,
   negociosAdmin: "ot:negocios:admin",
+  negociosPublico: "ot:negocios:publico",
   disponibilidad: (profesionalId: string, fecha: string) =>
     `ot:disp:${profesionalId}:${fecha}`,
   dispGeneral: "ot:disp:*",
