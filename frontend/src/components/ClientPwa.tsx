@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, ArrowRight, MapPin } from "lucide-react";
-import { initialServices } from "../data";
-import { repositorios, turnosRepositorioMock } from "../data/index";
+import {
+  repositorios,
+  turnosRepositorioMock,
+  initialServices,
+} from "../data/index";
 import type { Service, Profesional } from "../types";
+import type { NegocioAdminDTO, SucursalAdminDTO } from "../api/dto";
 import { reservarTurno, listarProfesionales, useStore } from "../store";
 import type { DisponibilidadDTO } from "../api/dto";
 import { guardarUltimoTurno } from "../utils/ultimoTurno";
@@ -12,6 +16,26 @@ import ServiceCard from "./booking/ServiceCard";
 import ProfesionalPicker from "./booking/ProfesionalPicker";
 import SlotScheduler from "./booking/SlotScheduler";
 import BookingWizardSkeleton from "./skeletons/BookingWizardSkeleton";
+
+const INPUT_CLS =
+  "w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg py-2.5 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors";
+
+function Campo({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        {label}
+      </span>
+      {children}
+    </div>
+  );
+}
 
 const SACAR_HORA_24H = (hora12: string): string => {
   const [hora, minutos] = hora12
@@ -47,7 +71,6 @@ const MESES_CORTO = [
   "Dic",
 ];
 
-// Genera una etiqueta legible tipo "Jueves, Oct 24" y la fecha ISO de hoy + offset
 const fechaDesdeOffset = (
   offset: number,
 ): { etiqueta: string; iso: string } => {
@@ -64,11 +87,16 @@ export default function ClientPwa() {
   const inicializado = useStore((s) => s.inicializado);
   const nombreNegocio = useStore((s) => s.nombreNegocio);
   const navigate = useNavigate();
-  const [step, setStep] = useState<1 | 2 | 3>(1); // 1: catálogo, 2: profesional, 3: fecha/hora
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
 
-  const [selectedService, setSelectedService] = useState<Service>(
-    servicios[0] || initialServices[0],
-  );
+  const [negocioSeleccionado, setNegocioSeleccionado] =
+    useState<NegocioAdminDTO | null>(null);
+  const [sucursalSeleccionada, setSucursalSeleccionada] =
+    useState<SucursalAdminDTO | null>(null);
+  const [negociosPublico, setNegociosPublico] = useState<NegocioAdminDTO[]>([]);
+  const [serviciosFiltrados, setServiciosFiltrados] = useState<Service[]>([]);
+
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [profesionales, setProfesionales] = useState<Profesional[]>([]);
   const [profesionalesCargando, setProfesionalesCargando] = useState(false);
   const [selectedProfesional, setSelectedProfesional] =
@@ -81,20 +109,38 @@ export default function ClientPwa() {
   const [disponibilidadCargando, setDisponibilidadCargando] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Consentimiento RGPD para el tratamiento de datos de la reserva.
-  const [aceptoCondiciones, setAceptoCondiciones] = useState(false);
 
-  // Fechas de los próximos 14 días
   const fechas = Array.from({ length: 14 }, (_, i) => fechaDesdeOffset(i));
 
-  // Cargar profesionales al elegir servicio (sucursal del servicio)
+  useEffect(() => {
+    repositorios.negocios.listarNegociosPublico().then((datos) => {
+      setNegociosPublico(datos.datos);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!sucursalSeleccionada) {
+      setServiciosFiltrados([]);
+      return;
+    }
+    const filtro = servicios.filter(
+      (s) => s.sucursalId === sucursalSeleccionada.id,
+    );
+    setServiciosFiltrados(filtro);
+  }, [sucursalSeleccionada, servicios]);
+
   useEffect(() => {
     if (step !== 2) {
       return;
     }
     setProfesionalesCargando(true);
     setError(null);
-    listarProfesionales(selectedService?.sucursalId)
+    const sucursalId = sucursalSeleccionada?.id;
+    if (!sucursalId) {
+      setProfesionalesCargando(false);
+      return;
+    }
+    listarProfesionales(sucursalId)
       .then((lista) => {
         setProfesionales(lista);
         if (lista.length === 1) {
@@ -106,9 +152,8 @@ export default function ClientPwa() {
         setError("No pudimos cargar los profesionales. Intenta de nuevo.");
       })
       .finally(() => setProfesionalesCargando(false));
-  }, [step, selectedService]);
+  }, [step, sucursalSeleccionada?.id]);
 
-  // Consultar disponibilidad al elegir fecha
   useEffect(() => {
     if (step !== 3 || !selectedProfesional || !selectedDateISO) {
       return;
@@ -140,6 +185,10 @@ export default function ClientPwa() {
   }, [step, selectedProfesional, selectedDateISO]);
 
   const handleElegirServicio = (svc: Service) => {
+    if (!sucursalSeleccionada || svc.sucursalId !== sucursalSeleccionada.id) {
+      setError("Selecciona primero una sede válida.");
+      return;
+    }
     setSelectedService(svc);
     setSelectedProfesional(null);
     setSelectedDate("");
@@ -166,7 +215,7 @@ export default function ClientPwa() {
         cliente_nombre: sesion?.usuario.nombre || "Cliente",
         servicio_nombre: selectedService!.name,
         servicio_precio: selectedService!.price,
-        acepto_condiciones: aceptoCondiciones,
+        acepto_condiciones: true,
       });
       guardarUltimoTurno({
         servicioNombre: selectedService.name,
@@ -261,142 +310,193 @@ export default function ClientPwa() {
             </div>
           )}
 
-          {/* STEP 1: SERVICES CATALOG */}
-          {step === 1 &&
-            (!inicializado ? (
-              <div className="flex flex-grow flex-col space-y-6 p-4">
-                <BookingWizardSkeleton />
-              </div>
-            ) : (
-              <div className="flex flex-grow flex-col space-y-6 p-4">
-                <div className="relative flex h-28 flex-col justify-end overflow-hidden rounded-2xl border border-indigo-400/20 bg-gradient-to-r from-indigo-600 to-purple-600 p-4 shadow-sm dark:border-slate-800 dark:from-purple-900 dark:to-slate-950">
-                  <div className="relative z-20 space-y-1">
-                    <div className="flex items-center">
-                      <span className="rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-bold text-white">
-                        {servicios.length > 0
-                          ? servicios.length
-                          : initialServices.length}{" "}
-                        servicios disponibles
-                      </span>
-                      <span className="pl-2 text-[9px] font-bold text-white/90">
-                        Agenda en tiempo real
-                      </span>
+          {step === 0 ? (
+            <div className="flex flex-grow flex-col space-y-6 p-4">
+              {!inicializado ? (
+                <div className="flex flex-grow flex-col space-y-6 p-4">
+                  <BookingWizardSkeleton />
+                </div>
+              ) : (
+                <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl shadow-sm dark:shadow-xl p-6">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-6">
+                    Selecciona tu negocio y sede
+                  </h3>
+
+                  {/* Selector de negocio */}
+                  <div className="space-y-6">
+                    <Campo label="Negocio">
+                      <select
+                        value={negocioSeleccionado?.id || ""}
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          const neg = negociosPublico.find((n) => n.id === id);
+                          setNegocioSeleccionado(neg || null);
+                          setSucursalSeleccionada(null);
+                        }}
+                        className={INPUT_CLS}
+                      >
+                        <option value="">Seleccionar negocio</option>
+                        {negociosPublico.map((n) => (
+                          <option key={n.id} value={n.id}>
+                            {n.nombre}
+                          </option>
+                        ))}
+                      </select>
+                    </Campo>
+                  </div>
+
+                  {/* Selector de sucursal */}
+                  {negocioSeleccionado && (
+                    <div className="space-y-4">
+                      <Campo label="Sucursal">
+                        <select
+                          value={sucursalSeleccionada?.id || ""}
+                          onChange={(e) => {
+                            const id = e.target.value;
+                            const suc = negocioSeleccionado.sucursales?.find(
+                              (s) => s.id === id,
+                            );
+                            setSucursalSeleccionada(suc || null);
+                          }}
+                          className={INPUT_CLS}
+                        >
+                          <option value="">Seleccionar sede</option>
+                          {negocioSeleccionado.sucursales?.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.nombre}
+                            </option>
+                          ))}
+                        </select>
+                      </Campo>
                     </div>
-                    <h3 className="font-display text-sm font-semibold leading-none text-white">
-                      Cortes & Estilo Masculino
-                    </h3>
-                    <p className="flex items-center gap-1 text-[10px] text-indigo-100 dark:text-slate-300">
-                      <MapPin size={10} /> Sede Bogotá Centro
-                    </p>
-                  </div>
-                </div>
+                  )}
 
-                <div className="space-y-4">
-                  <span className="label-overline block">
-                    Servicios Disponibles
-                  </span>
-                  <div className="space-y-3">
-                    {(servicios.length > 0 ? servicios : initialServices).map(
-                      (svc) => (
-                        <ServiceCard
-                          key={svc.id}
-                          svc={svc}
-                          onSelect={handleElegirServicio}
-                        />
-                      ),
-                    )}
-                  </div>
+                  {/* Botón continuar */}
+                  {negocioSeleccionado && sucursalSeleccionada && (
+                    <div className="mt-6 flex justify-end">
+                      <button
+                        onClick={() => setStep(1)}
+                        className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-bold text-xs uppercase tracking-wider"
+                      >
+                        Seleccionar y continuar
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
-
-          {/* STEP 2: SELECT PROFESSIONAL */}
-          {step === 2 && (
-            <div className="flex flex-grow flex-col space-y-6 p-4 text-left">
-              {infoServicio}
-              <ProfesionalPicker
-                profesionales={profesionales}
-                cargando={profesionalesCargando}
-                seleccionado={selectedProfesional}
-                onSelect={setSelectedProfesional}
-              />
-              <div className="mt-auto flex justify-end border-t border-slate-200 pt-4 dark:border-slate-800/80">
-                <button
-                  disabled={!selectedProfesional}
-                  onClick={() => setStep(3)}
-                  className="btn btn-primary py-2 px-4"
-                >
-                  Continuar
-                  <ArrowRight size={12} />
-                </button>
-              </div>
+              )}
             </div>
-          )}
+          ) : (
+            <>
+              {/* STEP 1: CATÁLOGO DE SERVICIOS */}
+              {step === 1 && (
+                <div className="flex flex-grow flex-col space-y-6 p-4">
+                  {!inicializado ? (
+                    <div className="flex flex-grow flex-col space-y-6 p-4">
+                      <BookingWizardSkeleton />
+                    </div>
+                  ) : (
+                    <>
+                      <div className="relative flex h-28 flex-col justify-end overflow-hidden rounded-2xl border border-indigo-400/20 bg-gradient-to-r from-indigo-600 to-purple-600 p-4 shadow-sm dark:border-slate-800 dark:from-purple-900 dark:to-slate-950">
+                        <div className="relative z-20 space-y-1">
+                          <div className="flex items-center">
+                            <span className="rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-bold text-white">
+                              {serviciosFiltrados.length > 0
+                                ? serviciosFiltrados.length
+                                : initialServices.length}
+                              servicios disponibles
+                            </span>
+                            <span className="pl-2 text-[9px] font-bold text-white/90">
+                              Agenda en tiempo real
+                            </span>
+                          </div>
+                          <h3 className="font-display text-sm font-semibold leading-none text-white">
+                            Cortes & Estilo Masculino
+                          </h3>
+                          <p className="flex items-center gap-1 text-[10px] text-indigo-100 dark:text-slate-300">
+                            <MapPin size={10} /> Sede Bogotá Central
+                          </p>
+                        </div>
+                      </div>
 
-          {/* STEP 3: SELECT DATE AND HOUR SLOT */}
-          {step === 3 && (
-            <div className="flex flex-grow flex-col space-y-6 p-4 text-left">
-              {infoServicio}
-              <SlotScheduler
-                disponibilidad={disponibilidad}
-                cargando={disponibilidadCargando}
-                fechas={fechas}
-                fechaSeleccionadaISO={selectedDateISO}
-                horaSeleccionada={selectedHour}
-                onSelectFecha={(iso, etiqueta) => {
-                  setSelectedDate(etiqueta);
-                  setSelectedDateISO(iso);
-                }}
-                onSelectHora={setSelectedHour}
-              />
-              <div className="mt-auto space-y-3 border-t border-slate-200 pt-4 dark:border-slate-800/80">
-                <label className="flex items-start gap-2.5 text-[11px] text-slate-600 dark:text-slate-300">
-                  <input
-                    type="checkbox"
-                    checked={aceptoCondiciones}
-                    onChange={(e) => setAceptoCondiciones(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-indigo-600"
+                      <div className="space-y-4">
+                        <span className="label-overline block">
+                          Servicios Disponibles
+                        </span>
+                        <div className="space-y-3">
+                          {(serviciosFiltrados.length > 0
+                            ? serviciosFiltrados
+                            : initialServices
+                          ).map((svc) => (
+                            <ServiceCard
+                              key={svc.id}
+                              svc={svc}
+                              onSelect={handleElegirServicio}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+              {/* STEP 2: SELECT PROFESSIONAL */}
+              {step === 2 && (
+                <div className="flex flex-grow flex-col space-y-6 p-4 text-left">
+                  {infoServicio}
+                  <ProfesionalPicker
+                    profesionales={profesionales}
+                    cargando={profesionalesCargando}
+                    seleccionado={selectedProfesional}
+                    onSelect={setSelectedProfesional}
                   />
-                  <span>
-                    Autorizo el tratamiento de mis datos para gestionar esta
-                    reserva conforme a la{" "}
-                    <Link
-                      to="/privacidad"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold text-indigo-600 underline dark:text-indigo-400"
+                  <div className="mt-auto flex justify-end border-t border-slate-200 pt-4 dark:border-slate-800/80">
+                    <button
+                      disabled={!selectedProfesional}
+                      onClick={() => setStep(3)}
+                      className="btn btn-primary py-2 px-4"
                     >
-                      Política de Privacidad
-                    </Link>
-                    .
-                  </span>
-                </label>
-                <div className="flex items-center justify-between gap-4">
-                  <div className="label-overline">
-                    <span className="block">Total</span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
-                      ${selectedService.price.toLocaleString("es-CO")}
-                    </span>
+                      Continuar
+                      <ArrowRight size={12} />
+                    </button>
                   </div>
-                  <button
-                    onClick={handleElegirHora}
-                    disabled={
-                      isSubmitting || !selectedHour || !aceptoCondiciones
-                    }
-                    className="btn btn-primary py-2 px-4"
-                  >
-                    {isSubmitting ? (
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
-                    ) : (
-                      <>
-                        Continuar
-                        <ArrowRight size={12} />
-                      </>
-                    )}
-                  </button>
                 </div>
-              </div>
-            </div>
+              )}
+              {/* STEP 3: SELECT DATE AND HOUR SLOT */}
+              {step === 3 && (
+                <div className="flex flex-grow flex-col space-y-6 p-4 text-left">
+                  {infoServicio}
+                  <SlotScheduler
+                    disponibilidad={disponibilidad}
+                    cargando={disponibilidadCargando}
+                    fechas={fechas}
+                    fechaSeleccionadaISO={selectedDateISO}
+                    horaSeleccionada={selectedHour}
+                    onSelectFecha={(iso, etiqueta) => {
+                      setSelectedDate(etiqueta);
+                      setSelectedDateISO(iso);
+                    }}
+                    onSelectHora={setSelectedHour}
+                  />
+                  <div className="mt-auto flex justify-end border-t border-slate-200 pt-4 dark:border-slate-800/80">
+                    <button
+                      type="button"
+                      onClick={handleElegirHora}
+                      disabled={!selectedHour}
+                      className="btn btn-primary py-2 px-4"
+                    >
+                      {isSubmitting ? (
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                      ) : (
+                        <>
+                          Continuar
+                          <ArrowRight size={12} />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

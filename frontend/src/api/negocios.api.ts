@@ -300,7 +300,7 @@ export const listarUsuariosAdmin = async (
   rol?: Rol,
 ): Promise<ListarUsuariosAdminResponse> => {
   const { data } = await apiClient.get<ListarUsuariosAdminResponse>(
-    "/api/usuarios/admin",
+    "/usuarios/admin",
     {
       params: { pagina, limite, busqueda, rol },
     },
@@ -313,7 +313,7 @@ export const crearUsuarioAdmin = async (
   input: CrearUsuarioAdminInputDTO,
 ): Promise<UsuarioAdminDTO> => {
   const { data } = await apiClient.post<UsuarioAdminDTO>(
-    "/api/usuarios/admin",
+    "/usuarios/admin",
     input,
   );
   return data;
@@ -325,7 +325,7 @@ export const actualizarUsuarioAdmin = async (
   input: ActualizarUsuarioAdminInputDTO,
 ): Promise<UsuarioAdminDTO> => {
   const { data } = await apiClient.put<UsuarioAdminDTO>(
-    `/api/usuarios/admin/${id}`,
+    `/usuarios/admin/${id}`,
     input,
   );
   return data;
@@ -336,7 +336,7 @@ export const eliminarUsuarioAdmin = async (
   id: string,
 ): Promise<{ id: string; eliminado: boolean }> => {
   const { data } = await apiClient.delete<{ id: string; eliminado: boolean }>(
-    `/api/usuarios/admin/${id}`,
+    `/usuarios/admin/${id}`,
   );
   return data;
 };
