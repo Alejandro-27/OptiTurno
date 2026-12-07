@@ -64,10 +64,15 @@ export const usuariosController = {
 
   // Lista usuarios con paginación, búsqueda y filtros (solo superadmin)
   async listarUsuariosAdmin(request: FastifyRequest, reply: FastifyReply) {
-    const filtro = validarCuerpo(
-      listarUsuariosAdminSchema,
-      request.query as unknown,
-    );
+    const query = request.query as Record<string, string | undefined>;
+    // Normaliza strings vacíos a undefined para que zod los trate como opcionales
+    const normalizado = {
+      pagina: query.pagina,
+      limite: query.limite,
+      busqueda: query.busqueda || undefined,
+      rol: query.rol || undefined,
+    };
+    const filtro = validarCuerpo(listarUsuariosAdminSchema, normalizado);
     const resultado = await usuariosService.listarUsuariosAdmin(filtro);
     return reply.status(200).send(resultado);
   },

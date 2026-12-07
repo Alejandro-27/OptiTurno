@@ -238,36 +238,59 @@ export default function AdminUsuarios() {
 
   return (
     <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 max-w-7xl mx-auto transition-colors duration-200">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl shadow-sm dark:shadow-xl">
-        <div className="flex items-center gap-3">
+      {/* Título + acción principal */}
+      <div className="flex items-center justify-between gap-3 p-4 bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl shadow-sm dark:shadow-xl md:flex-nowrap">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="p-2.5 bg-indigo-500/10 rounded-xl text-indigo-600 dark:text-indigo-400">
             <UserPlus size={18} />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
               Gestión de Usuarios
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+            <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
               Crea, edita y elimina usuarios de la plataforma
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="relative flex-1 max-w-md">
-            <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
-              <Mail size={16} />
-            </span>
-            <input
-              type="text"
-              placeholder="Buscar por nombre, correo o teléfono…"
-              value={busqueda}
-              onChange={(e) => {
-                setBusqueda(e.target.value);
+        <button
+          onClick={abrirCrear}
+          className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2 font-semibold text-xs transition-all shadow-md shadow-indigo-600/15 active:scale-95 whitespace-nowrap"
+        >
+          <Plus size={14} />
+          Nuevo Usuario
+        </button>
+      </div>
+
+      {/* Barra de búsqueda y filtro de rol (mobile-first: búsqueda ocupa fila propia) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 md:p-0 bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl shadow-sm dark:shadow-xl">
+        <div className="relative col-span-1 md:col-span-2 w-full">
+          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+            <Mail size={16} />
+          </span>
+          <input
+            type="text"
+            placeholder="Buscar por nombre, correo o teléfono…"
+            value={busqueda}
+            onChange={(e) => {
+              setBusqueda(e.target.value);
+              setPagina(1);
+            }}
+            className={SEARCH_CLS}
+          />
+          {busqueda && (
+            <button
+              onClick={() => {
+                setBusqueda("");
                 setPagina(1);
               }}
-              className={SEARCH_CLS}
-            />
-          </div>
+              className="absolute inset-y-0 right-2 flex items-center text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+        <div className="col-span-1 md:col-span-1">
           <select
             value={rolFiltro}
             onChange={(e) => handleCambiarRolFiltro(e.target.value as Rol | "")}
@@ -279,13 +302,6 @@ export default function AdminUsuarios() {
             <option value="empleado">Empleado</option>
             <option value="superadmin">Superadmin</option>
           </select>
-          <button
-            onClick={abrirCrear}
-            className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2 font-semibold text-xs transition-all shadow-md shadow-indigo-600/15 active:scale-95"
-          >
-            <Plus size={14} />
-            Nuevo Usuario
-          </button>
         </div>
       </div>
 
@@ -298,7 +314,7 @@ export default function AdminUsuarios() {
 
       <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-xl">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="min-w-full w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-950/80 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider border-b border-border-subtle dark:border-slate-800/80">
                 <th className="p-4 w-1/3">Nombre</th>

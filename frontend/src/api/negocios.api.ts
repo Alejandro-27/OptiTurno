@@ -299,11 +299,19 @@ export const listarUsuariosAdmin = async (
   busqueda?: string,
   rol?: Rol,
 ): Promise<ListarUsuariosAdminResponse> => {
+  const params: Record<string, string | number | undefined> = {
+    pagina,
+    limite,
+  };
+  if (busqueda) {
+    params.busqueda = busqueda;
+  }
+  if (rol) {
+    params.rol = rol;
+  }
   const { data } = await apiClient.get<ListarUsuariosAdminResponse>(
     "/usuarios/admin",
-    {
-      params: { pagina, limite, busqueda, rol },
-    },
+    { params },
   );
   return data;
 };
