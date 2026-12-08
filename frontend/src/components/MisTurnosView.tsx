@@ -467,7 +467,7 @@ function ReagendarModal({
               type="date"
               value={fecha}
               onChange={(e) => setFecha(e.target.value)}
-              className="input w-full"
+              className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
               min={new Date().toISOString().slice(0, 10)}
             />
           </div>
@@ -480,7 +480,7 @@ function ReagendarModal({
               type="time"
               value={hora}
               onChange={(e) => setHora(e.target.value)}
-              className="input w-full"
+              className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
             />
           </div>
         </div>
@@ -500,7 +500,7 @@ function ReagendarModal({
             type="button"
             onClick={onClose}
             disabled={cargando}
-            className="btn btn-secondary flex-1 py-2.5"
+            className="btn btn-secondary flex-1 py-3"
           >
             Cancelar
           </button>
@@ -508,7 +508,7 @@ function ReagendarModal({
             type="button"
             onClick={handleConfirmar}
             disabled={cargando}
-            className="btn btn-primary flex-1 py-2.5"
+            className="btn btn-primary flex-1 py-3"
           >
             {cargando && <Loader2 size={12} className="animate-spin" />}
             {cargando ? "Reagendando..." : "Reagendar"}

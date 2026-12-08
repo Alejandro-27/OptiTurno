@@ -120,7 +120,7 @@ export default function AdminAusencias() {
               type="date"
               value={fecha}
               onChange={(e) => setFecha(e.target.value)}
-              className="mt-1 w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 transition-colors"
+              className="mt-1 w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 transition-colors"
             />
           </label>
           <label className="block">
@@ -131,7 +131,7 @@ export default function AdminAusencias() {
               type="date"
               value={fechaHasta}
               onChange={(e) => setFechaHasta(e.target.value)}
-              className="mt-1 w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded px-2.5 py-1.5 text-xs font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 transition-colors"
+              className="mt-1 w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 transition-colors"
             />
           </label>
         </div>
@@ -158,7 +158,7 @@ export default function AdminAusencias() {
               disabled={todoElDia}
               value={horaInicio}
               onChange={(e) => setHoraInicio(e.target.value)}
-              className="bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded px-2.5 py-1 text-xs font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 disabled:opacity-50 transition-colors"
+              className="bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 disabled:opacity-50 transition-colors"
             />
             <span className="text-xs text-slate-400 font-bold">-</span>
             <input
@@ -166,14 +166,14 @@ export default function AdminAusencias() {
               disabled={todoElDia}
               value={horaFin}
               onChange={(e) => setHoraFin(e.target.value)}
-              className="bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded px-2.5 py-1 text-xs font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 disabled:opacity-50 transition-colors"
+              className="bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 disabled:opacity-50 transition-colors"
             />
           </div>
 
           <select
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}
-            className="bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 transition-colors"
+            className="bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 transition-colors"
           >
             <option>Ausencia personal</option>
             <option>Vacaciones</option>
@@ -186,7 +186,7 @@ export default function AdminAusencias() {
         <button
           type="submit"
           disabled={guardando}
-          className="flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg px-5 py-2.5 font-semibold text-xs uppercase tracking-wider transition-all disabled:opacity-50 shadow-lg shadow-rose-600/15 active:scale-95 w-full md:w-auto"
+          className="flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl px-5 py-3 font-semibold text-xs uppercase tracking-wider transition-all disabled:opacity-50 shadow-lg shadow-rose-600/15 active:scale-[0.98] w-full md:w-auto"
         >
           {guardando ? (
             <Loader2 size={14} className="animate-spin" />

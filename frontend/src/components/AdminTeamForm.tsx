@@ -25,7 +25,7 @@ const ROLES_ALTA = [
 ] as const;
 
 const INPUT_CLS =
-  "w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg py-2.5 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors";
+  "w-full bg-surface border border-border-subtle rounded-xl py-3 px-3 text-base md:text-sm font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors";
 
 function Campo({
   label,
@@ -296,7 +296,7 @@ export default function AdminTeamForm({
             <button
               type="button"
               onClick={onCerrar}
-              className="flex-1 py-2.5 border border-slate-300 dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+              className="flex-1 py-3 rounded-xl border border-border-subtle dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-text-primary dark:text-slate-300 rounded-xl text-sm font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancelar
             </button>
@@ -304,7 +304,7 @@ export default function AdminTeamForm({
               type="button"
               onClick={() => formRef.current?.requestSubmit()}
               disabled={saving}
-              className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-indigo-600/15"
+              className="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold uppercase tracking-wider transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98]"
             >
               {saving ? "Guardando..." : esEdicion ? "Guardar" : "Registrar"}
             </button>

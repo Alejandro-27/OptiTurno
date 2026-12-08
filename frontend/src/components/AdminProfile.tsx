@@ -6,7 +6,7 @@ import type { MiNegocioDTO, ActualizarNegocioInputDTO } from "../api/dto";
 import { esErrorInline, mensajeDeError } from "../api/dto";
 
 const INPUT_CLS =
-  "w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg py-2.5 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors";
+  "w-full bg-surface border border-border-subtle rounded-xl py-3 px-3 text-base md:text-sm font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors";
 
 const CATEGORIAS_PREDEFINIDAS = [
   "Estética & Barberías",
@@ -174,7 +174,7 @@ export default function AdminProfile() {
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="btn btn-primary w-full py-2.5"
+            className="btn btn-primary w-full py-3"
           >
             Reintentar
           </button>
@@ -258,7 +258,7 @@ export default function AdminProfile() {
                       e.target.value.toLowerCase().replace(/[^a-z0-9]/g, ""),
                     )
                   }
-                  className={`${INPUT_CLS} pl-10 pr-24`}
+                  className={`${INPUT_CLS} pl-11 pr-24`}
                 />
                 <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-[10px] text-slate-400 dark:text-slate-500 font-bold font-mono">
                   .optiturno.com
@@ -277,7 +277,7 @@ export default function AdminProfile() {
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className={`${INPUT_CLS} pl-10`}
+                  className={`${INPUT_CLS} pl-11`}
                 />
               </div>
               <p className="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5">
@@ -295,7 +295,7 @@ export default function AdminProfile() {
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className={`${INPUT_CLS} pl-10`}
+                  className={`${INPUT_CLS} pl-11`}
                 />
               </div>
             </Campo>
@@ -312,7 +312,7 @@ export default function AdminProfile() {
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg px-6 py-2.5 font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-indigo-600/15"
+              className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl px-6 py-3 font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98]"
             >
               {saving ? (
                 <span className="w-4 h-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>

@@ -168,7 +168,7 @@ export default function AdminAvailability() {
                 </span>
                 <div className="flex items-center gap-1.5 flex-1 select-none">
                   <div className="relative flex-1">
-                    <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 dark:text-slate-500 pointer-events-none">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-text-muted pointer-events-none">
                       <Sun size={12} />
                     </span>
                     <input
@@ -178,14 +178,14 @@ export default function AdminAvailability() {
                       onChange={(e) =>
                         handleValueChange(slot.day, "openTime", e.target.value)
                       }
-                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 pl-7 py-1 text-xs font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-indigo-500 disabled:opacity-50 transition-colors"
+                      className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 pl-8 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50 transition-colors"
                     />
                   </div>
                   <span className="text-xs text-slate-400 dark:text-slate-500 font-bold">
                     -
                   </span>
                   <div className="relative flex-1">
-                    <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 dark:text-slate-500 pointer-events-none">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-text-muted pointer-events-none">
                       <Moon size={12} />
                     </span>
                     <input
@@ -195,7 +195,7 @@ export default function AdminAvailability() {
                       onChange={(e) =>
                         handleValueChange(slot.day, "closeTime", e.target.value)
                       }
-                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 pl-7 py-1 text-xs font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-indigo-500 disabled:opacity-50 transition-colors"
+                      className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 pl-8 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50 transition-colors"
                     />
                   </div>
                 </div>
@@ -215,7 +215,7 @@ export default function AdminAvailability() {
                     onChange={(e) =>
                       handleValueChange(slot.day, "restStart", e.target.value)
                     }
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1 text-xs font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-indigo-500 disabled:opacity-50 text-center transition-colors"
+                    className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-indigo-500 disabled:opacity-50 text-center transition-colors"
                   />
                   <span className="text-xs text-slate-400 dark:text-slate-500 font-bold">
                     -
@@ -227,7 +227,7 @@ export default function AdminAvailability() {
                     onChange={(e) =>
                       handleValueChange(slot.day, "restEnd", e.target.value)
                     }
-                    className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1 text-xs font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-indigo-500 disabled:opacity-50 text-center transition-colors"
+                    className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-indigo-500 disabled:opacity-50 text-center transition-colors"
                   />
                 </div>
               </div>

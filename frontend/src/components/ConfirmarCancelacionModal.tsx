@@ -104,7 +104,7 @@ export default function ConfirmarCancelacionModal({
             onChange={(e) => onMotivoChange(e.target.value)}
             placeholder="Ejemplo: Cambio de planes..."
             rows={2}
-            className="input w-full resize-none text-[11px]"
+            className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors resize-none"
             disabled={cancelando}
           />
         </div>
@@ -124,7 +124,7 @@ export default function ConfirmarCancelacionModal({
             type="button"
             onClick={onClose}
             disabled={cancelando}
-            className="btn btn-secondary flex-1 py-2.5"
+            className="btn btn-secondary flex-1 py-3"
           >
             No, volver
           </button>
@@ -132,7 +132,7 @@ export default function ConfirmarCancelacionModal({
             type="button"
             onClick={onConfirmar}
             disabled={cancelando}
-            className="btn btn-danger flex-1 py-2.5"
+            className="btn btn-danger flex-1 py-3"
           >
             {cancelando && <Loader2 size={12} className="animate-spin" />}
             {cancelando ? "Cancelando..." : "Sí, cancelar"}

@@ -12,6 +12,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { repositorios } from "../data/index";
+import { useStore } from "../store";
 import type {
   NegocioAdminDTO,
   SucursalAdminDTO,
@@ -218,8 +219,14 @@ export default function AdminNegocios() {
     return n.nombre.toLowerCase().includes(q) || sucursalCoincide;
   });
 
+  const sesion = useStore((s) => s.sesion);
+
+  if (!sesion || sesion.usuario.rol !== "superadmin") {
+    return null;
+  }
+
   return (
-    <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 transition-colors duration-200">
+    <div className="space-y-6 animate-fade-in text-text-primary dark:text-slate-100 transition-colors duration-200">
       {errorText && (
         <div
           className="flex items-center gap-2 text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2"
@@ -229,16 +236,17 @@ export default function AdminNegocios() {
         </div>
       )}
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-white dark:bg-slate-900/40 border border-border-subtle dark:border-slate-800 rounded-xl shadow-sm dark:shadow-none transition-colors duration-200">
-        <div className="flex items-center gap-3">
+      {/* Título + acción principal */}
+      <div className="flex items-center justify-between gap-3 p-4 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl md:flex-nowrap">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="p-2.5 bg-indigo-500/10 rounded-xl text-indigo-600 dark:text-indigo-400">
             <Building2 size={18} />
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          <div className="min-w-0">
+            <h3 className="text-sm font-bold text-text-primary dark:text-slate-100">
               Negocios de la plataforma
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+            <p className="text-[10px] text-text-muted truncate">
               {negocios.length} negocio(s). Crea, edita y desactiva negocios y
               sucursales.
             </p>
@@ -246,7 +254,7 @@ export default function AdminNegocios() {
         </div>
         <button
           onClick={() => setNegocioForm({ abierto: true, negocio: null })}
-          className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2 font-semibold text-xs transition-all shadow-md shadow-indigo-600/15 active:scale-95"
+          className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-3 font-semibold text-xs whitespace-nowrap transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98] md:whitespace-normal"
         >
           <Plus size={14} />
           Crear negocio
@@ -254,10 +262,10 @@ export default function AdminNegocios() {
       </div>
 
       {/* Pestañas: Negocios / Solicitudes pendientes */}
-      <div className="flex gap-2 border-b border-border-subtle dark:border-slate-800/80 pb-2">
+      <div className="flex gap-2 border-b border-border-subtle pb-2">
         <button
           onClick={() => setSolicitudesTab(false)}
-          className={`px-4 py-2 text-xs font-bold border-b-2 transition-colors ${
+          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors active:scale-[0.95] ${
             solicitudesTab
               ? "text-slate-500 border-transparent"
               : "text-indigo-600 dark:text-indigo-400 border-indigo-600 dark:border-indigo-400"
@@ -270,7 +278,7 @@ export default function AdminNegocios() {
             setSolicitudesTab(true);
             recargarSolicitudes();
           }}
-          className={`px-4 py-2 text-xs font-bold border-b-2 transition-colors ${
+          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors active:scale-[0.95] ${
             solicitudesTab
               ? "text-indigo-600 dark:text-indigo-400 border-indigo-600 dark:border-indigo-400"
               : "text-slate-500 border-transparent"
@@ -286,42 +294,42 @@ export default function AdminNegocios() {
       </div>
 
       {solicitudesTab ? (
-        <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-xl transition-colors duration-200">
-          <div className="p-4 border-b border-slate-100 dark:border-slate-800/80">
-            <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+        <div className="bg-surface border border-border-subtle rounded-xl overflow-hidden shadow-sm dark:shadow-xl transition-colors duration-200">
+          <div className="p-4 border-b border-border-subtle dark:border-slate-800/80">
+            <h4 className="text-[10px] uppercase font-bold text-text-muted tracking-wider">
               Solicitudes de comercios para usar OptiTurno
             </h4>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+            <p className="text-[10px] text-text-muted mt-0.5">
               Los usuarios solicitan ser responsables de un nuevo negocio.
               Apruebe para crear el negocio automáticamente o rechace con un
               motivo.
             </p>
           </div>
           <div className="overflow-x-auto custom-scrollbar">
-            <table className="w-full text-left border-collapse min-w-[640px]">
+            <table className="min-w-full w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 dark:bg-slate-950/80 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider border-b border-border-subtle dark:border-slate-800/80">
-                  <th className="p-3">Solicitante</th>
-                  <th className="p-3">Negocio solicitado</th>
-                  <th className="p-3 text-center">Estado</th>
-                  <th className="p-3 text-right">Acciones</th>
+                <tr className="bg-slate-50 dark:bg-slate-950/80 text-[10px] uppercase font-bold text-text-muted tracking-wider border-b border-border-subtle dark:border-slate-800/80">
+                  <th className="p-4 w-1/3">Solicitante</th>
+                  <th className="p-4">Negocio solicitado</th>
+                  <th className="p-4 text-center">Estado</th>
+                  <th className="p-4 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/30">
+              <tbody className="divide-y divide-border-subtle dark:divide-slate-800/30">
                 {solicitudesCargando ? (
                   <tr>
                     <td
                       colSpan={4}
-                      className="p-8 text-center text-xs text-slate-500"
+                      className="p-8 text-center text-xs text-text-muted"
                     >
-                      Cargando solicitudes...
+                      Cargando solicitudes…
                     </td>
                   </tr>
                 ) : solicitudes.length === 0 ? (
                   <tr>
                     <td
                       colSpan={4}
-                      className="p-8 text-center text-xs text-slate-500"
+                      className="p-8 text-center text-xs text-text-muted"
                     >
                       No hay solicitudes de negocios.
                     </td>
@@ -332,34 +340,34 @@ export default function AdminNegocios() {
                       key={s.id}
                       className="hover:bg-slate-50/80 dark:hover:bg-slate-800/10 transition-colors"
                     >
-                      <td className="p-3">
+                      <td className="p-4">
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                          <p className="text-xs font-bold text-text-primary dark:text-slate-100 truncate">
                             {s.usuarios?.nombre || "Usuario"}
                           </p>
-                          <p className="text-[9px] text-slate-400 dark:text-slate-500 font-mono truncate">
+                          <p className="text-[9px] text-text-muted font-mono tabular-nums truncate">
                             {s.usuarios?.email || s.usuario_id}
                           </p>
                         </div>
                       </td>
-                      <td className="p-3">
+                      <td className="p-4">
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                          <p className="text-xs font-bold text-text-primary dark:text-slate-100 truncate">
                             {s.nombre_negocio}
                           </p>
                           {s.slug_sugerido && (
-                            <p className="text-[9px] text-slate-400 dark:text-slate-500 font-mono truncate">
+                            <p className="text-[9px] text-text-muted font-mono truncate">
                               /{s.slug_sugerido}
                             </p>
                           )}
                           {s.direccion_sede && (
-                            <p className="text-[9px] text-slate-400 dark:text-slate-500 truncate">
+                            <p className="text-[9px] text-text-muted truncate">
                               {s.direccion_sede}
                             </p>
                           )}
                         </div>
                       </td>
-                      <td className="p-3 text-center">
+                      <td className="p-4 text-center">
                         <span
                           className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-bold border ${
                             s.estado === "pendiente"
@@ -381,26 +389,26 @@ export default function AdminNegocios() {
                           </p>
                         )}
                       </td>
-                      <td className="p-3 text-right whitespace-nowrap">
+                      <td className="p-4 text-right whitespace-nowrap">
                         {s.estado === "pendiente" ? (
                           <div className="flex gap-1 justify-end">
                             <button
                               onClick={() => {
                                 rechazarSolicitud(s.id, undefined);
                               }}
-                              className="px-2 py-1.5 rounded text-[9px] text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-200 dark:border-rose-800 transition-colors"
+                              className="px-2 py-1.5 rounded text-[9px] text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 border border-rose-200 dark:border-rose-800 transition-colors active:scale-[0.95]"
                             >
                               Rechazar
                             </button>
                             <button
                               onClick={() => aprobarSolicitud(s.id)}
-                              className="px-2 py-1.5 rounded text-[9px] text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-800 transition-colors"
+                              className="px-2 py-1.5 rounded text-[9px] text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-800 transition-colors active:scale-[0.95]"
                             >
                               Aprobar
                             </button>
                           </div>
                         ) : (
-                          <span className="text-[9px] text-slate-400">
+                          <span className="text-[9px] text-text-muted">
                             Procesada
                           </span>
                         )}
@@ -413,18 +421,18 @@ export default function AdminNegocios() {
           </div>
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-xl transition-colors duration-200">
-          <div className="p-4 border-b border-slate-100 dark:border-slate-800/80">
+        <div className="bg-surface border border-border-subtle rounded-xl overflow-hidden shadow-sm dark:shadow-xl transition-colors duration-200">
+          <div className="p-4 border-b border-border-subtle dark:border-slate-800/80">
             <div className="relative max-w-md">
-              <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+              <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-text-muted pointer-events-none">
                 <Search size={16} />
               </span>
               <input
                 type="text"
-                placeholder="Buscar por negocio o sucursal..."
+                placeholder="Buscar por negocio o sucursal…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg pl-10 pr-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+                className="w-full text-base md:text-sm bg-surface border border-border-subtle rounded-xl pl-11 pr-4 py-3 font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
               />
             </div>
           </div>
@@ -433,16 +441,16 @@ export default function AdminNegocios() {
             <AdminTableSkeleton columnas={4} />
           ) : (
             <div className="overflow-x-auto custom-scrollbar">
-              <table className="w-full text-left border-collapse min-w-[640px]">
+              <table className="min-w-full w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-950/80 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider border-b border-border-subtle dark:border-slate-800/80">
+                  <tr className="bg-slate-50 dark:bg-slate-950/80 text-[10px] uppercase font-bold text-text-muted tracking-wider border-b border-border-subtle dark:border-slate-800/80">
                     <th className="p-4 w-1/3">Negocio</th>
                     <th className="p-4">Sucursales</th>
                     <th className="p-4 text-center">Estado</th>
                     <th className="p-4 w-[140px] text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/30">
+                <tbody className="divide-y divide-border-subtle dark:divide-slate-800/30">
                   {filtered.map((n) => (
                     <React.Fragment key={n.id}>
                       <tr
@@ -457,7 +465,7 @@ export default function AdminNegocios() {
                             <button
                               onClick={() => handleToggleExpandir(n.id)}
                               aria-expanded={expandido === n.id}
-                              className="text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-shrink-0"
+                              className="text-text-muted hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex-shrink-0"
                               title={
                                 expandido === n.id
                                   ? "Ocultar sucursales"
@@ -470,7 +478,7 @@ export default function AdminNegocios() {
                                 <ChevronRight size={16} />
                               )}
                             </button>
-                            <div className="w-9 h-9 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-extrabold text-xs flex-shrink-0">
+                            <div className="w-9 h-9 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold flex-shrink-0">
                               {n.nombre
                                 .split(" ")
                                 .map((w) => w[0])
@@ -479,10 +487,10 @@ export default function AdminNegocios() {
                                 .toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                              <p className="text-xs font-bold text-text-primary dark:text-slate-100 truncate">
                                 {n.nombre}
                               </p>
-                              <p className="text-[10px] text-slate-400 font-mono">
+                              <p className="text-[10px] text-text-muted font-mono tabular-nums truncate">
                                 /{n.slug}
                               </p>
                             </div>
@@ -510,14 +518,14 @@ export default function AdminNegocios() {
                               setNegocioForm({ abierto: true, negocio: n })
                             }
                             title="Editar negocio"
-                            className="p-1.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors"
+                            className="p-2 rounded-md text-text-muted hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors"
                           >
                             <Pencil size={14} />
                           </button>
                           <button
                             onClick={() => setNegocioEliminar(n)}
                             title="Desactivar negocio"
-                            className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+                            className="p-2 rounded-md text-text-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -529,7 +537,7 @@ export default function AdminNegocios() {
                                 ? "Desactivar comercio"
                                 : "Activar comercio"
                             }
-                            className={`p-1.5 rounded-md transition-colors ${
+                            className={`p-2 rounded-md transition-colors active:scale-[0.95] ${
                               togglingIds.has(n.id)
                                 ? "opacity-50 cursor-not-allowed"
                                 : n.activo
@@ -581,7 +589,7 @@ export default function AdminNegocios() {
                     <tr>
                       <td
                         colSpan={4}
-                        className="p-8 text-center text-xs text-slate-500"
+                        className="p-8 text-center text-xs text-text-muted"
                       >
                         No se encontraron negocios que coincidan con los
                         filtros.

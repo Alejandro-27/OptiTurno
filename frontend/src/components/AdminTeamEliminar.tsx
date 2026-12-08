@@ -81,7 +81,7 @@ export default function AdminTeamEliminar({ profesional, onCerrar }: Props) {
             type="button"
             onClick={onCerrar}
             disabled={deleting}
-            className="flex-1 py-2.5 border border-slate-300 dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+            className="flex-1 py-3 rounded-xl border border-border-subtle bg-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-text-primary dark:text-slate-300 text-sm font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Cancelar
           </button>
@@ -89,7 +89,7 @@ export default function AdminTeamEliminar({ profesional, onCerrar }: Props) {
             type="button"
             onClick={handleDelete}
             disabled={deleting}
-            className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-rose-600/15"
+            className="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold uppercase tracking-wider transition-all shadow-md shadow-rose-600/15 active:scale-[0.98]"
           >
             {deleting ? "Eliminando..." : "Eliminar"}
           </button>

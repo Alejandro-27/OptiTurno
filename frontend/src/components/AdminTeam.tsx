@@ -53,16 +53,17 @@ export default function AdminTeam() {
           </div>
         )}
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-white dark:bg-slate-900/40 border border-border-subtle dark:border-slate-800 rounded-xl shadow-sm dark:shadow-none transition-colors duration-200">
-          <div className="flex items-center gap-3">
+        {/* Header + acción */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl transition-colors duration-200 md:flex-nowrap">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="p-2.5 bg-indigo-500/10 rounded-xl text-indigo-600 dark:text-indigo-400">
               <Users size={18} />
             </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-text-primary dark:text-slate-100">
                 Equipo de profesionales
               </h3>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400">
+              <p className="text-[10px] text-text-muted truncate">
                 {sucursalActivaId
                   ? `${profesionales.length} profesional(es) activos en tu sucursal`
                   : "Sin sucursal activa asignada"}
@@ -72,7 +73,7 @@ export default function AdminTeam() {
           <button
             onClick={openAddDrawer}
             disabled={!sucursalActivaId}
-            className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg px-4 py-2 font-semibold text-xs transition-all shadow-md shadow-indigo-600/15 active:scale-95"
+            className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl px-4 py-3 font-semibold text-xs whitespace-nowrap transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98] md:whitespace-normal"
           >
             <UserPlus size={14} />
             Agregar Profesional
@@ -82,33 +83,93 @@ export default function AdminTeam() {
         {!inicializado ? (
           <AdminTableSkeleton columnas={4} />
         ) : (
-          <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-xl transition-colors duration-200">
-            <div className="p-4 border-b border-slate-100 dark:border-slate-800/80">
-              <div className="relative max-w-md">
-                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
-                  <Search size={16} />
-                </span>
-                <input
-                  type="text"
-                  placeholder="Buscar por nombre, especialidad o email..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg pl-10 pr-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
-                />
-              </div>
+          <div className="bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl transition-colors duration-200 overflow-hidden">
+            {/* Search */}
+            <div className="relative p-4 border-b border-border-subtle dark:border-slate-800/80">
+              <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-text-muted pointer-events-none">
+                <Search size={16} />
+              </span>
+              <input
+                type="text"
+                placeholder="Buscar por nombre, especialidad o email…"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full text-base md:text-sm bg-surface border border-border-subtle rounded-xl pl-11 pr-4 py-3 font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+              />
             </div>
 
-            <div className="overflow-x-auto custom-scrollbar">
-              <table className="w-full text-left border-collapse min-w-[640px]">
+            {/* VISTA TARJETAS — MÓVIL */}
+            <div className="block md:hidden space-y-3">
+              {filtered.map((p) => (
+                <div
+                  key={p.id}
+                  className="p-4 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl hover:bg-slate-50/80 dark:hover:bg-slate-900/10 transition-colors"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold flex-shrink-0">
+                        {p.nombre
+                          .split(" ")
+                          .map((n) => n[0])
+                          .slice(0, 2)
+                          .join("")
+                          .toUpperCase()}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold text-text-primary dark:text-slate-100 truncate">
+                          {p.nombre}
+                        </p>
+                        <p className="mt-0.5 text-[10px] text-text-muted truncate">
+                          {p.especialidad || "Sin especialidad"}
+                        </p>
+                        {p.email && (
+                          <p className="mt-0.5 text-[10px] text-text-muted font-mono tabular-nums truncate">
+                            {p.email}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex gap-1">
+                      <button
+                        onClick={() => openEditDrawer(p)}
+                        title="Editar"
+                        className="p-2 rounded-md text-text-muted hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                      >
+                        <Edit3 size={14} />
+                      </button>
+                      <button
+                        onClick={() => setPendingDelete(p)}
+                        title="Eliminar"
+                        className="p-2 rounded-md text-text-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              {filtered.length === 0 && (
+                <div className="p-8 text-center text-xs text-text-muted">
+                  {profesionales.length === 0
+                    ? "Aún no hay profesionales registrados para esta sucursal."
+                    : "No se encontraron profesionales que coincidan con los filtros."}
+                </div>
+              )}
+            </div>
+
+            {/* VISTA TABLA — ESCRITORIO */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="min-w-full w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-slate-950/80 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider border-b border-border-subtle dark:border-slate-800/80">
+                  <tr className="bg-slate-50 dark:bg-slate-950/80 text-[10px] uppercase font-bold text-text-muted tracking-wider border-b border-border-subtle dark:border-slate-800/80">
                     <th className="p-4 w-1/3">Profesional</th>
                     <th className="p-4 hidden md:table-cell">Especialidad</th>
                     <th className="p-4 hidden lg:table-cell">Email</th>
                     <th className="p-4 w-[120px] text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/30">
+                <tbody className="divide-y divide-border-subtle dark:divide-slate-800/30">
                   {filtered.map((p) => (
                     <tr
                       key={p.id}
@@ -116,7 +177,7 @@ export default function AdminTeam() {
                     >
                       <td className="p-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-extrabold text-xs flex-shrink-0">
+                          <div className="w-9 h-9 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold flex-shrink-0">
                             {p.nombre
                               .split(" ")
                               .map((n) => n[0])
@@ -125,36 +186,36 @@ export default function AdminTeam() {
                               .toUpperCase()}
                           </div>
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                            <p className="text-xs font-bold text-text-primary dark:text-slate-100 truncate">
                               {p.nombre}
                             </p>
-                            <p className="text-[10px] text-slate-400 font-medium md:hidden">
-                              {p.especialidad}
+                            <p className="text-[10px] text-text-muted truncate">
+                              {p.especialidad || "Sin especialidad"}
                             </p>
                           </div>
                         </div>
                       </td>
                       <td className="p-4 hidden md:table-cell">
-                        <span className="text-[11px] bg-slate-100 dark:bg-slate-900 border border-border-subtle dark:border-slate-800 px-2 py-0.5 rounded text-slate-600 dark:text-slate-300 font-medium">
-                          {p.especialidad}
+                        <span className="text-xs bg-slate-100 dark:bg-slate-900 border border-border-subtle dark:border-slate-800 px-2 py-0.5 rounded text-slate-600 dark:text-slate-300 font-medium">
+                          {p.especialidad || "—"}
                         </span>
                       </td>
-                      <td className="p-4 hidden lg:table-cell text-xs font-mono text-slate-500 dark:text-slate-400">
+                      <td className="p-4 hidden lg:table-cell text-xs font-mono text-slate-600 dark:text-slate-400 tabular-nums">
                         {p.email || "—"}
                       </td>
-                      <td className="p-4 text-right">
-                        <div className="flex justify-end items-center gap-1">
+                      <td className="p-4 text-right whitespace-nowrap">
+                        <div className="flex gap-1">
                           <button
                             onClick={() => openEditDrawer(p)}
                             title="Editar"
-                            className="p-1 px-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+                            className="p-2 rounded-md text-text-muted hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                           >
                             <Edit3 size={14} />
                           </button>
                           <button
                             onClick={() => setPendingDelete(p)}
                             title="Eliminar"
-                            className="p-1 px-1.5 rounded hover:bg-rose-50 dark:hover:bg-red-950 text-slate-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                            className="p-2 rounded-md text-text-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
                           >
                             <Trash2 size={14} />
                           </button>
@@ -166,7 +227,7 @@ export default function AdminTeam() {
                     <tr>
                       <td
                         colSpan={4}
-                        className="p-8 text-center text-xs text-slate-500"
+                        className="p-8 text-center text-xs text-text-muted"
                       >
                         {profesionales.length === 0
                           ? "Aún no hay profesionales registrados para esta sucursal."

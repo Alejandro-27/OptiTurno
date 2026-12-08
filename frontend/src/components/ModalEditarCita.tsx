@@ -245,7 +245,7 @@ export default function ModalEditarCita({ booking, onClose }: Props) {
                     setEstadoSel(e.target.value as "completado" | "no_asistio")
                   }
                   disabled={Boolean(ocupada)}
-                  className="input flex-1 text-[11px]"
+                  className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
                   aria-label="Estado del turno"
                 >
                   <option value="completado">Completado</option>
@@ -255,7 +255,7 @@ export default function ModalEditarCita({ booking, onClose }: Props) {
                   type="button"
                   onClick={alCambiarEstado}
                   disabled={Boolean(ocupada)}
-                  className="btn btn-primary px-3 py-2 text-[11px]"
+                  className="btn btn-primary px-3 py-3 text-sm"
                 >
                   {ocupada === "estado" ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -277,7 +277,7 @@ export default function ModalEditarCita({ booking, onClose }: Props) {
                   value={reagFecha}
                   onChange={(e) => setReagFecha(e.target.value)}
                   disabled={Boolean(ocupada)}
-                  className="input flex-1 text-[11px]"
+                  className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
                   aria-label="Nueva fecha"
                 />
                 <input
@@ -286,14 +286,14 @@ export default function ModalEditarCita({ booking, onClose }: Props) {
                   onChange={(e) => setReagHora(e.target.value)}
                   placeholder="14:30"
                   disabled={Boolean(ocupada)}
-                  className="input w-20 text-[11px] font-mono"
+                  className="w-20 bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
                   aria-label="Nueva hora"
                 />
                 <button
                   type="button"
                   onClick={alReagendar}
                   disabled={Boolean(ocupada)}
-                  className="btn btn-primary px-3 py-2 text-[11px]"
+                  className="btn btn-primary px-3 py-3 text-sm"
                 >
                   {ocupada === "reagendar" ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -317,7 +317,7 @@ export default function ModalEditarCita({ booking, onClose }: Props) {
                   value={motivo}
                   onChange={(e) => setMotivo(e.target.value)}
                   disabled={Boolean(ocupada)}
-                  className="input flex-1 text-[11px]"
+                  className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
                 >
                   <option value="">Motivo (opcional)</option>
                   {MOTIVOS_SUGERIDOS.map((m) => (
@@ -330,7 +330,7 @@ export default function ModalEditarCita({ booking, onClose }: Props) {
                   type="button"
                   onClick={alCancelar}
                   disabled={Boolean(ocupada)}
-                  className="btn btn-danger px-3 py-2 text-[11px]"
+                  className="btn btn-danger px-3 py-3 text-sm"
                 >
                   {ocupada === "cancelar" ? (
                     <Loader2 size={12} className="animate-spin" />
