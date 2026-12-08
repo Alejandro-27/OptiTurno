@@ -510,9 +510,9 @@ export const usuariosService = {
     datos: {
       nombre?: string;
       email?: string;
-      telefono?: string;
+      telefono?: string | null;
       rol?: string;
-      sucursal_id?: string;
+      sucursal_id?: string | null;
     },
   ) {
     const { data: actual, error: errActual } = await supabase
@@ -548,9 +548,9 @@ export const usuariosService = {
     const cambios: {
       nombre?: string;
       email?: string;
-      telefono?: string;
+      telefono?: string | null;
       rol?: string;
-      sucursal_id?: string;
+      sucursal_id?: string | null;
     } = {};
 
     if (datos.nombre !== undefined) {

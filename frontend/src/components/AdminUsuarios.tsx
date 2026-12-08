@@ -176,33 +176,44 @@ export default function AdminUsuarios() {
     setGuardando(true);
     setError(null);
     try {
-      const input: CrearUsuarioAdminInputDTO = {
-        nombre: nombre.trim(),
-        email: email.trim(),
-        telefono: telefono || undefined,
-        rol,
-        password,
-        sucursal_id: sucursal_id || undefined,
-      };
+      // Normaliza strings vacíos a null/undefined antes de enviarlos al backend.
+      const telefonoLimpio = telefono.trim() || undefined;
+      const sucursalLimpio = sucursal_id || null;
+
       if (esEdicion && usuarioEditando) {
         const inputActualizar: ActualizarUsuarioAdminInputDTO = {
           nombre: nombre.trim(),
           email: email.trim(),
-          telefono: telefono || undefined,
+          telefono: telefonoLimpio,
           rol,
-          sucursal_id: sucursal_id || null,
+          sucursal_id: sucursalLimpio,
         };
         await actualizarUsuarioAdmin(usuarioEditando.id, inputActualizar);
         mostrarToast("Usuario actualizado correctamente.", "exito");
+        setModalAbierto(false);
+        cargarUsuarios();
       } else {
+        const input: CrearUsuarioAdminInputDTO = {
+          nombre: nombre.trim(),
+          email: email.trim(),
+          telefono: telefonoLimpio,
+          rol,
+          password,
+          sucursal_id: sucursalLimpio,
+        };
         await crearUsuarioAdmin(input);
         mostrarToast("Usuario creado correctamente.", "exito");
+        setModalAbierto(false);
+        cargarUsuarios();
       }
-      setModalAbierto(false);
-      cargarUsuarios();
     } catch (err) {
-      if (esErrorInline(err)) {
-        setError(mensajeDeError(err, "No se pudo guardar el usuario."));
+      const mensaje = esErrorInline(err)
+        ? mensajeDeError(err, "No se pudo guardar el usuario.")
+        : mensajeDeError(err, "Error inesperado al guardar el usuario.");
+      setError(mensaje);
+      // Mostrar también en toast para errores no-inline (red, 5xx, etc.)
+      if (!esErrorInline(err)) {
+        mostrarToast(mensaje, "error");
       }
     } finally {
       setGuardando(false);
@@ -276,7 +287,7 @@ export default function AdminUsuarios() {
               setBusqueda(e.target.value);
               setPagina(1);
             }}
-            className={SEARCH_CLS}
+            className={`${SEARCH_CLS} pl-11`}
           />
           {busqueda && (
             <button

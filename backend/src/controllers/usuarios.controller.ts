@@ -10,6 +10,7 @@ import {
   editarUsuarioSchema,
   crearUsuarioAdminSchema,
   listarUsuariosAdminSchema,
+  actualizarUsuarioAdminSchema,
 } from "../schemas/usuarios.schemas";
 
 export const usuariosController = {
@@ -182,10 +183,7 @@ export const usuariosController = {
   // Actualiza un usuario (solo superadmin)
   async actualizarUsuarioAdmin(request: FastifyRequest, reply: FastifyReply) {
     const { id } = validarParams(idParamsSchema, request.params);
-    const datos = validarCuerpo(
-      crearUsuarioAdminSchema.partial(),
-      request.body,
-    );
+    const datos = validarCuerpo(actualizarUsuarioAdminSchema, request.body);
     const actualizado = await usuariosService.actualizarUsuarioAdmin(id, datos);
     return reply.status(200).send(actualizado);
   },

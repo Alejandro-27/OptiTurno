@@ -110,3 +110,26 @@ export const listarUsuariosAdminSchema = z.object({
       message: "Rol inválido.",
     }),
 });
+
+// Actualizar usuario (solo superadmin) — todos los campos opcionales,
+// sucursal_id y telefono aceptan null para limpiar el valor.
+export const actualizarUsuarioAdminSchema = z.object({
+  nombre: z.string().trim().min(2, "El nombre es obligatorio.").optional(),
+  email: emailObligatorio.optional(),
+  telefono: z
+    .union([
+      z.literal(""),
+      z.null(),
+      z
+        .string()
+        .trim()
+        .regex(/^\+?[0-9\s()-]{6,20}$/),
+    ])
+    .optional()
+    .transform((v) => (v === "" || v === null ? null : v)),
+  rol: ROL_SISTEMA.optional(),
+  sucursal_id: z
+    .union([z.string().uuid(), z.null()])
+    .optional()
+    .transform((v) => v ?? null),
+});
