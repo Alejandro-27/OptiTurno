@@ -163,14 +163,14 @@ export default function AdminLayout() {
             end={item.fin}
             onClick={() => setSidebarAbierto(false)}
             className={({ isActive }) =>
-              `flex items-center gap-3 w-full px-4 py-3 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${
+              `flex items-center gap-3 w-full px-4 py-3 text-xs font-bold uppercase tracking-wider rounded-lg transition-all active:scale-[0.95] ${
                 isActive
                   ? "bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 border-l-4 border-indigo-500 shadow-sm shadow-indigo-600/5"
                   : "text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-900/50 hover:text-slate-900 dark:hover:text-slate-100"
               }`
             }
           >
-            <item.icono size={16} />
+            <item.icono size={20} />
             {item.etiqueta}
           </NavLink>
         ),
@@ -191,7 +191,7 @@ export default function AdminLayout() {
         </div>
         <button
           onClick={cerrarSesion}
-          className="flex items-center gap-3 w-full px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 rounded-lg hover:bg-red-500/10 transition-all text-left"
+          className="flex items-center gap-3 w-full px-4 py-3 text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 rounded-lg hover:bg-red-500/10 transition-all text-left active:scale-[0.98]"
         >
           <LogOut size={16} />
           Cerrar Sesión
@@ -207,15 +207,15 @@ export default function AdminLayout() {
         navigate("/reservar");
       }}
     >
-      <div className="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-800 selection:bg-indigo-500/30 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
+      <div className="flex min-h-screen flex-col overflow-x-hidden bg-slate-50 font-sans text-slate-800 selection:bg-indigo-500/30 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
         <header className="sticky top-0 z-50 flex items-center justify-between gap-4 border-b border-border-subtle bg-surface/80 px-4 py-4 backdrop-blur-xl md:px-6">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarAbierto(true)}
-              className="rounded-lg bg-slate-100 p-2 text-slate-700 transition-colors hover:text-slate-900 md:hidden dark:bg-slate-800 dark:text-slate-300 dark:hover:text-slate-100"
+              className="rounded-lg bg-slate-100 p-2.5 text-slate-700 transition-all hover:text-slate-900 active:scale-[0.95] md:hidden dark:bg-slate-800 dark:text-slate-300 dark:hover:text-slate-100"
               aria-label="Abrir menú"
             >
-              <Menu size={18} />
+              <Menu size={20} />
             </button>
             <Link to="/admin" className="flex items-center gap-3 min-w-0">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-base font-extrabold text-white shadow-lg shadow-indigo-600/25">
@@ -272,10 +272,10 @@ export default function AdminLayout() {
               <aside className="animate-slide-in absolute inset-y-0 left-0 w-[280px] max-w-[85vw] flex flex-col justify-between space-y-8 overflow-y-auto border-r border-border-subtle bg-surface/95 p-6 shadow-2xl backdrop-blur-xl custom-scrollbar">
                 <button
                   onClick={() => setSidebarAbierto(false)}
-                  className="absolute right-4 top-4 p-1.5 text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+                  className="absolute right-4 top-4 p-2 text-slate-500 transition-all hover:text-slate-900 active:scale-[0.95] dark:text-slate-400 dark:hover:text-slate-100"
                   aria-label="Cerrar menú"
                 >
-                  <X size={18} />
+                  <X size={20} />
                 </button>
                 {contenidoSidebar}
               </aside>

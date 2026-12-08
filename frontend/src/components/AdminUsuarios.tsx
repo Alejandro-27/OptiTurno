@@ -28,10 +28,10 @@ import { useToast } from "../contexts/toast";
 import { useStore } from "../store";
 
 const INPUT_CLS =
-  "w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg py-2.5 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors";
+  "w-full bg-surface border border-border-subtle rounded-xl py-3 px-3 text-sm font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors";
 
 const SEARCH_CLS =
-  "w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg py-2 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors";
+  "w-full bg-surface border border-border-subtle rounded-xl py-3 px-4 text-sm font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors";
 
 const BADGE_BY_ROL: Record<string, { bg: string; text: string }> = {
   superadmin: {
@@ -61,7 +61,7 @@ function Campo({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+      <label className="text-[9px] uppercase font-bold text-text-muted tracking-wider">
         {label}
       </label>
       {children}
@@ -176,7 +176,6 @@ export default function AdminUsuarios() {
     setGuardando(true);
     setError(null);
     try {
-      // Normaliza strings vacíos a null/undefined antes de enviarlos al backend.
       const telefonoLimpio = telefono.trim() || undefined;
       const sucursalLimpio = sucursal_id || null;
 
@@ -211,7 +210,6 @@ export default function AdminUsuarios() {
         ? mensajeDeError(err, "No se pudo guardar el usuario.")
         : mensajeDeError(err, "Error inesperado al guardar el usuario.");
       setError(mensaje);
-      // Mostrar también en toast para errores no-inline (red, 5xx, etc.)
       if (!esErrorInline(err)) {
         mostrarToast(mensaje, "error");
       }
@@ -248,35 +246,35 @@ export default function AdminUsuarios() {
   }
 
   return (
-    <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 max-w-7xl mx-auto transition-colors duration-200">
+    <div className="space-y-6 animate-fade-in text-text-primary dark:text-slate-100 max-w-7xl mx-auto transition-colors duration-200">
       {/* Título + acción principal */}
-      <div className="flex items-center justify-between gap-3 p-4 bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl shadow-sm dark:shadow-xl md:flex-nowrap">
+      <div className="flex items-center justify-between gap-3 p-4 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl md:flex-nowrap">
         <div className="flex items-center gap-3 min-w-0">
           <div className="p-2.5 bg-indigo-500/10 rounded-xl text-indigo-600 dark:text-indigo-400">
             <UserPlus size={18} />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            <h3 className="text-sm font-bold text-text-primary dark:text-slate-100">
               Gestión de Usuarios
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+            <p className="text-[10px] text-text-muted dark:text-slate-400 truncate">
               Crea, edita y elimina usuarios de la plataforma
             </p>
           </div>
         </div>
         <button
           onClick={abrirCrear}
-          className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2 font-semibold text-xs transition-all shadow-md shadow-indigo-600/15 active:scale-95 whitespace-nowrap"
+          className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-3 font-semibold text-xs whitespace-nowrap transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98]"
         >
           <Plus size={14} />
           Nuevo Usuario
         </button>
       </div>
 
-      {/* Barra de búsqueda y filtro de rol (mobile-first: búsqueda ocupa fila propia) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 md:p-0 bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl shadow-sm dark:shadow-xl">
+      {/* Barra de búsqueda y filtro de rol (mobile-first) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-4 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl">
         <div className="relative col-span-1 md:col-span-2 w-full">
-          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-text-muted pointer-events-none">
             <Mail size={16} />
           </span>
           <input
@@ -295,7 +293,7 @@ export default function AdminUsuarios() {
                 setBusqueda("");
                 setPagina(1);
               }}
-              className="absolute inset-y-0 right-2 flex items-center text-slate-400 hover:text-rose-600 dark:hover:text-rose-400"
+              className="absolute inset-y-0 right-2 flex items-center text-text-muted hover:text-rose-600 dark:hover:text-rose-400"
             >
               <X size={14} />
             </button>
@@ -323,11 +321,88 @@ export default function AdminUsuarios() {
         </div>
       )}
 
-      <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-xl">
-        <div className="overflow-x-auto">
+      {/* Listado: tarjetas en móvil, tabla en desktop */}
+      <div className="bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl overflow-hidden">
+        {/* VISTA TARJETAS — MÓVIL (block md:hidden) */}
+        <div className="block md:hidden divide-y divide-border-subtle dark:divide-slate-800/30">
+          {cargando ? (
+            <div className="p-6 text-center text-xs text-text-muted">
+              Cargando usuarios…
+            </div>
+          ) : usuarios.length === 0 ? (
+            <div className="p-8 text-center text-xs text-text-muted">
+              No se encontraron usuarios.
+            </div>
+          ) : (
+            usuarios.map((u) => (
+              <div
+                key={u.id}
+                className="p-4 hover:bg-slate-50/80 dark:hover:bg-slate-900/10 transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-900 flex items-center justify-center text-[10px] font-bold text-slate-600 dark:text-slate-400">
+                    {u.nombre
+                      .split(" ")
+                      .map((w) => w[0])
+                      .join("")
+                      .toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-bold text-text-primary dark:text-slate-100 truncate">
+                      {u.nombre}
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-text-muted truncate">
+                      {u.email}
+                    </p>
+                  </div>
+                  <div className="flex-shrink-0">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-bold ${BADGE_BY_ROL[u.rol].bg} ${BADGE_BY_ROL[u.rol].text}`}
+                    >
+                      {u.rol}
+                    </span>
+                  </div>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2 text-[10px]">
+                  <div className="flex items-center gap-1">
+                    <Phone size={12} className="text-text-muted" />
+                    <span className="font-mono tabular-nums text-text-muted">
+                      {u.telefono || "—"}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-end gap-1">
+                    <span className="text-text-muted">Sucursal</span>
+                    <span className="font-mono tabular-nums text-text-muted">
+                      {u.sucursal_id || "—"}
+                    </span>
+                  </div>
+                </div>
+                <div className="mt-3 flex justify-end gap-1">
+                  <button
+                    onClick={() => abrirEditar(u)}
+                    title="Editar usuario"
+                    className="p-2 rounded-md text-text-muted hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors"
+                  >
+                    <User size={14} />
+                  </button>
+                  <button
+                    onClick={() => abrirEliminar(u)}
+                    title="Eliminar usuario"
+                    className="p-2 rounded-md text-text-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* VISTA TABLA — ESCRITORIO (hidden md:block) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="min-w-full w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-950/80 text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider border-b border-border-subtle dark:border-slate-800/80">
+              <tr className="bg-slate-50 dark:bg-slate-950/80 text-[10px] uppercase font-bold text-text-muted tracking-wider border-b border-border-subtle dark:border-slate-800/80">
                 <th className="p-4 w-1/3">Nombre</th>
                 <th className="p-4">Correo</th>
                 <th className="p-4">Teléfono</th>
@@ -336,12 +411,12 @@ export default function AdminUsuarios() {
                 <th className="p-4 text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/30">
+            <tbody className="divide-y divide-border-subtle dark:divide-slate-800/30">
               {cargando ? (
                 <tr>
                   <td
                     colSpan={6}
-                    className="p-8 text-center text-xs text-slate-500"
+                    className="p-8 text-center text-xs text-text-muted"
                   >
                     Cargando usuarios…
                   </td>
@@ -350,7 +425,7 @@ export default function AdminUsuarios() {
                 <tr>
                   <td
                     colSpan={6}
-                    className="p-8 text-center text-xs text-slate-500"
+                    className="p-8 text-center text-xs text-text-muted"
                   >
                     No se encontraron usuarios.
                   </td>
@@ -371,22 +446,22 @@ export default function AdminUsuarios() {
                             .toUpperCase()}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                          <p className="text-xs font-bold text-text-primary dark:text-slate-100 truncate">
                             {u.nombre}
                           </p>
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                          <p className="text-[10px] text-text-muted truncate">
                             {u.email}
                           </p>
                         </div>
                       </div>
                     </td>
                     <td className="p-4">
-                      <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono truncate">
+                      <span className="text-[10px] text-text-muted font-mono tabular-nums truncate">
                         {u.email}
                       </span>
                     </td>
                     <td className="p-4">
-                      <span className="text-[10px] text-slate-600 dark:text-slate-400">
+                      <span className="text-[10px] text-text-muted font-mono tabular-nums">
                         {u.telefono || "—"}
                       </span>
                     </td>
@@ -398,7 +473,7 @@ export default function AdminUsuarios() {
                       </span>
                     </td>
                     <td className="p-4">
-                      <span className="text-[10px] text-slate-600 dark:text-slate-400 truncate">
+                      <span className="text-[10px] text-text-muted font-mono tabular-nums truncate">
                         {u.sucursal_id || "—"}
                       </span>
                     </td>
@@ -407,14 +482,14 @@ export default function AdminUsuarios() {
                         <button
                           onClick={() => abrirEditar(u)}
                           title="Editar usuario"
-                          className="p-1.5 rounded-md text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors"
+                          className="p-2 rounded-md text-text-muted hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors"
                         >
                           <User size={14} />
                         </button>
                         <button
                           onClick={() => abrirEliminar(u)}
                           title="Eliminar usuario"
-                          className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+                          className="p-2 rounded-md text-text-muted hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
                         >
                           <Trash2 size={14} />
                         </button>
@@ -428,7 +503,7 @@ export default function AdminUsuarios() {
         </div>
         <div className="px-4 py-3 border-t border-border-subtle dark:border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-4">
-            <span className="text-[10px] text-slate-600 dark:text-slate-400">
+            <span className="text-[10px] text-text-muted font-mono tabular-nums">
               Mostrando {Math.min((pagina - 1) * limite + 1, total)} a{" "}
               {Math.min(pagina * limite, total)} de {total} resultados
             </span>
@@ -436,22 +511,22 @@ export default function AdminUsuarios() {
               <button
                 onClick={() => handleCambiarPagina(-1)}
                 disabled={pagina === 1}
-                className="px-2 py-1.5 rounded text-[10px] font-bold transition-colors ${
+                className={
                   pagina === 1
-                    ? 'text-slate-400 dark:text-slate-500 opacity-50 cursor-not-allowed'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 bg-slate-50 dark:hover:bg-slate-800'
-                }"
+                    ? "px-2.5 py-2 rounded-lg text-xs font-bold text-slate-400 dark:text-slate-500 opacity-50 cursor-not-allowed transition-all"
+                    : "px-2.5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100 bg-slate-50 dark:bg-slate-800 transition-all"
+                }
               >
                 <ChevronLeft size={14} />
               </button>
               <button
                 onClick={() => handleCambiarPagina(1)}
                 disabled={pagina >= paginas}
-                className="px-2 py-1.5 rounded text-[10px] font-bold transition-colors ${
+                className={
                   pagina >= paginas
-                    ? 'text-slate-400 dark:text-slate-500 opacity-50 cursor-not-allowed'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 bg-slate-50 dark:hover:bg-slate-800'
-                }"
+                    ? "px-2.5 py-2 rounded-lg text-xs font-bold text-slate-400 dark:text-slate-500 opacity-50 cursor-not-allowed transition-all"
+                    : "px-2.5 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100 bg-slate-50 dark:bg-slate-800 transition-all"
+                }
               >
                 <ChevronRight size={14} />
               </button>
@@ -470,21 +545,21 @@ export default function AdminUsuarios() {
             }
           }}
         >
-          <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto flex flex-col animate-scale-up">
+          <div className="bg-surface border border-border-subtle rounded-2xl shadow-2xl w-full max-w-md max-h-[90dvh] overflow-y-auto flex flex-col animate-scale-up">
             <div className="p-6">
-              <div className="flex justify-between items-center pb-4 border-b border-slate-100 dark:border-slate-800/80">
+              <div className="flex justify-between items-center pb-4 border-b border-border-subtle dark:border-slate-800/80">
                 <div className="flex items-center gap-2">
                   <UserPlus
                     size={16}
                     className="text-indigo-600 dark:text-indigo-400"
                   />
-                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-sm font-bold text-text-primary dark:text-slate-100">
                     {esEdicion ? "Editar Usuario" : "Crear Usuario"}
                   </h3>
                 </div>
                 <button
                   onClick={() => setModalAbierto(false)}
-                  className="p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  className="p-1.5 rounded-lg text-text-muted hover:text-slate-700 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
                   <X size={16} />
                 </button>
@@ -505,7 +580,7 @@ export default function AdminUsuarios() {
                   <div className="relative">
                     <Mail
                       size={14}
-                      className="absolute left-3 top-3 text-slate-400"
+                      className="absolute left-3 top-3 text-text-muted"
                     />
                     <input
                       type="email"
@@ -521,13 +596,14 @@ export default function AdminUsuarios() {
                   <div className="relative">
                     <Phone
                       size={14}
-                      className="absolute left-3 top-3 text-slate-400"
+                      className="absolute left-3 top-3 text-text-muted"
                     />
                     <input
                       type="tel"
                       value={telefono}
                       onChange={(e) => setTelefono(e.target.value)}
                       className={`${INPUT_CLS} pl-10`}
+                      placeholder="+57 300 000 0000"
                     />
                   </div>
                 </Campo>
@@ -550,7 +626,7 @@ export default function AdminUsuarios() {
                     <div className="relative">
                       <Phone
                         size={14}
-                        className="absolute left-3 top-3 text-slate-400"
+                        className="absolute left-3 top-3 text-text-muted"
                       />
                       <input
                         type="password"
@@ -569,27 +645,30 @@ export default function AdminUsuarios() {
                     type="text"
                     value={sucursal_id || ""}
                     onChange={(e) => setSucursal_id(e.target.value || null)}
-                    placeholder="ID de sucursal (opcional)"
+                    placeholder="ID de sucursal"
                     className={INPUT_CLS}
                   />
                 </Campo>
 
-                <div className="flex gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/80">
+                <div className="mt-2 pt-4 border-t border-border-subtle dark:border-slate-800/80 flex flex-col sm:flex-row gap-3">
                   <button
                     type="button"
                     onClick={() => setModalAbierto(false)}
                     disabled={guardando}
-                    className="flex-1 py-2.5 border border-slate-300 dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+                    className="flex-1 py-3 rounded-xl border border-border-subtle bg-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-text-primary dark:text-slate-300 text-sm font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={guardando}
-                    className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-indigo-600/15"
+                    className="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold uppercase tracking-wider transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98]"
                   >
                     {guardando ? (
-                      <span className="w-4 h-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="w-4 h-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                        Actualizando…
+                      </span>
                     ) : esEdicion ? (
                       "Actualizar"
                     ) : (
@@ -613,28 +692,28 @@ export default function AdminUsuarios() {
             }
           }}
         >
-          <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 animate-scale-up">
+          <div className="bg-surface border border-border-subtle rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4 animate-scale-up">
             <div className="flex items-center gap-3">
               <div className="p-2.5 bg-rose-500/10 rounded-xl text-rose-600 dark:text-rose-400">
                 <Trash2 size={18} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="text-sm font-bold text-text-primary dark:text-slate-100">
                   Eliminar Usuario
                 </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-text-muted">
                   Esta acción es irreversible y eliminará al usuario
                   <span className="font-bold">{usuarioEliminar.nombre}</span>
                   del sistema.
                 </p>
               </div>
             </div>
-            <div className="flex gap-4 pt-2">
+            <div className="flex gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setUsuarioEliminar(null)}
                 disabled={eliminando !== null}
-                className="flex-1 py-2.5 border border-slate-300 dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
+                className="flex-1 py-3 rounded-xl border border-border-subtle bg-transparent hover:bg-slate-50 dark:hover:bg-slate-800 text-text-primary dark:text-slate-300 text-sm font-bold uppercase tracking-wider transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancelar
               </button>
@@ -642,7 +721,7 @@ export default function AdminUsuarios() {
                 type="button"
                 onClick={handleEliminar}
                 disabled={eliminando !== null}
-                className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-rose-600/15"
+                className="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-bold uppercase tracking-wider transition-all shadow-md shadow-rose-600/15 active:scale-[0.98]"
               >
                 {eliminando ? "Eliminando…" : "Eliminar Usuario"}
               </button>

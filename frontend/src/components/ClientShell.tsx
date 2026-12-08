@@ -87,7 +87,7 @@ export default function ClientShell() {
             to={item.to}
             onClick={() => setMenuAbierto(false)}
             className={({ isActive }) =>
-              `flex w-full items-start gap-3 rounded-xl px-4 py-3 text-left transition-all ${
+              `flex w-full items-start gap-3 rounded-xl px-4 py-3 text-left transition-all active:scale-[0.95] ${
                 isActive
                   ? "bg-indigo-600/10 text-indigo-600 border-l-4 border-indigo-500 dark:bg-indigo-600/15 dark:text-indigo-400"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100"
@@ -127,7 +127,7 @@ export default function ClientShell() {
         </div>
         <button
           onClick={cerrarSesion}
-          className="flex w-full items-center gap-2.5 rounded-lg px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-red-600 transition-all hover:bg-red-500/10 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+          className="flex w-full items-center gap-2.5 rounded-lg px-4 py-3 text-xs font-bold uppercase tracking-wider text-red-600 transition-all hover:bg-red-500/10 hover:text-red-700 active:scale-[0.95] dark:text-red-400 dark:hover:text-red-300"
         >
           <LogOut size={16} />
           Cerrar Sesión
@@ -160,7 +160,7 @@ export default function ClientShell() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-800 transition-colors dark:bg-slate-950 dark:text-slate-100 md:flex-row">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-slate-50 text-slate-800 transition-colors dark:bg-slate-950 dark:text-slate-100 md:flex-row">
       <aside className="hidden flex-shrink-0 flex-col border-r border-border-subtle bg-surface p-0 shadow-sm dark:bg-surface md:flex md:w-[280px]">
         {menu}
       </aside>
@@ -174,10 +174,10 @@ export default function ClientShell() {
           <div className="animate-slide-in absolute inset-y-0 left-0 w-[280px] bg-surface/95 shadow-2xl backdrop-blur-xl dark:bg-surface/95">
             <button
               onClick={() => setMenuAbierto(false)}
-              className="absolute right-4 top-4 p-1.5 text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+              className="absolute right-4 top-4 p-2 text-slate-500 transition-all hover:text-slate-900 active:scale-[0.95] dark:text-slate-400 dark:hover:text-slate-100"
               aria-label="Cerrar menú"
             >
-              <X size={18} />
+              <X size={20} />
             </button>
             {menu}
           </div>
@@ -188,10 +188,10 @@ export default function ClientShell() {
         <header className="sticky top-0 z-40 flex items-center justify-between gap-2 border-b border-border-subtle bg-surface/80 px-4 py-3 backdrop-blur-xl dark:bg-surface/80 md:hidden">
           <button
             onClick={() => setMenuAbierto(true)}
-            className="rounded-lg bg-slate-100 p-2 text-slate-700 transition-colors hover:text-slate-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-slate-100"
+            className="rounded-lg bg-slate-100 p-2.5 text-slate-700 transition-all hover:text-slate-900 active:scale-[0.95] dark:bg-slate-800 dark:text-slate-300 dark:hover:text-slate-100"
             aria-label="Abrir menú"
           >
-            <Menu size={18} />
+            <Menu size={20} />
           </button>
           <div className="flex items-center gap-2">
             <Scissors size={14} className="text-indigo-500" />

@@ -129,25 +129,25 @@ export default function AccessAuth({
         <button
           type="button"
           onClick={() => cambiarModo("login")}
-          className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold uppercase tracking-wider transition-all ${
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold uppercase tracking-wider transition-all active:scale-[0.95] ${
             modo === "login"
               ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
               : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
           }`}
         >
-          <LogIn size={13} />
+          <LogIn size={14} />
           Iniciar Sesión
         </button>
         <button
           type="button"
           onClick={() => cambiarModo("registro")}
-          className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold uppercase tracking-wider transition-all ${
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2.5 text-xs font-bold uppercase tracking-wider transition-all active:scale-[0.95] ${
             modo === "registro"
               ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
               : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
           }`}
         >
-          <UserPlus size={13} />
+          <UserPlus size={14} />
           Crear Cuenta
         </button>
       </div>
@@ -354,14 +354,14 @@ export default function AccessAuth({
           <button
             type="submit"
             disabled={isLoading}
-            className="btn btn-primary w-full py-2.5"
+            className="btn btn-primary w-full py-3"
           >
             {isLoading ? (
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
             ) : modo === "login" ? (
-              <LogIn size={13} />
+              <LogIn size={14} />
             ) : (
-              <UserPlus size={13} />
+              <UserPlus size={14} />
             )}
             {isLoading
               ? "Procesando..."
@@ -381,9 +381,9 @@ export default function AccessAuth({
           <button
             onClick={handleGoogleLogin}
             disabled={isGoogleLoading}
-            className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border border-border-subtle dark:border-slate-800 rounded-lg py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border border-border-subtle dark:border-slate-800 rounded-lg py-3 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.95]"
           >
-            <Globe size={14} />
+            <Globe size={16} />
             {isGoogleLoading
               ? "Conectando con Google…"
               : "Continuar con Google"}
