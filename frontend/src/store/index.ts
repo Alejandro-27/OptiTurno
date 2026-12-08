@@ -235,22 +235,27 @@ export async function iniciarApp(): Promise<void> {
     }
   }
 
-  // Fallback: si no hay sucursal activa, usar la primera del sistema
+  // Fallback: si no hay sucursal activa, usar la primera del sistema.
+  // El superadmin ya cargó todas sus sucursales vía listarSucursales(),
+  // por lo que no necesita (ni debe) llamar a /api/sucursales/mi-sucursal,
+  // que devuelve 404 para superadmin (no pertenece a una sola sucursal).
   let nombreNegocio: string | null = null;
-  try {
-    const sucursal = await repositorios.sucursales.obtenerSucursalActiva();
-    if (sucursal) {
-      if (!sucursalActivaId) {
-        sucursalActivaId = sucursal.id;
+  if (sesion?.usuario.rol !== "superadmin") {
+    try {
+      const sucursal = await repositorios.sucursales.obtenerSucursalActiva();
+      if (sucursal) {
+        if (!sucursalActivaId) {
+          sucursalActivaId = sucursal.id;
+        }
+        if (!sucursalesIds.includes(sucursal.id)) {
+          sucursalesIds = [sucursal.id, ...sucursalesIds];
+        }
+        nombreNegocio =
+          (sucursal.negocios as { nombre?: string })?.nombre || sucursal.nombre;
       }
-      if (!sucursalesIds.includes(sucursal.id)) {
-        sucursalesIds = [sucursal.id, ...sucursalesIds];
-      }
-      nombreNegocio =
-        (sucursal.negocios as { nombre?: string })?.nombre || sucursal.nombre;
+    } catch {
+      // Si falla, continuar con null
     }
-  } catch {
-    // Si falla, continuar con null
   }
 
   // 3. Catálogos base: siempre (servicios y profesionales de la sucursal activa)

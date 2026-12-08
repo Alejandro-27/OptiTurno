@@ -399,7 +399,7 @@ export const usuariosService = {
 
     let query = supabase
       .from("usuarios")
-      .select("id, nombre, email, telefono, rol, sucursal_id, creado_en", {
+      .select("id, nombre, email, telefono, rol, sucursal_id", {
         count: "exact",
       })
       .order("nombre", { ascending: true });
