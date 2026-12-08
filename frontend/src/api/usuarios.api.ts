@@ -59,3 +59,12 @@ export const editarUsuario = async (
   );
   return data;
 };
+
+// Google OAuth: sincroniza el access_token de Supabase con el backend
+// y devuelve la sesión de OptiTurno (token + perfil).
+export const googleLogin = async (accessToken: string): Promise<SesionDTO> => {
+  const { data } = await apiClient.post<SesionDTO>("/usuarios/google", {
+    access_token: accessToken,
+  });
+  return data;
+};

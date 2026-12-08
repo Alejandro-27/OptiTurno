@@ -10,7 +10,9 @@ import {
   registrarUsuario,
   obtenerPerfil as obtenerPerfilApi,
   actualizarPerfil as actualizarPerfilApi,
+  googleLogin,
 } from "../../api/usuarios.api";
+import { supabase } from "../../config/supabase";
 import { agregarUsuarioMock } from "./usuarios";
 
 export interface RegistrarCuentaInput {
@@ -36,6 +38,10 @@ export interface AuthRepositorio {
     nombre?: string;
     telefono?: string;
   }): Promise<UsuarioSesionDTO>;
+  // Inicia el flujo de OAuth con Google (redirige al proveedor).
+  googleOAuth(): Promise<void>;
+  // Sincroniza un access_token de Supabase (Google OAuth) con el backend.
+  sincronizarGoogle(accessToken: string): Promise<SesionDTO>;
 }
 
 const USUARIO_ADMIN = {
@@ -195,6 +201,61 @@ export const authRepositorioMock: AuthRepositorio = {
     setSesionPersistida({ ...sesion, usuario: perfil });
     return perfil;
   },
+  async googleOAuth() {
+    // En modo prueba no hay redirect real de Google. Simula un login de Google
+    // creando una cuenta de prueba si no existe.
+    const email = "usuario.google@optiturno.com";
+    const nombre = "Usuario Google";
+    const existente = cuentasRegistradas.find((c) => c.email === email);
+    if (!existente) {
+      const id = `usr-${Math.random().toString(36).slice(2, 10)}`;
+      cuentasRegistradas.push({
+        email,
+        password: "google-oauth",
+        id,
+        nombre,
+        telefono: null,
+        rol: "cliente",
+      });
+      agregarUsuarioMock({
+        id,
+        nombre,
+        email,
+        rol: "cliente",
+        telefono: null,
+      });
+    }
+    const cuenta = cuentasRegistradas.find((c) => c.email === email)!;
+    const sesion: SesionDTO = {
+      token: `TOKEN_SIMULADO_GOOGLE_${cuenta.id}`,
+      usuario: {
+        id: cuenta.id,
+        email: cuenta.email,
+        nombre: cuenta.nombre,
+        rol: cuenta.rol,
+      },
+    };
+    setSesionPersistida(sesion);
+  },
+  async sincronizarGoogle(_accessToken) {
+    // Modo prueba: simula la sincronización devolviendo una sesión de Google.
+    const email = "usuario.google@optiturno.com";
+    const cuenta = cuentasRegistradas.find((c) => c.email === email);
+    if (!cuenta) {
+      throw new Error("No se encontró la cuenta de Google.");
+    }
+    const sesion: SesionDTO = {
+      token: `TOKEN_SIMULADO_GOOGLE_${cuenta.id}`,
+      usuario: {
+        id: cuenta.id,
+        email: cuenta.email,
+        nombre: cuenta.nombre,
+        rol: cuenta.rol,
+      },
+    };
+    setSesionPersistida(sesion);
+    return sesion;
+  },
 };
 
 export const authRepositorioApi: AuthRepositorio = {
@@ -233,5 +294,21 @@ export const authRepositorioApi: AuthRepositorio = {
   },
   async actualizarPerfil(datos) {
     return actualizarPerfilApi(datos);
+  },
+  async googleOAuth() {
+    if (!supabase) {
+      throw new Error("Supabase no está configurado en el frontend.");
+    }
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}`,
+      },
+    });
+  },
+  async sincronizarGoogle(accessToken) {
+    const sesion = await googleLogin(accessToken);
+    setSesionPersistida(sesion);
+    return sesion;
   },
 };

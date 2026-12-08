@@ -25,6 +25,7 @@ import type {
 } from "../data/repos/profesionales";
 import type { RegistrarCuentaInput } from "../data/repos/auth";
 import { repositorios } from "../data/index";
+import { supabase } from "../config/supabase";
 
 export interface AppState {
   inicializado: boolean;
@@ -148,6 +149,23 @@ export async function iniciarApp(): Promise<void> {
     return;
   }
   setEstado((e) => ({ ...e, cargando: true, listo: false }));
+
+  // Si no hay sesión de OptiTurno persistida pero hay una sesión de Supabase
+  // (después de un redirect de Google OAuth), sincronizarla con el backend.
+  const sesionOptiTurno = await repositorios.auth.recuperarSesion();
+  if (!sesionOptiTurno && supabase) {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (session?.access_token) {
+      try {
+        await repositorios.auth.sincronizarGoogle(session.access_token);
+      } catch {
+        // Si falla la sincronización, limpiar la sesión de Supabase.
+        await supabase.auth.signOut().catch(() => undefined);
+      }
+    }
+  }
 
   // 1. Restaurar la sesión persistida (regla #1: siempre vía el repo de auth/session.ts)
   const sesion = await repositorios.auth.recuperarSesion();
@@ -414,6 +432,19 @@ export async function registrar(
     await refrescarDatosAdmin().catch(() => undefined);
   }
   return sesion;
+}
+
+export async function googleOAuth(): Promise<void> {
+  await repositorios.auth.googleOAuth();
+  // signInWithOAuth redirige al navegador. Si no redirige (modo prueba),
+  // la sesión ya se configuró en el repo; leerla y setearla.
+  const sesion = await repositorios.auth.recuperarSesion();
+  if (sesion) {
+    setEstado((e) => ({ ...e, sesion }));
+    if (sesion.usuario.rol !== "cliente") {
+      await refrescarDatosAdmin().catch(() => undefined);
+    }
+  }
 }
 
 export async function logout(): Promise<void> {

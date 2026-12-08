@@ -11,8 +11,9 @@ import {
   UserPlus,
   LogIn,
   Store,
+  Globe,
 } from "lucide-react";
-import { login, registrar } from "../store";
+import { login, registrar, googleOAuth } from "../store";
 import type { SesionDTO } from "../api/dto";
 
 interface AccessAuthProps {
@@ -43,6 +44,7 @@ export default function AccessAuth({
   const [solicitarComercio, setSolicitarComercio] = useState(false);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
 
   const cambiarModo = (nuevoModo: "login" | "registro") => {
@@ -86,6 +88,22 @@ export default function AccessAuth({
       );
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    setErrorText(null);
+    setIsGoogleLoading(true);
+    try {
+      await googleOAuth();
+      // signInWithOAuth redirige; si por algún motivo no redirige (modo prueba),
+      // la sesión ya se configuró en el repo.
+    } catch (err) {
+      setErrorText(
+        err instanceof Error ? err.message : "Error al iniciar con Google.",
+      );
+    } finally {
+      setIsGoogleLoading(false);
     }
   };
 
@@ -352,6 +370,25 @@ export default function AccessAuth({
                 : "Crear Cuenta de Cliente"}
           </button>
         </form>
+
+        {/* Divider + Google OAuth */}
+        <div className="relative">
+          <div className="flex items-center text-[10px] text-slate-500 dark:text-slate-400 font-semibold mb-4">
+            <span className="flex-grow border-t border-border-subtle dark:border-slate-800/60"></span>
+            <span className="mx-2">o continuar con</span>
+            <span className="flex-grow border-t border-border-subtle dark:border-slate-800/60"></span>
+          </div>
+          <button
+            onClick={handleGoogleLogin}
+            disabled={isGoogleLoading}
+            className="w-full flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border border-border-subtle dark:border-slate-800 rounded-lg py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Globe size={14} />
+            {isGoogleLoading
+              ? "Conectando con Google…"
+              : "Continuar con Google"}
+          </button>
+        </div>
       </div>
     </div>
   );

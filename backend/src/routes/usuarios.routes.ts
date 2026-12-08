@@ -45,6 +45,16 @@ export default async function usuariosRoutes(fastify: FastifyInstance) {
     usuariosController.listarUsuarios,
   );
 
+  // Google OAuth: sincroniza el usuario de Supabase Auth con public.usuarios
+  // y devuelve el token + perfil para el frontend. Público (no requiere JWT previo).
+  fastify.post(
+    "/google",
+    {
+      config: { rateLimit: { max: 10, timeWindow: "10 minutes" } },
+    },
+    usuariosController.googleLogin,
+  );
+
   // Edita correo (único) y/o rol de un usuario (solo superadmin)
   fastify.patch(
     "/:id",
