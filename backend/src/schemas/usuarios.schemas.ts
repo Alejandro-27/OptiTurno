@@ -82,7 +82,7 @@ export const crearUsuarioAdminSchema = z.object({
   password: z
     .string()
     .min(6, "La contraseña debe tener al menos 6 caracteres."),
-  sucursal_id: z.string().uuid().optional(),
+  sucursal_id: z.union([z.string().uuid(), z.null()]).optional(),
   imagen_perfil: z.union([z.string().url(), z.null()]).optional(),
 });
 

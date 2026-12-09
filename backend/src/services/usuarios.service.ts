@@ -442,7 +442,7 @@ export const usuariosService = {
     telefono?: string;
     rol: Rol;
     password: string;
-    sucursal_id?: string;
+    sucursal_id?: string | null;
     imagen_perfil?: string | null;
   }) {
     // Verificar unicidad de email
