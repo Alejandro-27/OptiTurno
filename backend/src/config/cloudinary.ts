@@ -3,9 +3,11 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-export const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME || "";
-export const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY || "";
-export const CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET || "";
+export const CLOUDINARY_CLOUD_NAME =
+  process.env.CLOUDINARY_CLOUD_NAME?.trim() || "";
+export const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY?.trim() || "";
+export const CLOUDINARY_API_SECRET =
+  process.env.CLOUDINARY_API_SECRET?.trim() || "";
 
 // Carpetas organizadas por tipo de recurso
 export const CLOUDINARY_FOLDERS = {
@@ -38,19 +40,21 @@ export const ALLOWED_IMAGE_TYPES = [
 export function generarFirmaSubida(folder: CarpetaCloudinary) {
   const timestamp = Math.floor(Date.now() / 1000);
 
+  // Cloudinary espera los parámetros ordenados alfabéticamente en formato
+  // key=value&key2=value2, concatenados directamente con el API_SECRET
+  // (sin "=" entre el último valor y el secret).
   const paramsToSign = {
     folder,
     timestamp,
   };
 
-  // Ordenar alfabéticamente las claves y construir string para firmar
   const sortedKeys = Object.keys(paramsToSign).sort();
-  const stringToSign = sortedKeys
+  const stringToSign = `${sortedKeys
     .map((key) => `${key}=${paramsToSign[key as keyof typeof paramsToSign]}`)
-    .join("&");
+    .join("&")}${CLOUDINARY_API_SECRET}`;
 
   const signature = crypto
-    .createHmac("sha1", CLOUDINARY_API_SECRET)
+    .createHash("sha1")
     .update(stringToSign)
     .digest("hex");
 
