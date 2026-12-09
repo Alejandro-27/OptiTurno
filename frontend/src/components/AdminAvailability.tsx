@@ -83,6 +83,33 @@ export default function AdminAvailability() {
     }
   };
 
+  const getCardClass = (enabled: boolean): string => {
+    const base =
+      "p-4 md:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 transition-colors";
+    if (enabled) {
+      return `${base} bg-transparent dark:bg-slate-950/20`;
+    }
+    return `${base} bg-slate-100 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/30`;
+  };
+
+  const getStatusClass = (enabled: boolean): string => {
+    if (enabled) {
+      return "text-emerald-600 dark:text-emerald-400";
+    }
+    return "text-rose-600 dark:text-rose-400";
+  };
+
+  const getInputClass = (): string => {
+    return "w-full bg-surface border border-border-subtle rounded-xl py-2.5 px-3 pl-8 text-base sm:text-sm font-mono font-semibold tabular-nums text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 min-h-[44px] transition-colors";
+  };
+
+  const getToggleClass = (enabled: boolean): string => {
+    if (enabled) {
+      return "text-emerald-500 cursor-pointer";
+    }
+    return "text-slate-500 dark:text-slate-600 cursor-pointer";
+  };
+
   return (
     <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 flex flex-col relative pb-12 transition-colors duration-200">
       {/* Header card with alert block */}
@@ -114,7 +141,7 @@ export default function AdminAvailability() {
 
       {/* Working Matrix */}
       <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-xl transition-colors duration-200">
-        <div className="p-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+        <div className="p-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
           <span className="text-xs uppercase tracking-wider font-bold text-slate-700 dark:text-slate-300">
             Horarios Operacionales por Día
           </span>
@@ -124,115 +151,124 @@ export default function AdminAvailability() {
         </div>
 
         <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
-          {schedule.map((slot) => (
-            <div
-              key={slot.day}
-              className={`p-4 md:p-6 grid grid-cols-1 md:grid-cols-12 gap-4 items-center transition-colors ${
-                slot.enabled
-                  ? "bg-transparent dark:bg-slate-950/20"
-                  : "bg-slate-50/70 dark:bg-slate-950/60 opacity-60"
-              }`}
-            >
-              {/* Day info name & status check */}
-              <div className="md:col-span-3 flex items-center justify-between pointer-events-auto md:justify-start gap-3">
-                <button
-                  onClick={() => handleToggleDay(slot.day)}
-                  className="flex items-center"
+          {schedule.map((slot) => {
+            const enabled = slot.enabled;
+            const cardClass = getCardClass(enabled);
+            const statusClass = getStatusClass(enabled);
+            const toggleClass = getToggleClass(enabled);
+            const opacity = enabled ? "" : "opacity-50";
+
+            return (
+              <div key={slot.day} className={cardClass}>
+                {/* Day info name & status check */}
+                <div className="flex items-center justify-between pointer-events-auto w-full gap-3 md:justify-start">
+                  <button
+                    onClick={() => handleToggleDay(slot.day)}
+                    className={`flex items-center flex-shrink-0 ${toggleClass}`}
+                  >
+                    {enabled ? (
+                      <ToggleRight size={24} />
+                    ) : (
+                      <ToggleLeft size={24} />
+                    )}
+                  </button>
+                  <div className="flex-shrink-0">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                      {slot.day}
+                    </h4>
+                    <p
+                      className={`text-[10px] font-semibold uppercase tracking-wider ${statusClass}`}
+                    >
+                      {enabled ? "Abierto" : "No Laborable"}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Work shift bounds */}
+                <div
+                  className={`mt-4 md:mt-0 w-full md:w-auto flex flex-col md:flex-row items-center gap-2 md:items-center select-none ${opacity}`}
                 >
-                  {slot.enabled ? (
-                    <ToggleRight
-                      size={24}
-                      className="text-emerald-500 cursor-pointer"
-                    />
-                  ) : (
-                    <ToggleLeft
-                      size={24}
-                      className="text-slate-400 dark:text-slate-500 cursor-pointer"
-                    />
-                  )}
-                </button>
-                <div>
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-slate-50">
-                    {slot.day}
-                  </h4>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase">
-                    {slot.enabled ? "Abierto" : "No Laborable"}
-                  </p>
+                  <span className="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 flex-shrink-0 w-8">
+                    Turno:
+                  </span>
+                  <div className="flex items-center gap-1.5 flex-1 select-none">
+                    <div className="relative flex-1">
+                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 dark:text-slate-600 pointer-events-none">
+                        <Sun size={12} />
+                      </span>
+                      <input
+                        type="text"
+                        disabled={!enabled}
+                        value={slot.openTime}
+                        onChange={(e) =>
+                          handleValueChange(
+                            slot.day,
+                            "openTime",
+                            e.target.value,
+                          )
+                        }
+                        className={getInputClass()}
+                      />
+                    </div>
+                    <span className="text-xs text-slate-400 dark:text-slate-600 font-bold">
+                      -
+                    </span>
+                    <div className="relative flex-1">
+                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 dark:text-slate-600 pointer-events-none">
+                        <Moon size={12} />
+                      </span>
+                      <input
+                        type="text"
+                        disabled={!enabled}
+                        value={slot.closeTime}
+                        onChange={(e) =>
+                          handleValueChange(
+                            slot.day,
+                            "closeTime",
+                            e.target.value,
+                          )
+                        }
+                        className={getInputClass()}
+                      />
+                    </div>
+                  </div>
                 </div>
-              </div>
 
-              {/* Work shift bounds */}
-              <div className="md:col-span-4 flex items-center gap-2">
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider w-8">
-                  Turno:
-                </span>
-                <div className="flex items-center gap-1.5 flex-1 select-none">
-                  <div className="relative flex-1">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-text-muted pointer-events-none">
-                      <Sun size={12} />
+                {/* Rest shift bounds */}
+                <div
+                  className={`mt-4 md:mt-0 w-full md:w-auto flex flex-col md:flex-row items-center gap-2 md:items-center select-none ${opacity}`}
+                >
+                  <span className="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 flex-shrink-0 w-12 flex items-center gap-0.5">
+                    <Coffee size={10} className="text-amber-500" />
+                    Almuerzo:
+                  </span>
+                  <div className="flex items-center gap-1.5 flex-1">
+                    <input
+                      type="text"
+                      disabled={!enabled}
+                      value={slot.restStart}
+                      onChange={(e) =>
+                        handleValueChange(slot.day, "restStart", e.target.value)
+                      }
+                      className={getInputClass()}
+                    />
+                    <span className="text-xs text-slate-400 dark:text-slate-600 font-bold">
+                      -
                     </span>
                     <input
                       type="text"
-                      disabled={!slot.enabled}
-                      value={slot.openTime}
+                      disabled={!enabled}
+                      value={slot.restEnd}
                       onChange={(e) =>
-                        handleValueChange(slot.day, "openTime", e.target.value)
+                        handleValueChange(slot.day, "restEnd", e.target.value)
                       }
-                      className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 pl-8 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50 transition-colors"
-                    />
-                  </div>
-                  <span className="text-xs text-slate-400 dark:text-slate-500 font-bold">
-                    -
-                  </span>
-                  <div className="relative flex-1">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-text-muted pointer-events-none">
-                      <Moon size={12} />
-                    </span>
-                    <input
-                      type="text"
-                      disabled={!slot.enabled}
-                      value={slot.closeTime}
-                      onChange={(e) =>
-                        handleValueChange(slot.day, "closeTime", e.target.value)
-                      }
-                      className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 pl-8 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-50 transition-colors"
+                      className={getInputClass()}
                     />
                   </div>
                 </div>
               </div>
-
-              {/* Rest shift bounds */}
-              <div className="md:col-span-5 flex items-center gap-2">
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider w-12 flex items-center gap-0.5">
-                  <Coffee size={10} className="text-amber-500" />
-                  Almuerzo:
-                </span>
-                <div className="flex items-center gap-1.5 flex-1">
-                  <input
-                    type="text"
-                    disabled={!slot.enabled}
-                    value={slot.restStart}
-                    onChange={(e) =>
-                      handleValueChange(slot.day, "restStart", e.target.value)
-                    }
-                    className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-indigo-500 disabled:opacity-50 text-center transition-colors"
-                  />
-                  <span className="text-xs text-slate-400 dark:text-slate-500 font-bold">
-                    -
-                  </span>
-                  <input
-                    type="text"
-                    disabled={!slot.enabled}
-                    value={slot.restEnd}
-                    onChange={(e) =>
-                      handleValueChange(slot.day, "restEnd", e.target.value)
-                    }
-                    className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-indigo-500 disabled:opacity-50 text-center transition-colors"
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -241,7 +277,7 @@ export default function AdminAvailability() {
         <button
           onClick={handleSave}
           disabled={isLoading}
-          className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-6 py-3 font-semibold text-xs uppercase tracking-wider transition-all disabled:opacity-50 shadow-lg shadow-indigo-600/15 active:scale-95 w-full md:w-auto"
+          className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-6 py-3 font-semibold text-xs uppercase tracking-wider transition-all disabled:opacity-50 shadow-lg shadow-indigo-600/15 active:scale-[0.98] w-full md:w-auto"
         >
           {isLoading ? (
             <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
