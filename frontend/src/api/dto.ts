@@ -80,6 +80,7 @@ export interface ServicioDTO {
   duracion_minutos: number;
   estado?: EstadoServicio;
   sucursal_id?: string;
+  imagenes?: string[];
 }
 
 export interface ProfesionalDTO {
@@ -210,6 +211,7 @@ export interface UsuarioSesionDTO {
   rol: Rol;
   telefono?: string | null;
   sucursal_id?: string | null;
+  imagen_perfil?: string | null;
 }
 
 // Usuario para el panel de gestión (superadmin)
@@ -220,6 +222,7 @@ export interface UsuarioAdminDTO {
   rol: Rol;
   telefono?: string | null;
   sucursal_id?: string | null;
+  imagen_perfil?: string | null;
 }
 
 export interface EditarUsuarioInputDTO {
@@ -235,6 +238,7 @@ export interface CrearUsuarioAdminInputDTO {
   rol: Rol;
   password: string;
   sucursal_id?: string | null;
+  imagen_perfil?: string | null;
 }
 
 // Respuesta paginada de listado de usuarios (solo superadmin)
@@ -253,6 +257,7 @@ export interface ActualizarUsuarioAdminInputDTO {
   telefono?: string;
   rol?: Rol;
   sucursal_id?: string | null;
+  imagen_perfil?: string | null;
 }
 
 export interface SesionDTO {
@@ -316,6 +321,7 @@ export interface MiNegocioDTO {
   slug: string;
   categoria: string | null;
   admin_usuario_id: string;
+  logo_url?: string | null;
   sucursales: Array<{
     id: string;
     nombre: string;
@@ -342,6 +348,7 @@ export interface NegocioAdminDTO {
   categoria: string | null;
   activo: boolean;
   admin_usuario_id: string | null;
+  logo_url?: string | null;
   sucursales: SucursalAdminDTO[];
 }
 
@@ -361,6 +368,7 @@ export interface NegocioPublicoDTO {
   slug: string;
   categoria: string | null;
   activo: boolean;
+  logo_url?: string | null;
   sucursales: SucursalPublicaDTO[];
 }
 

@@ -27,6 +27,7 @@ export const crearNegocioSchema = z
       .optional(),
     responsable_telefono: z.string().trim().optional(),
     responsable_password: z.string().min(6).optional(),
+    logo_url: z.string().url().optional().nullable(),
   })
   .refine(
     (d) => {
@@ -61,6 +62,7 @@ export const actualizarNegocioSchema = z
     nombre: z.string().trim().min(2).optional(),
     slug: z.string().trim().min(2).optional(),
     categoria: z.string().trim().min(1).optional(),
+    logo_url: z.string().url().optional().nullable(),
   })
   .refine(
     (d) =>
@@ -104,6 +106,10 @@ export const crearServicioSchema = z.object({
   precio: z.number().positive(),
   duracion_minutos: z.number().int().positive(),
   estado: z.enum(["Activo", "Pausado"]).optional(),
+  imagenes: z
+    .array(z.string().url())
+    .max(3, "Máximo 3 imágenes por servicio")
+    .optional(),
 });
 
 export const actualizarServicioSchema = crearServicioSchema.partial();

@@ -73,7 +73,7 @@ export const editarUsuarioSchema = z
     message: "No hay cambios para aplicar.",
   });
 
-// Crear usuario (solo superadmin)
+// Crear usuario (solo superadmin) — incluye imagen_perfil opcional.
 export const crearUsuarioAdminSchema = z.object({
   nombre: z.string().trim().min(2, "El nombre es obligatorio."),
   email: emailObligatorio,
@@ -83,6 +83,7 @@ export const crearUsuarioAdminSchema = z.object({
     .string()
     .min(6, "La contraseña debe tener al menos 6 caracteres."),
   sucursal_id: z.string().uuid().optional(),
+  imagen_perfil: z.string().url().optional().nullable(),
 });
 
 // Listar usuarios con paginación y filtros (solo superadmin)
@@ -132,4 +133,5 @@ export const actualizarUsuarioAdminSchema = z.object({
     .union([z.string().uuid(), z.null()])
     .optional()
     .transform((v) => v ?? null),
+  imagen_perfil: z.string().url().optional().nullable(),
 });

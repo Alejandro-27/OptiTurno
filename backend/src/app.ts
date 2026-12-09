@@ -7,6 +7,7 @@ import { supabase } from "./config/database";
 import { turnosRouter } from "./routes/turnos.routes.js";
 import { iniciarKeepAlive } from "./services/keepAlive";
 import { negociosRoutes } from "./routes/negocios.routes.js";
+import cloudinaryRoutes from "./routes/cloudinary.routes";
 import profesionalesRoutes from "./routes/profesionales.routes";
 import usuariosRoutes from "./routes/usuarios.routes";
 import { actividadRoutes } from "./routes/actividad.routes";
@@ -84,6 +85,9 @@ const start = async () => {
     // Onboarding: crear negocio y consultar estado
     await fastify.register(onboardingRoutes, { prefix: "/api/onboarding" });
     await fastify.register(recordatoriosPlugin);
+
+    // Cloudinary: firma de subida de imágenes (autenticado)
+    await fastify.register(cloudinaryRoutes, { prefix: "/api/cloudinary" });
 
     // Health Check global — responde rápido y verifica conectividad con Supabase.
     fastify.get("/api/ping", async () => {

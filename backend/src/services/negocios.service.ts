@@ -29,7 +29,7 @@ export const obtenerServiciosPorSucursalService = async (sucursalId: string) =>
     const { data, error } = await supabase
       .from("servicios")
       .select(
-        "id, nombre, descripcion, precio, duracion_minutos, sucursal_id, estado",
+        "id, nombre, descripcion, precio, duracion_minutos, sucursal_id, estado, imagenes",
       )
       .eq("sucursal_id", sucursalId);
 
@@ -350,6 +350,7 @@ export const actualizarServicioService = async (
     precio?: number;
     duracion_minutos?: number;
     estado?: string;
+    imagenes?: string[];
   },
 ) => {
   if (Object.keys(campos).length === 0) {
@@ -361,7 +362,7 @@ export const actualizarServicioService = async (
     .update(campos)
     .eq("id", servicioId)
     .select(
-      "id, nombre, descripcion, precio, duracion_minutos, sucursal_id, estado",
+      "id, nombre, descripcion, precio, duracion_minutos, sucursal_id, estado, imagenes",
     )
     .maybeSingle();
 
@@ -418,7 +419,7 @@ export const listarNegociosAdminService = async (
     let query = supabase
       .from("negocios")
       .select(
-        "id, nombre, slug, categoria, activo, admin_usuario_id, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
+        "id, nombre, slug, categoria, activo, admin_usuario_id, logo_url, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
         { count: "exact" },
       )
       .order("nombre", { ascending: true });
@@ -458,7 +459,7 @@ export const listarNegociosPublicoService = async (
     let query = supabase
       .from("negocios")
       .select(
-        "id, nombre, slug, categoria, activo, admin_usuario_id, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
+        "id, nombre, slug, categoria, activo, admin_usuario_id, logo_url, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
         { count: "exact" },
       )
       .eq("activo", true)
@@ -510,7 +511,7 @@ export const obtenerNegocioPorIdService = async (
   const { data, error } = await supabase
     .from("negocios")
     .select(
-      "id, nombre, slug, categoria, activo, admin_usuario_id, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
+      "id, nombre, slug, categoria, activo, admin_usuario_id, logo_url, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
     )
     .eq("id", negocioId)
     .maybeSingle();
@@ -559,7 +560,7 @@ export const cambiarEstadoNegocioService = async (
     .update({ activo, updated_at: new Date().toISOString() })
     .eq("id", negocioId)
     .select(
-      "id, nombre, slug, categoria, activo, admin_usuario_id, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
+      "id, nombre, slug, categoria, activo, admin_usuario_id, logo_url, sucursales(id, negocio_id, nombre, direccion, telefono, activo)",
     )
     .single();
 
@@ -587,6 +588,7 @@ export const actualizarNegocioService = async (
     nombre?: string;
     slug?: string;
     categoria?: string;
+    logo_url?: string | null;
   },
 ) => {
   if (Object.keys(campos).length === 0) {
@@ -598,7 +600,7 @@ export const actualizarNegocioService = async (
     .update(campos)
     .eq("id", negocioId)
     .select(
-      "id, nombre, slug, categoria, admin_usuario_id, activo, created_at, updated_at",
+      "id, nombre, slug, categoria, activo, admin_usuario_id, logo_url, created_at, updated_at",
     )
     .maybeSingle();
 
@@ -751,6 +753,7 @@ export const crearNegocioConResponsableService = async (datos: {
   responsable_email?: string;
   responsable_telefono?: string;
   responsable_password?: string;
+  logo_url?: string | null;
 }) => {
   let responsableId = datos.admin_usuario_id;
 
@@ -848,6 +851,7 @@ export const crearNegocioConResponsableService = async (datos: {
         slug: datos.slug,
         categoria: datos.categoria || null,
         admin_usuario_id: responsableId,
+        logo_url: datos.logo_url || null,
       },
     ])
     .select()

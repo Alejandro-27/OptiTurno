@@ -17,6 +17,10 @@ import {
   actualizarUsuarioAdmin,
   listarUsuariosAdmin,
 } from "../api/negocios.api";
+import {
+  obtenerFirmaSubida,
+  subirImagenCloudinary,
+} from "../api/cloudinary.api";
 import type {
   CrearUsuarioAdminInputDTO,
   ActualizarUsuarioAdminInputDTO,
@@ -100,6 +104,8 @@ export default function AdminUsuarios() {
   const [usuarioEliminar, setUsuarioEliminar] =
     useState<UsuarioAdminDTO | null>(null);
   const [eliminando, setEliminando] = useState<string | null>(null);
+  const [imagenPerfil, setImagenPerfil] = useState<File | null>(null);
+  const [imagenPerfilSubiendo, setImagenPerfilSubiendo] = useState(false);
 
   const cargarUsuarios = useCallback(async () => {
     setCargando(true);
@@ -148,6 +154,7 @@ export default function AdminUsuarios() {
     setRol("cliente");
     setPassword("");
     setSucursal_id(null);
+    setImagenPerfil(null);
     setModalAbierto(true);
   };
 
@@ -160,6 +167,7 @@ export default function AdminUsuarios() {
     setRol(u.rol);
     setPassword("");
     setSucursal_id(u.sucursal_id);
+    setImagenPerfil(null);
     setModalAbierto(true);
   };
 
@@ -179,6 +187,14 @@ export default function AdminUsuarios() {
       const telefonoLimpio = telefono.trim() || undefined;
       const sucursalLimpio = sucursal_id || null;
 
+      // Subir imagen de perfil si hay una seleccionada
+      let imagenPerfilUrl: string | undefined;
+      if (imagenPerfil) {
+        setImagenPerfilSubiendo(true);
+        const firma = await obtenerFirmaSubida("optiturno/avatares");
+        imagenPerfilUrl = await subirImagenCloudinary(imagenPerfil, firma);
+      }
+
       if (esEdicion && usuarioEditando) {
         const inputActualizar: ActualizarUsuarioAdminInputDTO = {
           nombre: nombre.trim(),
@@ -186,11 +202,10 @@ export default function AdminUsuarios() {
           telefono: telefonoLimpio,
           rol,
           sucursal_id: sucursalLimpio,
+          imagen_perfil: imagenPerfilUrl ?? null,
         };
         await actualizarUsuarioAdmin(usuarioEditando.id, inputActualizar);
         mostrarToast("Usuario actualizado correctamente.", "exito");
-        setModalAbierto(false);
-        cargarUsuarios();
       } else {
         const input: CrearUsuarioAdminInputDTO = {
           nombre: nombre.trim(),
@@ -199,12 +214,13 @@ export default function AdminUsuarios() {
           rol,
           password,
           sucursal_id: sucursalLimpio,
+          imagen_perfil: imagenPerfilUrl ?? null,
         };
         await crearUsuarioAdmin(input);
         mostrarToast("Usuario creado correctamente.", "exito");
-        setModalAbierto(false);
-        cargarUsuarios();
       }
+      setModalAbierto(false);
+      cargarUsuarios();
     } catch (err) {
       const mensaje = esErrorInline(err)
         ? mensajeDeError(err, "No se pudo guardar el usuario.")
@@ -215,6 +231,7 @@ export default function AdminUsuarios() {
       }
     } finally {
       setGuardando(false);
+      setImagenPerfilSubiendo(false);
     }
   };
 
@@ -340,12 +357,24 @@ export default function AdminUsuarios() {
                 className="p-4 hover:bg-slate-50/80 dark:hover:bg-slate-900/10 transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-900 flex items-center justify-center text-[10px] font-bold text-slate-600 dark:text-slate-400">
-                    {u.nombre
-                      .split(" ")
-                      .map((w) => w[0])
-                      .join("")
-                      .toUpperCase()}
+                  <div className="w-9 h-9 rounded-full bg-indigo-50 dark:bg-indigo-500/15 flex items-center justify-center">
+                    {u.imagen_perfil ? (
+                      <img
+                        src={u.imagen_perfil}
+                        alt={u.nombre}
+                        className="w-full h-full object-cover rounded-full"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+                        {u.nombre
+                          .split(" ")
+                          .map((w) => w[0])
+                          .join("")
+                          .toUpperCase()}
+                      </span>
+                    )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-text-primary dark:text-slate-100 truncate">
@@ -438,12 +467,24 @@ export default function AdminUsuarios() {
                   >
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-900 flex items-center justify-center text-[10px] font-bold text-slate-600 dark:text-slate-400">
-                          {u.nombre
-                            .split(" ")
-                            .map((w) => w[0])
-                            .join("")
-                            .toUpperCase()}
+                        <div className="w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-500/15 flex items-center justify-center">
+                          {u.imagen_perfil ? (
+                            <img
+                              src={u.imagen_perfil}
+                              alt={u.nombre}
+                              className="w-full h-full object-cover rounded-full"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ) : (
+                            <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">
+                              {u.nombre
+                                .split(" ")
+                                .map((w) => w[0])
+                                .join("")
+                                .toUpperCase()}
+                            </span>
+                          )}
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-text-primary dark:text-slate-100 truncate">
@@ -648,6 +689,58 @@ export default function AdminUsuarios() {
                     placeholder="ID de sucursal"
                     className={INPUT_CLS}
                   />
+                </Campo>
+
+                <Campo label="Foto de perfil">
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        if (
+                          ![
+                            "image/jpeg",
+                            "image/jpg",
+                            "image/png",
+                            "image/webp",
+                          ].includes(file.type)
+                        ) {
+                          setError(
+                            "Tipo de archivo no válido. Usa JPG, PNG o WEBP.",
+                          );
+                          return;
+                        }
+                        if (file.size > 5 * 1024 * 1024) {
+                          setError("Archivo demasiado grande. Máximo 5 MB.");
+                          return;
+                        }
+                        setImagenPerfil(file);
+                        setError(null);
+                      }
+                    }}
+                    className="block w-full text-sm text-text-muted file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-900/20 dark:file:text-indigo-400 hover:file:bg-indigo-100 dark:hover:file:bg-indigo-900/40"
+                  />
+                  {imagenPerfil && (
+                    <div className="mt-2 flex items-center gap-2">
+                      <img
+                        src={URL.createObjectURL(imagenPerfil)}
+                        alt="Vista previa"
+                        className="w-12 h-12 rounded-full object-cover"
+                      />
+                      <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">
+                        Imagen seleccionada
+                      </span>
+                    </div>
+                  )}
+                  {imagenPerfilSubiendo && (
+                    <div className="mt-2 flex items-center gap-2">
+                      <span className="w-3 h-3 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent"></span>
+                      <span className="text-[10px] text-indigo-600 dark:text-indigo-400">
+                        Subiendo imagen...
+                      </span>
+                    </div>
+                  )}
                 </Campo>
 
                 <div className="mt-2 pt-4 border-t border-border-subtle dark:border-slate-800/80 flex flex-col sm:flex-row gap-3">
