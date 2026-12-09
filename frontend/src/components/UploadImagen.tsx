@@ -8,6 +8,38 @@ import {
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
+// Magic bytes (cabecera binaria) para validar archivos de imagen reales
+/** Valida los magic bytes (cabecera binaria) de un archivo de imagen para prevenir subida de archivos maliciosos */
+async function validarMagicBytes(archivo: File): Promise<boolean> {
+  const cabecera = archivo.slice(0, 12);
+  const bytes = await cabecera.arrayBuffer();
+  const arr = new Uint8Array(bytes);
+
+  switch (archivo.type) {
+    case "image/jpeg":
+    case "image/jpg":
+      return arr[0] === 0xff && arr[1] === 0xd8 && arr[2] === 0xff;
+    case "image/png":
+      return (
+        arr[0] === 0x89 && arr[1] === 0x50 && arr[2] === 0x4e && arr[3] === 0x47
+      );
+    case "image/webp":
+      // WEBP: RIFF + WEBP en el offset 8
+      return (
+        arr[0] === 0x52 &&
+        arr[1] === 0x49 &&
+        arr[2] === 0x46 &&
+        arr[3] === 0x46 &&
+        arr[8] === 0x57 &&
+        arr[9] === 0x45 &&
+        arr[10] === 0x42 &&
+        arr[11] === 0x50
+      );
+    default:
+      return false;
+  }
+}
+
 interface ImagenItem {
   url: string;
   archivo?: File;
@@ -51,10 +83,12 @@ export function UploadImagen({
   );
 
   const manejarSeleccionArchivos = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
       const nuevosArchivos = Array.from(e.target.files || []);
       setError(null);
 
+      // Validar tipo, tamaño y magic bytes de todos los archivos antes de aceptar
+      const archivosValidos: File[] = [];
       for (const archivo of nuevosArchivos) {
         if (!ALLOWED_TYPES.includes(archivo.type)) {
           setError(
@@ -66,7 +100,20 @@ export function UploadImagen({
           setError(`Archivo demasiado grande: ${archivo.name}. Máximo 5 MB.`);
           return;
         }
+        archivosValidos.push(archivo);
       }
+
+      // Validar magic bytes de todos los archivos seleccionados
+      const resultadosValidacion = await Promise.all(
+        archivosValidos.map((a) => validarMagicBytes(a)),
+      );
+      const invalido = archivosValidos.find((_, i) => !resultadosValidacion[i]);
+      if (invalido) {
+        setError(`Archivo no es una imagen válida: ${invalido.name}.`);
+        return;
+      }
+
+      setArchivos((prev) => [...prev, ...archivosValidos]);
 
       const totalImagenes =
         imagenesExistentes.length + archivos.length + nuevosArchivos.length;

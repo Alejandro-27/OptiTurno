@@ -513,10 +513,11 @@ export async function reagendarTurnoCliente(
   return nuevoTurno;
 }
 
-// Actualización del perfil propio (nombre/teléfono)
+// Actualización del perfil propio (nombre/teléfono/foto)
 export async function actualizarPerfil(datos: {
   nombre?: string;
   telefono?: string;
+  imagen_perfil?: string | null;
 }): Promise<UsuarioSesionDTO> {
   const perfil = await repositorios.auth.actualizarPerfil(datos);
   setEstado((e) =>

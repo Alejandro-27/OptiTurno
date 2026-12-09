@@ -177,7 +177,7 @@ export const usuariosService = {
   async obtenerPerfil(usuarioId: string) {
     const { data: perfil, error } = await supabase
       .from("usuarios")
-      .select("id, email, nombre, telefono, rol")
+      .select("id, email, nombre, telefono, rol, imagen_perfil")
       .eq("id", usuarioId)
       .single();
 
@@ -191,14 +191,25 @@ export const usuariosService = {
   // Actualiza los datos editables del perfil espejo
   async actualizarPerfil(
     usuarioId: string,
-    datos: { nombre?: string; telefono?: string },
+    datos: {
+      nombre?: string;
+      telefono?: string;
+      imagen_perfil?: string | null;
+    },
   ) {
-    const campos: { nombre?: string; telefono?: string } = {};
+    const campos: {
+      nombre?: string;
+      telefono?: string;
+      imagen_perfil?: string | null;
+    } = {};
     if (datos.nombre !== undefined) {
       campos.nombre = datos.nombre;
     }
     if (datos.telefono !== undefined) {
       campos.telefono = datos.telefono;
+    }
+    if (datos.imagen_perfil !== undefined) {
+      campos.imagen_perfil = datos.imagen_perfil;
     }
 
     if (Object.keys(campos).length === 0) {
@@ -209,7 +220,7 @@ export const usuariosService = {
       .from("usuarios")
       .update(campos)
       .eq("id", usuarioId)
-      .select("id, email, nombre, telefono, rol")
+      .select("id, email, nombre, telefono, rol, imagen_perfil")
       .single();
 
     if (error) {

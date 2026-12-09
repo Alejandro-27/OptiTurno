@@ -59,10 +59,17 @@ export const actualizarPerfilSchema = z
   .object({
     nombre: z.string().trim().min(2).optional(),
     telefono: z.string().trim().optional(),
+    imagen_perfil: z.union([z.string().url(), z.null()]).optional(),
   })
-  .refine((d) => d.nombre !== undefined || d.telefono !== undefined, {
-    message: "No hay campos para actualizar.",
-  });
+  .refine(
+    (d) =>
+      d.nombre !== undefined ||
+      d.telefono !== undefined ||
+      d.imagen_perfil !== undefined,
+    {
+      message: "No hay campos para actualizar.",
+    },
+  );
 
 export const editarUsuarioSchema = z
   .object({
