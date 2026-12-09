@@ -83,14 +83,7 @@ export const crearUsuarioAdminSchema = z.object({
     .string()
     .min(6, "La contraseña debe tener al menos 6 caracteres."),
   sucursal_id: z.string().uuid().optional(),
-  imagen_perfil: z
-    .preprocess((val) => {
-      if (val === undefined || val === "" || val === null) {
-        return null;
-      }
-      return val;
-    }, z.string().url().nullable())
-    .optional(),
+  imagen_perfil: z.union([z.string().url(), z.null()]).optional(),
 });
 
 // Listar usuarios con paginación y filtros (solo superadmin)
@@ -140,12 +133,5 @@ export const actualizarUsuarioAdminSchema = z.object({
     .union([z.string().uuid(), z.null()])
     .optional()
     .transform((v) => v ?? null),
-  imagen_perfil: z
-    .preprocess((val) => {
-      if (val === undefined || val === "" || val === null) {
-        return null;
-      }
-      return val;
-    }, z.string().url().nullable())
-    .optional(),
+  imagen_perfil: z.union([z.string().url(), z.null()]).optional(),
 });

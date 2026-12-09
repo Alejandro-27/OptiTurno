@@ -7,6 +7,7 @@ export interface Service {
   status: "Activo" | "Pausado";
   icon: string;
   sucursalId?: string;
+  imagenes?: string[];
 }
 
 export interface BookingEvent {

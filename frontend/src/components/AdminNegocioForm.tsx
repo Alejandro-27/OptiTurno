@@ -5,6 +5,7 @@ import type { CrearNegocioInputDTO, NegocioAdminDTO } from "../api/dto";
 import { esErrorInline, mensajeDeError } from "../api/dto";
 import { useToast } from "../contexts/toast";
 import { slugify } from "../utils/slugify";
+import { UploadImagen } from "./UploadImagen";
 
 interface Props {
   abierto: boolean;
@@ -47,6 +48,7 @@ export default function AdminNegocioForm({
   const [nombre, setNombre] = useState("");
   const [slug, setSlug] = useState("");
   const [slugManual, setSlugManual] = useState(false);
+  const [logo_url, setLogo_url] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -76,9 +78,11 @@ export default function AdminNegocioForm({
     if (negocio) {
       setNombre(negocio.nombre);
       setSlug(negocio.slug);
+      setLogo_url(negocio.logo_url ? [negocio.logo_url] : []);
     } else {
       setNombre("");
       setSlug("");
+      setLogo_url([]);
     }
   }, [abierto, negocio]);
 
@@ -119,6 +123,7 @@ export default function AdminNegocioForm({
       const datos: CrearNegocioInputDTO = {
         nombre: nombre.trim(),
         slug: slug.trim(),
+        logo_url: logo_url[0] || null,
       };
       if (opcionResponsable === "existente") {
         datos.admin_email = adminEmail.trim();
@@ -203,6 +208,17 @@ export default function AdminNegocioForm({
                   setSlug(e.target.value);
                 }}
                 className={INPUT_CLS}
+              />
+            </Campo>
+
+            <Campo label="Logo del negocio">
+              <UploadImagen
+                imagenesExistentes={logo_url}
+                maxImagenes={1}
+                carpeta="optiturno/logos"
+                onCambio={setLogo_url}
+                etiquetaBoton="Subir logo"
+                miniaturas
               />
             </Campo>
 

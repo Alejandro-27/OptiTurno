@@ -394,6 +394,7 @@ export interface CrearNegocioInputDTO {
   responsable_email?: string;
   responsable_telefono?: string;
   responsable_password?: string;
+  logo_url?: string | null;
 }
 
 export interface CambiarEstadoNegocioInputDTO {

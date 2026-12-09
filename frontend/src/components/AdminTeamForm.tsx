@@ -7,6 +7,8 @@ import {
   Phone,
   Briefcase,
   Lock,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { crearProfesional, editarProfesional } from "../store";
 import type { Profesional } from "../types";
@@ -65,6 +67,7 @@ export default function AdminTeamForm({
   const [rol, setRol] = useState<"empleado" | "admin_negocio">("empleado");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (!abierto) {
@@ -210,15 +213,25 @@ export default function AdminTeamForm({
                   }
                 >
                   <input
-                    type="text"
+                    type={showPassword ? "text" : "password"}
                     required
                     minLength={6}
                     autoComplete="new-password"
                     placeholder="Contraseña con la que entrará"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className={INPUT_CLS}
+                    className={`${INPUT_CLS} pr-10`}
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -mt-2 text-text-muted hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                    aria-label={
+                      showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                    }
+                  >
+                    {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
                 </Campo>
 
                 <Campo

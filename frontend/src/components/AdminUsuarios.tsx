@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  Eye,
+  EyeOff,
   Mail,
   Phone,
   Plus,
@@ -106,6 +108,7 @@ export default function AdminUsuarios() {
   const [eliminando, setEliminando] = useState<string | null>(null);
   const [imagenPerfil, setImagenPerfil] = useState<File | null>(null);
   const [imagenPerfilSubiendo, setImagenPerfilSubiendo] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const cargarUsuarios = useCallback(async () => {
     setCargando(true);
@@ -670,13 +673,29 @@ export default function AdminUsuarios() {
                         className="absolute left-3 top-3 text-text-muted"
                       />
                       <input
-                        type="password"
+                        type={showPassword ? "text" : "password"}
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className={`${INPUT_CLS} pl-10`}
+                        className={`${INPUT_CLS} pl-10 pr-10`}
                         placeholder="Mínimo 6 caracteres"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -mt-2 text-text-muted hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                        aria-label={
+                          showPassword
+                            ? "Ocultar contraseña"
+                            : "Mostrar contraseña"
+                        }
+                      >
+                        {showPassword ? (
+                          <EyeOff size={14} />
+                        ) : (
+                          <Eye size={14} />
+                        )}
+                      </button>
                     </div>
                   </Campo>
                 )}

@@ -16,6 +16,7 @@ import { guardarServicio, eliminarServicio, useStore } from "../store";
 import { esErrorInline, mensajeDeError } from "../api/dto";
 import { useToast } from "../contexts/toast";
 import AdminTableSkeleton from "./skeletons/AdminTableSkeleton";
+import { UploadImagen } from "./UploadImagen";
 
 const ESTADO_BADGE: Record<string, { bg: string; text: string; dot: string }> =
   {
@@ -51,6 +52,7 @@ export default function AdminCatalog() {
   const [formPrice, setFormPrice] = useState<number>(35000);
   const [formDuration, setFormDuration] = useState<number>(30);
   const [formStatus, setFormStatus] = useState<"Activo" | "Pausado">("Activo");
+  const [formImagenes, setFormImagenes] = useState<string[]>([]);
 
   // Estado de carga para evitar doble clic / reenvíos concurrentes
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -77,6 +79,7 @@ export default function AdminCatalog() {
     setFormPrice(35000);
     setFormDuration(30);
     setFormStatus("Activo");
+    setFormImagenes([]);
     setIsDrawerOpen(true);
   };
 
@@ -88,6 +91,7 @@ export default function AdminCatalog() {
     setFormPrice(svc.price);
     setFormDuration(svc.duration);
     setFormStatus(svc.status);
+    setFormImagenes(svc.imagenes ?? []);
     setIsDrawerOpen(true);
   };
 
@@ -127,6 +131,7 @@ export default function AdminCatalog() {
         duration: Number(formDuration),
         status: formStatus,
         icon: editingService?.icon || "scissors",
+        imagenes: formImagenes,
       });
       setIsDrawerOpen(false);
       mostrarToast(
@@ -519,6 +524,20 @@ export default function AdminCatalog() {
                     <option value="Activo">Activo</option>
                     <option value="Pausado">Pausado</option>
                   </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-[9px] uppercase font-bold text-text-muted tracking-wider block">
+                    Fotos del servicio
+                  </label>
+                  <UploadImagen
+                    imagenesExistentes={formImagenes}
+                    maxImagenes={3}
+                    carpeta="optiturno/servicios"
+                    onCambio={setFormImagenes}
+                    etiquetaBoton="Subir fotos"
+                    miniaturas
+                  />
                 </div>
 
                 {operationError && (
