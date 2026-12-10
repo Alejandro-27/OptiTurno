@@ -324,7 +324,7 @@ export async function iniciarApp(): Promise<void> {
     sesion,
     ausencias: rAusencias.datos,
     error: conError
-      ? "La API del backend no respondió. Revisá tu conexión e intentá de nuevo."
+      ? "No pudimos completar la solicitud. Revisá tu conexión e intentá de nuevo."
       : null,
   }));
 }

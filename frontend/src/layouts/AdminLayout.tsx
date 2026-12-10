@@ -233,20 +233,6 @@ export default function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div
-              className={`hidden items-center gap-2 rounded-full border px-2.5 py-1 font-mono text-[9px] lg:flex ${
-                MODO_PRUEBA
-                  ? "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:bg-amber-500/5 dark:text-amber-400"
-                  : "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/5 dark:text-emerald-400"
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  MODO_PRUEBA ? "bg-amber-500" : "bg-emerald-500"
-                } animate-ping`}
-              />
-              {MODO_PRUEBA ? "MODO PRUEBA" : "API ONLINE"}
-            </div>
             <ThemeToggle />
           </div>
         </header>
