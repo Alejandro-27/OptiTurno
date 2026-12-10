@@ -1,9 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Building2, MapPin, Phone, Globe, X } from "lucide-react";
 import { useToast } from "../contexts/toast";
-import { obtenerMiNegocio, actualizarNegocio } from "../api/negocios.api";
-import type { MiNegocioDTO, ActualizarNegocioInputDTO } from "../api/dto";
+import {
+  obtenerMiNegocio,
+  actualizarNegocio,
+  listarNegocios,
+} from "../api/negocios.api";
+import type { NegocioAdminDTO, ActualizarNegocioInputDTO } from "../api/dto";
 import { esErrorInline, mensajeDeError } from "../api/dto";
+import { useStore } from "../store";
 
 const INPUT_CLS =
   "w-full bg-surface border border-border-subtle rounded-xl py-3 px-3 text-base md:text-sm font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors";
@@ -17,6 +22,33 @@ const CATEGORIAS_PREDEFINIDAS = [
   "Estética de Uñas",
   "Masajes y Bienestar",
 ];
+
+interface NegocioEditable {
+  id: string;
+  nombre: string;
+  slug: string;
+  categoria: string | null;
+  sucursales: Array<{
+    id: string;
+    nombre: string;
+    direccion: string;
+    telefono: string;
+  }>;
+}
+
+// Normaliza un negocio del panel superadmin al shape editable del perfil
+const desdeAdmin = (n: NegocioAdminDTO): NegocioEditable => ({
+  id: n.id,
+  nombre: n.nombre,
+  slug: n.slug,
+  categoria: n.categoria,
+  sucursales: n.sucursales.map((s) => ({
+    id: s.id,
+    nombre: s.nombre,
+    direccion: s.direccion ?? "",
+    telefono: s.telefono ?? "",
+  })),
+});
 
 function Campo({
   label,
@@ -39,7 +71,9 @@ function Campo({
 // Carga los datos reales desde la API (obtenerMiNegocio) y permite editarlos.
 export default function AdminProfile() {
   const { mostrarToast } = useToast();
-  const [negocio, setNegocio] = useState<MiNegocioDTO | null>(null);
+  const esSuperadmin = useStore((s) => s.sesion?.usuario.rol === "superadmin");
+  const [negocio, setNegocio] = useState<NegocioEditable | null>(null);
+  const [negocios, setNegocios] = useState<NegocioAdminDTO[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -53,34 +87,50 @@ export default function AdminProfile() {
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
 
+  const aplicarNegocio = useCallback((data: NegocioEditable) => {
+    setNegocio(data);
+    setName(data.nombre);
+    setCategory(data.categoria || "");
+    setShowCustomCategory(
+      Boolean(data.categoria) &&
+        !CATEGORIAS_PREDEFINIDAS.includes(data.categoria || ""),
+    );
+    setCategoryCustom(
+      !CATEGORIAS_PREDEFINIDAS.includes(data.categoria || "")
+        ? data.categoria || ""
+        : "",
+    );
+    setSubdomain(data.slug);
+    const primeraSucursal = data.sucursales?.[0];
+    setAddress(primeraSucursal?.direccion || "");
+    setPhone(primeraSucursal?.telefono || "");
+  }, []);
+
   const cargarNegocio = useCallback(async () => {
     try {
       setCargando(true);
       setError(null);
+      // El superadmin no pertenece a un negocio: elige cuál editar
+      if (esSuperadmin) {
+        const { datos } = await listarNegocios();
+        setNegocios(datos);
+        if (datos.length === 0) {
+          setError(
+            "No hay comercios registrados. Creá uno desde la sección Negocios.",
+          );
+          return;
+        }
+        aplicarNegocio(desdeAdmin(datos[0]));
+        return;
+      }
       const data = await obtenerMiNegocio();
       if (!data) {
         setError(
           "No tienes un negocio configurado. Completa el onboarding primero.",
         );
-        setCargando(false);
         return;
       }
-      setNegocio(data);
-      setName(data.nombre);
-      setCategory(data.categoria || "");
-      setShowCustomCategory(
-        Boolean(data.categoria) &&
-          !CATEGORIAS_PREDEFINIDAS.includes(data.categoria),
-      );
-      setCategoryCustom(
-        !CATEGORIAS_PREDEFINIDAS.includes(data.categoria || "")
-          ? data.categoria || ""
-          : "",
-      );
-      setSubdomain(data.slug);
-      const primeraSucursal = data.sucursales?.[0];
-      setAddress(primeraSucursal?.direccion || "");
-      setPhone(primeraSucursal?.telefono || "");
+      aplicarNegocio(data);
     } catch (err) {
       if (esErrorInline(err)) {
         setError(mensajeDeError(err, "No se pudo cargar el comercio."));
@@ -88,7 +138,7 @@ export default function AdminProfile() {
     } finally {
       setCargando(false);
     }
-  }, []);
+  }, [esSuperadmin, aplicarNegocio]);
 
   useEffect(() => {
     cargarNegocio();
@@ -189,6 +239,29 @@ export default function AdminProfile() {
 
   return (
     <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 max-w-4xl mx-auto transition-colors duration-200">
+      {esSuperadmin && negocios.length > 0 && (
+        <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl p-6 shadow-sm dark:shadow-xl">
+          <Campo label="Comercio a editar">
+            <select
+              value={negocio.id}
+              onChange={(e) => {
+                const elegido = negocios.find((n) => n.id === e.target.value);
+                if (elegido) {
+                  aplicarNegocio(desdeAdmin(elegido));
+                }
+              }}
+              className={INPUT_CLS}
+            >
+              {negocios.map((n) => (
+                <option key={n.id} value={n.id}>
+                  {n.nombre}
+                </option>
+              ))}
+            </select>
+          </Campo>
+        </div>
+      )}
+
       <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl p-6 shadow-sm dark:shadow-xl">
         <div className="flex items-center gap-2 mb-4">
           <Building2

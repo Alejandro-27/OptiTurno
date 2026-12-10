@@ -219,6 +219,7 @@ export default function AdminNegocioForm({
                 onCambio={setLogo_url}
                 etiquetaBoton="Subir logo"
                 miniaturas
+                ajuste="contain"
               />
             </Campo>
 

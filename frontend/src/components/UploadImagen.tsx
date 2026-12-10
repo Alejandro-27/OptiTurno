@@ -59,6 +59,8 @@ interface UploadImagenProps {
   etiquetaBoton?: string;
   /** Mostrar vista previa como miniaturas */
   miniaturas?: boolean;
+  /** Ajuste de la vista previa: cover para fotos, contain para logos */
+  ajuste?: "cover" | "contain";
 }
 
 export function UploadImagen({
@@ -68,6 +70,7 @@ export function UploadImagen({
   onCambio,
   etiquetaBoton = "Subir imagen",
   miniaturas = false,
+  ajuste = "cover",
 }: UploadImagenProps) {
   const [archivos, setArchivos] = useState<File[]>([]);
   const [subiendo, setSubiendo] = useState(false);
@@ -86,7 +89,17 @@ export function UploadImagen({
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const nuevosArchivos = Array.from(e.target.files || []);
+    // Permite volver a elegir el mismo archivo tras eliminarlo
+    e.target.value = "";
     setError(null);
+
+    if (
+      imagenesExistentes.length + archivos.length + nuevosArchivos.length >
+      maxImagenes
+    ) {
+      setError(`Puedes subir hasta ${maxImagenes} imagen(es).`);
+      return;
+    }
 
     // Validar tipo, tamaño y magic bytes de todos los archivos antes de aceptar
     const archivosValidos: File[] = [];
@@ -196,11 +209,11 @@ export function UploadImagen({
                 <img
                   src={img.url}
                   alt={`Imagen ${i + 1}`}
-                  className={
-                    miniaturas
-                      ? "w-full h-24 object-cover rounded-lg"
-                      : "w-full h-32 object-cover rounded-lg"
-                  }
+                  className={`w-full ${miniaturas ? "h-24" : "h-32"} rounded-lg ${
+                    ajuste === "contain"
+                      ? "object-contain bg-slate-50 dark:bg-slate-900"
+                      : "object-cover"
+                  }`}
                   loading="lazy"
                   decoding="async"
                 />
@@ -222,39 +235,37 @@ export function UploadImagen({
         </div>
       )}
 
-      {/* Botón de subir */}
-      <label className="cursor-pointer">
+      {/* Selector de archivos (label propio para que abra el picker) */}
+      <label className="w-full flex items-center justify-center gap-2 cursor-pointer rounded-lg border-2 border-dashed border-border-subtle dark:border-slate-700 bg-surface dark:bg-slate-900 px-4 py-3 text-xs font-semibold text-text-muted dark:text-slate-400 hover:border-primary hover:text-primary hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors active:scale-[0.98]">
         <input
           type="file"
           accept="image/jpeg,image/jpg,image/png,image/webp"
-          multiple
+          multiple={maxImagenes > 1}
           onChange={manejarSeleccionArchivos}
+          disabled={subiendo}
           className="sr-only"
         />
+        <Upload size={14} />
+        {etiquetaBoton}
+      </label>
+
+      {archivos.length > 0 && (
         <button
           type="button"
-          disabled={subiendo || archivos.length === 0}
           onClick={subirArchivos}
-          className={`w-full flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border-subtle dark:border-slate-700 bg-surface dark:bg-slate-900 px-4 py-3 text-xs font-semibold text-text-muted dark:text-slate-400 hover:border-primary hover:text-primary hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]`}
+          disabled={subiendo}
+          className="w-full flex items-center justify-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {subiendo ? (
             <span className="flex items-center gap-2">
-              <span className="w-4 h-4 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent"></span>
+              <span className="w-4 h-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
               Subiendo…
             </span>
           ) : (
-            <>
-              <Upload size={14} />
-              {etiquetaBoton}
-              {archivos.length > 0 && (
-                <span className="text-[10px] text-indigo-600 dark:text-indigo-400">
-                  ({archivos.length} archivo{archivos.length > 1 ? "s" : ""})
-                </span>
-              )}
-            </>
+            `Subir ${archivos.length} archivo${archivos.length > 1 ? "s" : ""}`
           )}
         </button>
-      </label>
+      )}
 
       {!miniaturas && todasLasImagenes.length > 0 && (
         <p className="text-[10px] text-text-muted dark:text-slate-500">
