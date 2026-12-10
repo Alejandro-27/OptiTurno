@@ -101,7 +101,7 @@ export const usuariosController = {
     // 2. Busca el perfil espejo en public.usuarios
     const { data: perfil, error: perfilError } = await supabase
       .from("usuarios")
-      .select("id, email, nombre, telefono, rol, sucursal_id, imagen_perfil")
+      .select("id, email, nombre, telefono, rol, sucursal_id")
       .eq("id", user.id)
       .single();
 
@@ -112,7 +112,6 @@ export const usuariosController = {
       telefono: string | null;
       rol: string;
       sucursal_id: string | null;
-      imagen_perfil: string | null;
     };
 
     if (perfilError || !perfil) {
@@ -133,9 +132,8 @@ export const usuariosController = {
           telefono: null,
           rol: "cliente",
           sucursal_id: null,
-          imagen_perfil: null,
         })
-        .select("id, email, nombre, telefono, rol, sucursal_id, imagen_perfil")
+        .select("id, email, nombre, telefono, rol, sucursal_id")
         .single();
 
       if (crearError || !creado) {
@@ -158,7 +156,6 @@ export const usuariosController = {
         telefono: perfil.telefono,
         rol: perfil.rol,
         sucursal_id: perfil.sucursal_id,
-        imagen_perfil: perfil.imagen_perfil,
       };
     }
 

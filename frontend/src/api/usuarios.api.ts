@@ -33,11 +33,10 @@ export const obtenerPerfil = async (): Promise<UsuarioSesionDTO> => {
   return data;
 };
 
-// Actualiza nombre/teléfono/foto del perfil propio (PUT /usuarios/me)
+// Actualiza nombre/teléfono del perfil propio (PUT /usuarios/me)
 export const actualizarPerfil = async (datos: {
   nombre?: string;
   telefono?: string;
-  imagen_perfil?: string | null;
 }): Promise<UsuarioSesionDTO> => {
   const { data } = await apiClient.put<UsuarioSesionDTO>("/usuarios/me", datos);
   return data;

@@ -3,33 +3,12 @@ import { User, Phone, Mail, AlertCircle, Loader2, Save } from "lucide-react";
 import { actualizarPerfil, useStore } from "../store";
 import { esErrorInline, mensajeDeError } from "../api/dto";
 import { useToast } from "../contexts/toast";
-import { UploadImagen } from "./UploadImagen";
-
-function Campo({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <label className="text-[10px] uppercase font-bold text-text-muted tracking-wider">
-        {label}
-      </label>
-      {children}
-    </div>
-  );
-}
 
 export default function MiPerfilView() {
   const sesion = useStore((s) => s.sesion);
   const { mostrarToast } = useToast();
   const [nombre, setNombre] = useState(sesion?.usuario.nombre || "");
   const [telefono, setTelefono] = useState(sesion?.usuario.telefono || "");
-  const [imagenPerfil, setImagenPerfil] = useState<string[]>(
-    sesion?.usuario.imagen_perfil ? [sesion?.usuario.imagen_perfil] : [],
-  );
   const [isLoading, setIsLoading] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
 
@@ -41,7 +20,6 @@ export default function MiPerfilView() {
       await actualizarPerfil({
         nombre: nombre.trim(),
         telefono: telefono.trim() || undefined,
-        imagen_perfil: imagenPerfil[0] || null,
       });
       mostrarToast("Perfil actualizado correctamente.", "exito");
     } catch (err) {
@@ -121,17 +99,6 @@ export default function MiPerfilView() {
             />
           </div>
         </div>
-
-        <Campo label="Foto de perfil">
-          <UploadImagen
-            imagenesExistentes={imagenPerfil}
-            maxImagenes={1}
-            carpeta="optiturno/avatares"
-            onCambio={setImagenPerfil}
-            etiquetaBoton="Cambiar foto de perfil"
-            miniaturas
-          />
-        </Campo>
 
         <button
           type="submit"

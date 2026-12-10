@@ -177,7 +177,7 @@ export const usuariosService = {
   async obtenerPerfil(usuarioId: string) {
     const { data: perfil, error } = await supabase
       .from("usuarios")
-      .select("id, email, nombre, telefono, rol, imagen_perfil")
+      .select("id, email, nombre, telefono, rol")
       .eq("id", usuarioId)
       .single();
 
@@ -194,22 +194,17 @@ export const usuariosService = {
     datos: {
       nombre?: string;
       telefono?: string;
-      imagen_perfil?: string | null;
     },
   ) {
     const campos: {
       nombre?: string;
       telefono?: string;
-      imagen_perfil?: string | null;
     } = {};
     if (datos.nombre !== undefined) {
       campos.nombre = datos.nombre;
     }
     if (datos.telefono !== undefined) {
       campos.telefono = datos.telefono;
-    }
-    if (datos.imagen_perfil !== undefined) {
-      campos.imagen_perfil = datos.imagen_perfil;
     }
 
     if (Object.keys(campos).length === 0) {
@@ -220,7 +215,7 @@ export const usuariosService = {
       .from("usuarios")
       .update(campos)
       .eq("id", usuarioId)
-      .select("id, email, nombre, telefono, rol, imagen_perfil")
+      .select("id, email, nombre, telefono, rol")
       .single();
 
     if (error) {
@@ -454,7 +449,6 @@ export const usuariosService = {
     rol: Rol;
     password: string;
     sucursal_id?: string | null;
-    imagen_perfil?: string | null;
   }) {
     // Verificar unicidad de email
     const { data: existente } = await supabase
@@ -496,7 +490,6 @@ export const usuariosService = {
           telefono: datos.telefono || null,
           rol: datos.rol,
           sucursal_id: datos.sucursal_id || null,
-          imagen_perfil: datos.imagen_perfil || null,
           acepto_terminos: true,
           acepto_privacidad: true,
         },
@@ -526,7 +519,6 @@ export const usuariosService = {
       telefono?: string | null;
       rol?: string;
       sucursal_id?: string | null;
-      imagen_perfil?: string | null;
     },
   ) {
     const { data: actual, error: errActual } = await supabase
@@ -565,7 +557,6 @@ export const usuariosService = {
       telefono?: string | null;
       rol?: string;
       sucursal_id?: string | null;
-      imagen_perfil?: string | null;
     } = {};
 
     if (datos.nombre !== undefined) {
@@ -598,9 +589,6 @@ export const usuariosService = {
     if (datos.sucursal_id !== undefined) {
       cambios.sucursal_id = datos.sucursal_id;
     }
-    if (datos.imagen_perfil !== undefined) {
-      cambios.imagen_perfil = datos.imagen_perfil;
-    }
 
     if (Object.keys(cambios).length === 0) {
       throw { status: 400, message: "No hay cambios para aplicar." };
@@ -610,7 +598,7 @@ export const usuariosService = {
       .from("usuarios")
       .update(cambios)
       .eq("id", usuarioId)
-      .select("id, nombre, email, telefono, rol, sucursal_id, imagen_perfil")
+      .select("id, nombre, email, telefono, rol, sucursal_id")
       .single();
 
     if (error || !actualizado) {
