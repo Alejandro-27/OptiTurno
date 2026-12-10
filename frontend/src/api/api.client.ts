@@ -9,9 +9,7 @@ import { ApiError, mensajePorEstado } from "./dto";
 import { notificarExterno } from "../contexts/toast";
 
 export const apiClient = axios.create({
-  baseURL: env.API_URL.endsWith("/api")
-    ? env.API_URL.slice(0, -4)
-    : env.API_URL,
+  baseURL: env.API_URL.replace(/\/api$/, ""),
   headers: {
     "Content-Type": "application/json",
   },
