@@ -82,52 +82,40 @@ export function UploadImagen({
     [imagenesExistentes],
   );
 
-  const manejarSeleccionArchivos = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const nuevosArchivos = Array.from(e.target.files || []);
-      setError(null);
+  const manejarSeleccionArchivos = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const nuevosArchivos = Array.from(e.target.files || []);
+    setError(null);
 
-      // Validar tipo, tamaño y magic bytes de todos los archivos antes de aceptar
-      const archivosValidos: File[] = [];
-      for (const archivo of nuevosArchivos) {
-        if (!ALLOWED_TYPES.includes(archivo.type)) {
-          setError(
-            `Tipo de archivo no válido: ${archivo.name}. Usa JPG, PNG o WEBP.`,
-          );
-          return;
-        }
-        if (archivo.size > MAX_FILE_SIZE) {
-          setError(`Archivo demasiado grande: ${archivo.name}. Máximo 5 MB.`);
-          return;
-        }
-        archivosValidos.push(archivo);
-      }
-
-      // Validar magic bytes de todos los archivos seleccionados
-      const resultadosValidacion = await Promise.all(
-        archivosValidos.map((a) => validarMagicBytes(a)),
-      );
-      const invalido = archivosValidos.find((_, i) => !resultadosValidacion[i]);
-      if (invalido) {
-        setError(`Archivo no es una imagen válida: ${invalido.name}.`);
-        return;
-      }
-
-      setArchivos((prev) => [...prev, ...archivosValidos]);
-
-      const totalImagenes =
-        imagenesExistentes.length + archivos.length + nuevosArchivos.length;
-      if (totalImagenes > maxImagenes) {
+    // Validar tipo, tamaño y magic bytes de todos los archivos antes de aceptar
+    const archivosValidos: File[] = [];
+    for (const archivo of nuevosArchivos) {
+      if (!ALLOWED_TYPES.includes(archivo.type)) {
         setError(
-          `Máximo ${maxImagenes} imágenes permitidas. Ya tienes ${imagenesExistentes.length + archivos.length}.`,
+          `Tipo de archivo no válido: ${archivo.name}. Usa JPG, PNG o WEBP.`,
         );
         return;
       }
+      if (archivo.size > MAX_FILE_SIZE) {
+        setError(`Archivo demasiado grande: ${archivo.name}. Máximo 5 MB.`);
+        return;
+      }
+      archivosValidos.push(archivo);
+    }
 
-      setArchivos((prev) => [...prev, ...nuevosArchivos]);
-    },
-    [imagenesExistentes.length, archivos.length, maxImagenes],
-  );
+    // Validar magic bytes de todos los archivos seleccionados
+    const resultadosValidacion = await Promise.all(
+      archivosValidos.map((a) => validarMagicBytes(a)),
+    );
+    const invalido = archivosValidos.find((_, i) => !resultadosValidacion[i]);
+    if (invalido) {
+      setError(`Archivo no es una imagen válida: ${invalido.name}.`);
+      return;
+    }
+
+    setArchivos((prev) => [...prev, ...archivosValidos]);
+  };
 
   const eliminarImagen = useCallback((index: number) => {
     setArchivos((prev) => prev.filter((_, i) => i !== index));
