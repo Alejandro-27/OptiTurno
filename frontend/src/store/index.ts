@@ -25,7 +25,11 @@ import type {
 } from "../data/repos/profesionales";
 import type { RegistrarCuentaInput } from "../data/repos/auth";
 import { repositorios } from "../data/index";
-import { supabase } from "../config/supabase";
+import {
+  HAY_SUPABASE,
+  haySesionSupabase,
+  obtenerSupabase,
+} from "../config/supabase";
 
 export interface AppState {
   inicializado: boolean;
@@ -110,28 +114,27 @@ function logDeTurno(turno: BookingEvent, titulo: string): ActivityLog {
   };
 }
 
-interface CargaEstricta<T> {
-  datos: T;
-  conError: boolean;
-}
+export const MENSAJE_ERROR_CONEXION =
+  "No pudimos completar la solicitud. Revisá tu conexión e intentá de nuevo.";
 
-// Carga estricta: en modo API jamás cae a datos quemados. Si la consulta
-// falla, devuelve un array vacío y marca el error para que la UI muestre
-// estados vacíos reales en lugar de semillas de prueba (regla desacople mocks).
-async function cargarEstricto<T>(
+// Carga de baja prioridad: se aplica al llegar y la UI no la espera.
+// `opcional` evita el banner de error en consultas que pueden fallar sin
+// romper la pantalla (p. ej. resolver una sucursal que no existe todavía).
+function enSegundoPlano<T>(
   origen: () => Promise<T>,
-): Promise<CargaEstricta<T>> {
-  try {
-    return { datos: await origen(), conError: false };
-  } catch {
-    return { datos: [] as unknown as T, conError: true };
-  }
+  aplicar: (datos: T) => void,
+  opcional = false,
+): Promise<void> {
+  return origen()
+    .then(aplicar)
+    .catch(() => {
+      if (!opcional) {
+        setEstado((e) =>
+          e.error ? e : { ...e, error: MENSAJE_ERROR_CONEXION },
+        );
+      }
+    });
 }
-
-const sinCarga = (): { datos: never[]; conError: boolean } => ({
-  datos: [],
-  conError: false,
-});
 
 // Profesional de la sucursal vinculado al usuario autenticado (si es empleado)
 const resolverProfesionalPropio = (
@@ -144,276 +147,248 @@ const resolverProfesionalPropio = (
   return profesionales.find((p) => p.usuarioId === sesion.usuario.id) || null;
 };
 
+// Hidrata catálogos y datos del panel DESPUÉS del primer render. Cada bloque
+// se aplica en cuanto llega, así la vista visible pinta sin esperar al resto.
+function hidratarDatos(sesion: SesionDTO | null): void {
+  const esAdmin = Boolean(sesion && sesion.usuario.rol !== "cliente");
+
+  // Nombre del comercio y sucursal de respaldo (opcional: puede no existir).
+  if (sesion && sesion.usuario.rol !== "superadmin") {
+    void enSegundoPlano(
+      () => repositorios.sucursales.obtenerSucursalActiva(),
+      (sucursal) => {
+        if (!sucursal) {
+          return;
+        }
+        setEstado((e) => ({
+          ...e,
+          sucursalActivaId: e.sucursalActivaId ?? sucursal.id,
+          sucursalesIds: e.sucursalesIds.includes(sucursal.id)
+            ? e.sucursalesIds
+            : [sucursal.id, ...e.sucursalesIds],
+          nombreNegocio:
+            (sucursal.negocios as { nombre?: string })?.nombre ||
+            sucursal.nombre,
+        }));
+      },
+      true,
+    );
+  }
+
+  // Datos del panel admin, todos en paralelo.
+  if (esAdmin) {
+    void enSegundoPlano(
+      () => repositorios.turnos.listarTurnos(),
+      (turnos) => setEstado((e) => ({ ...e, turnos })),
+    );
+    void enSegundoPlano(
+      () => repositorios.actividad.listarActividad(),
+      (logs) => setEstado((e) => ({ ...e, logs })),
+    );
+    void enSegundoPlano(
+      () => repositorios.ausencias.listarAusencias(),
+      (ausencias) => setEstado((e) => ({ ...e, ausencias })),
+    );
+  }
+
+  // Catálogos base. `inicializado` se marca cuando ambos terminan (con datos
+  // o con error) para que los skeletons del catálogo no queden colgados.
+  let pendientes = 2;
+  const marcarListo = () => {
+    pendientes -= 1;
+    if (pendientes === 0) {
+      setEstado((e) => ({ ...e, inicializado: true }));
+    }
+  };
+
+  void enSegundoPlano(
+    () =>
+      repositorios.servicios.listarServicios(
+        getEstado().sucursalActivaId ?? undefined,
+      ),
+    (servicios) => setEstado((e) => ({ ...e, servicios })),
+  ).finally(marcarListo);
+
+  void enSegundoPlano(
+    () =>
+      repositorios.profesionales.listarProfesionales(
+        getEstado().sucursalActivaId ?? undefined,
+      ),
+    (profesionales) => {
+      setEstado((e) => ({ ...e, profesionales }));
+      // La semana laboral del empleado depende de su propio perfil.
+      if (esAdmin) {
+        const propio = resolverProfesionalPropio(profesionales, sesion);
+        void enSegundoPlano(
+          () =>
+            propio
+              ? repositorios.profesionales.obtenerHorarioSemanal(propio.id)
+              : repositorios.disponibilidad.listarDisponibilidad(),
+          (equipo) => setEstado((e) => ({ ...e, equipo })),
+        );
+      }
+    },
+  ).finally(marcarListo);
+}
+
 export async function iniciarApp(): Promise<void> {
   if (estado.listo) {
     return;
   }
   setEstado((e) => ({ ...e, cargando: true, listo: false }));
 
-  // Si no hay sesión de OptiTurno persistida pero hay una sesión de Supabase
+  // Si no hay sesión de OptiTurno persistida pero sí una sesión de Supabase
   // (después de un redirect de Google OAuth), sincronizarla con el backend.
-  const sesionOptiTurno = await repositorios.auth.recuperarSesion();
-  if (!sesionOptiTurno && supabase) {
+  // El SDK solo se descarga si hay callback o token: el landing no lo paga.
+  let sesion = await repositorios.auth.recuperarSesion();
+  if (!sesion && HAY_SUPABASE && haySesionSupabase()) {
+    const supabase = await obtenerSupabase();
     const {
       data: { session },
-    } = await supabase.auth.getSession();
+    } = supabase
+      ? await supabase.auth.getSession()
+      : { data: { session: null } };
     if (session?.access_token) {
       try {
         await repositorios.auth.sincronizarGoogle(session.access_token);
+        sesion = await repositorios.auth.recuperarSesion();
       } catch {
         // Si falla la sincronización, limpiar la sesión de Supabase.
-        await supabase.auth.signOut().catch(() => undefined);
+        await supabase?.auth.signOut().catch(() => undefined);
       }
     }
   }
 
-  // 1. Restaurar la sesión persistida (regla #1: siempre vía el repo de auth/session.ts)
-  const sesion = await repositorios.auth.recuperarSesion();
-
-  // 2. Validar la sesión contra el backend si existe en localStorage.
-  //    Si el token expiró o el usuario fue eliminado, limpiamos la sesión.
-  if (sesion) {
-    try {
-      const perfilValidado = await repositorios.auth.obtenerPerfil();
-      // Reemplazamos la sesión con el perfil actualizado del backend.
-      sesion.usuario = perfilValidado;
-    } catch {
-      // Sesión inválida/expirada: limpiar y continuar sin sesión.
-      repositorios.auth.logout();
-      setEstado((e) => ({
-        ...e,
-        sesion: null,
-        errorSesion: "Tu sesión ha expirado. Inicia sesión nuevamente.",
-      }));
-    }
-  }
-
-  const esAdmin = Boolean(sesion && sesion.usuario.rol !== "cliente");
-
-  // 2. Resolver sucursales según el rol:
-  // - superadmin: todas las sucursales de sus negocios (para selector en header)
-  // - admin_negocio: solo su sucursal asignada (desde usuario.sucursal_id)
-  // - empleado: primera sucursal disponible (fallback)
-  let sucursalesIds: string[] = [];
-  let sucursalActivaId: string | null = null;
+  // Fase bloqueante mínima: validar la sesión y resolver el gate de routing.
+  // Servicios, turnos, actividad, equipo y ausencias se hidratan después.
+  let sesionValida = sesion;
+  let errorSesion: string | null = null;
   let tieneNegocio: boolean | null = null;
+  let sucursalesIds: string[] = [];
 
   if (sesion) {
-    if (sesion.usuario.rol === "superadmin") {
-      // Superadmin: cargar todas las sucursales de sus negocios
-      try {
-        const sucursales = await repositorios.sucursales.listarSucursales();
-        sucursalesIds = sucursales.map((s) => s.id);
-        sucursalActivaId = sucursalesIds[0] || null;
-      } catch {
-        sucursalesIds = [];
-        sucursalActivaId = null;
-      }
+    const rol = sesion.usuario.rol;
+    if (rol === "empleado") {
       tieneNegocio = true;
-    } else if (sesion.usuario.rol === "admin_negocio") {
-      // Admin de sede: solo su sucursal asignada
-      const miSucursalId = sesion.usuario.sucursal_id;
-      if (miSucursalId) {
-        sucursalesIds = [miSucursalId];
-        sucursalActivaId = miSucursalId;
+    }
+
+    // Validar la sesión contra el backend: si el token expiró o el usuario
+    // fue eliminado, se limpia la sesión.
+    const validarPerfil = repositorios.auth
+      .obtenerPerfil()
+      .then((perfil) => {
+        // Reemplazamos la sesión con el perfil actualizado del backend.
+        sesion!.usuario = perfil;
+      })
+      .catch(async () => {
+        sesionValida = null;
+        errorSesion = "Tu sesión ha expirado. Inicia sesión nuevamente.";
+        await repositorios.auth.logout();
+      });
+
+    // Solo lo que decide la ruta: sucursales del superadmin o si el
+    // admin_negocio ya tiene comercio (onboarding vs panel).
+    const resolverRuta =
+      rol === "superadmin"
+        ? repositorios.sucursales
+            .listarSucursales()
+            .then((sucursales) => {
+              sucursalesIds = sucursales.map((s) => s.id);
+            })
+            .catch(() => undefined)
+        : rol === "admin_negocio"
+          ? repositorios.sucursales
+              .obtenerMiNegocio()
+              .then((negocio) => {
+                tieneNegocio = Boolean(negocio);
+              })
+              .catch(() => {
+                tieneNegocio = false;
+              })
+          : Promise.resolve();
+
+    await Promise.all([validarPerfil, resolverRuta]);
+  }
+
+  // admin_negocio y empleado solo ven su sucursal asignada en la sesión.
+  let sucursalActivaId: string | null = null;
+  if (sesionValida) {
+    if (sesionValida.usuario.rol === "superadmin") {
+      sucursalActivaId = sucursalesIds[0] ?? null;
+    } else {
+      sucursalActivaId = sesionValida.usuario.sucursal_id ?? null;
+      if (sucursalActivaId) {
+        sucursalesIds = [sucursalActivaId];
       }
-      // Verificar si tiene negocio configurado (ya debería tener sucursal si pasó onboarding)
-      try {
-        const miNegocio = await repositorios.sucursales.obtenerMiNegocio();
-        tieneNegocio = !!miNegocio;
-      } catch {
-        tieneNegocio = false;
-      }
-    } else if (sesion.usuario.rol === "empleado") {
-      // Empleado: sucursal principal de su perfil
-      const miSucursalId = sesion.usuario.sucursal_id;
-      if (miSucursalId) {
-        sucursalesIds = [miSucursalId];
-        sucursalActivaId = miSucursalId;
-      }
-      tieneNegocio = true;
     }
   }
 
-  // Fallback: si no hay sucursal activa, usar la primera del sistema.
-  // El superadmin ya cargó todas sus sucursales vía listarSucursales(),
-  // por lo que no necesita (ni debe) llamar a /api/sucursales/mi-sucursal,
-  // que devuelve 404 para superadmin (no pertenece a una sola sucursal).
-  let nombreNegocio: string | null = null;
-  if (sesion?.usuario.rol !== "superadmin") {
-    try {
-      const sucursal = await repositorios.sucursales.obtenerSucursalActiva();
-      if (sucursal) {
-        if (!sucursalActivaId) {
-          sucursalActivaId = sucursal.id;
-        }
-        if (!sucursalesIds.includes(sucursal.id)) {
-          sucursalesIds = [sucursal.id, ...sucursalesIds];
-        }
-        nombreNegocio =
-          (sucursal.negocios as { nombre?: string })?.nombre || sucursal.nombre;
-      }
-    } catch {
-      // Si falla, continuar con null
-    }
-  }
-
-  // 3. Catálogos base: siempre (servicios y profesionales de la sucursal activa)
-  const [rServicios, rProfesionales] = await Promise.all([
-    cargarEstricto(() =>
-      repositorios.servicios.listarServicios(sucursalActivaId || undefined),
-    ),
-    cargarEstricto(() =>
-      repositorios.profesionales.listarProfesionales(
-        sucursalActivaId || undefined,
-      ),
-    ),
-  ]);
-
-  // 4. Datos del panel admin: solo se cargan para cuentas de comercio
-  const rTurnos = esAdmin
-    ? await cargarEstricto(() => repositorios.turnos.listarTurnos())
-    : sinCarga();
-
-  const rActividad = esAdmin
-    ? await cargarEstricto(() => repositorios.actividad.listarActividad())
-    : sinCarga();
-
-  const propioEmpleado = resolverProfesionalPropio(
-    rProfesionales.datos,
-    sesion,
-  );
-
-  const rEquipo = esAdmin
-    ? await cargarEstricto(() =>
-        propioEmpleado
-          ? repositorios.profesionales.obtenerHorarioSemanal(propioEmpleado.id)
-          : repositorios.disponibilidad.listarDisponibilidad(),
-      )
-    : sinCarga();
-
-  const rAusencias = esAdmin
-    ? await cargarEstricto(() => repositorios.ausencias.listarAusencias())
-    : sinCarga();
-
-  const conError = esAdmin
-    ? [
-        rServicios,
-        rProfesionales,
-        rTurnos,
-        rActividad,
-        rEquipo,
-        rAusencias,
-      ].some((r) => r.conError)
-    : [rServicios, rProfesionales].some((r) => r.conError);
-
+  // Primer render ya con la sesión resuelta; el panel se llena solo.
   setEstado((e) => ({
     ...e,
-    inicializado: true,
     listo: true,
     cargando: false,
+    sesion: sesionValida,
+    tieneNegocio,
     sucursalesIds,
     sucursalActivaId,
-    tieneNegocio,
-    nombreNegocio,
-    servicios: rServicios.datos,
-    profesionales: rProfesionales.datos,
-    turnos: rTurnos.datos,
-    logs: rActividad.datos,
-    equipo: rEquipo.datos,
-    sesion,
-    ausencias: rAusencias.datos,
-    error: conError
-      ? "No pudimos completar la solicitud. Revisá tu conexión e intentá de nuevo."
-      : null,
+    errorSesion: sesionValida ? null : errorSesion,
   }));
+
+  // Sin sesión no se consulta nada: el landing es estático y cualquier
+  // llamada acá (401/404) solo demoraría la primera pintura.
+  if (sesionValida) {
+    hidratarDatos(sesionValida);
+  }
 }
 
-// Recarga los datos del panel tras login/registro de un comercio.
-// Re-resuelve las sucursales (puede cambiar) y refresca todo lo del admin.
+// Recarga el routing del panel tras login/registro de un comercio y delega
+// los datos a la hidratación en segundo plano (sin bloquear la navegación).
 export async function refrescarDatosAdmin(): Promise<void> {
   const sesion = getEstado().sesion;
   if (!sesion) {
     return;
   }
 
+  let sucursalesIds: string[] = [];
+  let sucursalActivaId: string | null = null;
+  let tieneNegocio: boolean | null = null;
+
   if (sesion.usuario.rol === "superadmin") {
     try {
       const sucursales = await repositorios.sucursales.listarSucursales();
-      const ids = sucursales.map((s) => s.id);
-      setEstado((e) => ({
-        ...e,
-        sucursalesIds: ids,
-        sucursalActivaId: ids[0] || null,
-      }));
+      sucursalesIds = sucursales.map((s) => s.id);
+      sucursalActivaId = sucursalesIds[0] ?? null;
     } catch {
       // mantener estado actual
     }
+    tieneNegocio = true;
   } else if (sesion.usuario.rol === "admin_negocio") {
     const miSucursalId = sesion.usuario.sucursal_id;
     if (miSucursalId) {
-      setEstado((e) => ({
-        ...e,
-        sucursalesIds: [miSucursalId],
-        sucursalActivaId: miSucursalId,
-      }));
+      sucursalesIds = [miSucursalId];
+      sucursalActivaId = miSucursalId;
     }
-  }
-
-  // Obtener sucursal activa actual del estado
-  const estadoActual = getEstado();
-  const sucursalActivaIdActual = estadoActual.sucursalActivaId;
-
-  // 3. Catálogos base: siempre (servicios y profesionales de la sucursal activa)
-  const [rServicios, rProfesionales] = await Promise.all([
-    cargarEstricto(() =>
-      repositorios.servicios.listarServicios(
-        sucursalActivaIdActual || undefined,
-      ),
-    ),
-    cargarEstricto(() =>
-      repositorios.profesionales.listarProfesionales(
-        sucursalActivaIdActual || undefined,
-      ),
-    ),
-  ]);
-
-  const esAdmin = sesion.usuario.rol !== "cliente";
-  let turnos = getEstado().turnos;
-  let logs = getEstado().logs;
-  let equipo = getEstado().equipo;
-  let ausencias = getEstado().ausencias;
-
-  if (esAdmin) {
-    const propio = resolverProfesionalPropio(rProfesionales.datos, sesion);
-    const [rTurnos, rAct, rDisp, rAus] = await Promise.all([
-      cargarEstricto(() => repositorios.turnos.listarTurnos()),
-      cargarEstricto(() => repositorios.actividad.listarActividad()),
-      cargarEstricto(() =>
-        propio
-          ? repositorios.profesionales.obtenerHorarioSemanal(propio.id)
-          : repositorios.disponibilidad.listarDisponibilidad(),
-      ),
-      cargarEstricto(() => repositorios.ausencias.listarAusencias()),
-    ]);
-    turnos = rTurnos.datos;
-    logs = rAct.datos;
-    equipo = rDisp.datos;
-    ausencias = rAus.datos;
-    ausencias = rAus.datos;
+    try {
+      tieneNegocio = Boolean(await repositorios.sucursales.obtenerMiNegocio());
+    } catch {
+      tieneNegocio = false;
+    }
+  } else {
+    tieneNegocio = true;
+    sucursalActivaId = sesion.usuario.sucursal_id ?? null;
+    if (sucursalActivaId) {
+      sucursalesIds = [sucursalActivaId];
+    }
   }
 
   setEstado((e) => ({
     ...e,
-    sucursalesIds: e.sucursalesIds,
-    sucursalActivaId: sucursalActivaIdActual,
-    servicios: rServicios.datos,
-    profesionales: rProfesionales.datos,
-    turnos,
-    logs,
-    equipo,
-    ausencias,
+    sucursalesIds,
+    sucursalActivaId,
+    tieneNegocio,
   }));
+  hidratarDatos(sesion);
 }
 
 export async function login(
@@ -422,7 +397,9 @@ export async function login(
 ): Promise<SesionDTO> {
   const sesion = await repositorios.auth.login(email, password);
   setEstado((e) => ({ ...e, sesion }));
-  if (sesion.usuario.rol !== "cliente") {
+  if (sesion.usuario.rol === "cliente") {
+    hidratarDatos(sesion);
+  } else {
     await refrescarDatosAdmin().catch(() => undefined);
   }
   return sesion;
@@ -433,7 +410,9 @@ export async function registrar(
 ): Promise<SesionDTO> {
   const sesion = await repositorios.auth.registrar(datos);
   setEstado((e) => ({ ...e, sesion }));
-  if (sesion.usuario.rol !== "cliente") {
+  if (sesion.usuario.rol === "cliente") {
+    hidratarDatos(sesion);
+  } else {
     await refrescarDatosAdmin().catch(() => undefined);
   }
   return sesion;
@@ -446,7 +425,9 @@ export async function googleOAuth(): Promise<void> {
   const sesion = await repositorios.auth.recuperarSesion();
   if (sesion) {
     setEstado((e) => ({ ...e, sesion }));
-    if (sesion.usuario.rol !== "cliente") {
+    if (sesion.usuario.rol === "cliente") {
+      hidratarDatos(sesion);
+    } else {
       await refrescarDatosAdmin().catch(() => undefined);
     }
   }
@@ -454,7 +435,25 @@ export async function googleOAuth(): Promise<void> {
 
 export async function logout(): Promise<void> {
   await repositorios.auth.logout();
-  setEstado((e) => ({ ...e, sesion: null, misTurnos: [] }));
+  // Limpiar datos de la cuenta anterior: nada suyo debe sobrevivir al logout.
+  setEstado((e) => ({
+    ...e,
+    sesion: null,
+    inicializado: false,
+    servicios: [],
+    profesionales: [],
+    turnos: [],
+    logs: [],
+    equipo: [],
+    ausencias: [],
+    misTurnos: [],
+    usuarios: [],
+    sucursalesIds: [],
+    sucursalActivaId: null,
+    tieneNegocio: null,
+    nombreNegocio: null,
+    error: null,
+  }));
 }
 
 // Turnos propios del cliente (GET /turnos/mios)

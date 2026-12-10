@@ -12,7 +12,7 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "../contexts/toast";
 import { crearNegocioOnboarding } from "../api/negocios.api";
 import { esErrorInline, mensajeDeError, ApiError } from "../api/dto";
-import { useStore } from "../store";
+import { useStore, refrescarDatosAdmin } from "../store";
 
 const PASOS = [
   { id: "negocio", titulo: "Tu Negocio", icono: Building2 },
@@ -129,6 +129,9 @@ export default function OnboardingWizard() {
       });
       setCompletado(true);
       mostrarToast("¡Negocio creado correctamente! Redirigiendo...", "exito");
+      // Refrescar el gate de routing antes de navegar: sin esto el guard
+      // seguiría viendo tieneNegocio=false y devolvería al onboarding.
+      refrescarDatosAdmin().catch(() => undefined);
       // Pequeña pausa para que se vea el estado de éxito
       const destino = rol === "superadmin" ? "/admin/negocios" : "/admin";
       setTimeout(() => navigate(destino), 1200);

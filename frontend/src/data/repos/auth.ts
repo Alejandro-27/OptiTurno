@@ -12,7 +12,7 @@ import {
   actualizarPerfil as actualizarPerfilApi,
   googleLogin,
 } from "../../api/usuarios.api";
-import { supabase } from "../../config/supabase";
+import { obtenerSupabase } from "../../config/supabase";
 import { agregarUsuarioMock } from "./usuarios";
 
 export interface RegistrarCuentaInput {
@@ -296,6 +296,7 @@ export const authRepositorioApi: AuthRepositorio = {
     return actualizarPerfilApi(datos);
   },
   async googleOAuth() {
+    const supabase = await obtenerSupabase();
     if (!supabase) {
       throw new Error("Supabase no está configurado en el frontend.");
     }

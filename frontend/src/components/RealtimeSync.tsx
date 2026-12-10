@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { supabase } from "../config/supabase";
+import type { RealtimeChannel } from "@supabase/supabase-js";
+import { HAY_SUPABASE, obtenerSupabase } from "../config/supabase";
 import { usarMocks } from "../config/env";
 import { refrescarMisTurnos, refrescarTurnosAdmin, useStore } from "../store";
 
@@ -24,27 +25,36 @@ function useRealtimeTurnos(): void {
   const inicializado = useStore((s) => s.inicializado);
 
   useEffect(() => {
-    if (usarMocks() || !supabase || !inicializado || !rol) {
+    if (usarMocks() || !HAY_SUPABASE || !inicializado || !rol) {
       return;
     }
 
     const refrescar =
       rol === "cliente" ? refrescarMisTurnos : refrescarTurnosAdmin;
 
-    const canal = supabase
-      .channel("optiturno-turnos")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "turnos" },
-        () => programarRefresco(refrescar),
-      )
-      .subscribe();
+    let canal: RealtimeChannel | null = null;
+    let vivo = true;
+
+    void obtenerSupabase().then((supabase) => {
+      if (!supabase || !vivo) {
+        return;
+      }
+      canal = supabase
+        .channel("optiturno-turnos")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "turnos" },
+          () => programarRefresco(refrescar),
+        )
+        .subscribe();
+    });
 
     return () => {
+      vivo = false;
       if (temporizador) {
         clearTimeout(temporizador);
       }
-      supabase.removeChannel(canal).catch(() => undefined);
+      canal?.unsubscribe();
     };
   }, [inicializado, rol]);
 }
