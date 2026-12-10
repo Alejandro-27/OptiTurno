@@ -134,8 +134,13 @@ export const listarUsuariosNegocio = async (
 
 // Lista todos los negocios con sus sucursales (superadmin ve todos, admin_negocio ve el suyo)
 // Soporta paginación: ?page=&limit=
-export const listarNegocios = async (): Promise<NegociosListResponse> => {
-  const { data } = await apiClient.get<NegociosListResponse>("/negocios");
+export const listarNegocios = async (
+  pagina?: number,
+  limite?: number,
+): Promise<NegociosListResponse> => {
+  const { data } = await apiClient.get<NegociosListResponse>("/negocios", {
+    params: { page: pagina, limite },
+  });
   return data;
 };
 

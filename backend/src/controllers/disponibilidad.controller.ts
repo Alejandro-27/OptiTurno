@@ -14,9 +14,8 @@ export const obtenerDisponibilidadSemanalHandler = async (
 ) => {
   const sucursal = await resolverSucursalDeUsuarioService(request.usuario!.id);
   if (!sucursal) {
-    return reply
-      .status(404)
-      .send({ error: "Aún no hay sucursales registradas." });
+    // Plataforma sin sucursales todavía: semana vacía, no es un error
+    return reply.status(200).send([]);
   }
   const schedule = await listarDisponibilidadSemanalService(sucursal.id);
   return reply.status(200).send(schedule);

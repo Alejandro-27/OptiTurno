@@ -112,7 +112,7 @@ export default function AdminProfile() {
       setError(null);
       // El superadmin no pertenece a un negocio: elige cuál editar
       if (esSuperadmin) {
-        const { datos } = await listarNegocios();
+        const { datos } = await listarNegocios(1, 100);
         setNegocios(datos);
         if (datos.length === 0) {
           setError(

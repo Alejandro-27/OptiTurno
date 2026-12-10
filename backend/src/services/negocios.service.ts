@@ -414,8 +414,11 @@ export const listarNegociosAdminService = async (
   limite = 20,
   usuarioId?: string,
   rol?: string,
-) =>
-  leerConCache(CLAVES.negociosAdmin, 300, async () => {
+) => {
+  // Clave por variante: si se comparte una sola clave, la lista vacía de un
+  // admin sin negocio se sirve al superadmin (y viceversa) durante el TTL.
+  const clave = `${CLAVES.negociosAdmin}:p${pagina}:l${limite}:u${usuarioId ?? "-"}:r${rol ?? "-"}`;
+  return leerConCache(clave, 300, async () => {
     let query = supabase
       .from("negocios")
       .select(
@@ -446,6 +449,7 @@ export const listarNegociosAdminService = async (
       paginas: Math.ceil((count ?? 0) / limite),
     };
   });
+};
 
 // Lista negocios activos para catálogo público (cliente)
 // Soporta paginación y búsqueda: ?page=&limit=&busqueda=
@@ -577,7 +581,7 @@ export const cambiarEstadoNegocioService = async (
     .update({ activo, updated_at: new Date().toISOString() })
     .eq("negocio_id", negocioId);
 
-  await invalidar(CLAVES.negociosAdmin, CLAVES.sucursales);
+  await invalidar(CLAVES.negociosAdminGeneral, CLAVES.sucursales);
   return data;
 };
 
@@ -610,7 +614,7 @@ export const actualizarNegocioService = async (
   if (!data) {
     throw { status: 404, message: "El negocio no existe." };
   }
-  await invalidar(CLAVES.sucursales, CLAVES.negociosAdmin);
+  await invalidar(CLAVES.sucursales, CLAVES.negociosAdminGeneral);
   return data;
 };
 
@@ -736,7 +740,7 @@ export const eliminarNegocioService = async (
     CLAVES.sucursales,
     CLAVES.serviciosSucursal,
     CLAVES.profesionalesSucursal,
-    CLAVES.negociosAdmin,
+    CLAVES.negociosAdminGeneral,
   );
 };
 
@@ -879,7 +883,7 @@ export const crearNegocioConResponsableService = async (datos: {
     };
   }
 
-  await invalidar(CLAVES.negociosAdmin, CLAVES.sucursales);
+  await invalidar(CLAVES.negociosAdminGeneral, CLAVES.sucursales);
   return negocio;
 };
 
@@ -1030,7 +1034,13 @@ export const aprobarSolicitudNegocioService = async (solicitudId: string) => {
     throw errSolicitud;
   }
 
-  await invalidar(CLAVES.negociosAdmin, CLAVES.sucursales);
+  // El solicitante pasa a admin_negocio con sucursal nueva: refrescar su
+  // resolución de sucursal y las listas del panel.
+  await invalidar(
+    CLAVES.negociosAdminGeneral,
+    CLAVES.sucursales,
+    CLAVES.sucursalDeUsuarioGeneral,
+  );
   return { negocio, sucursal };
 };
 
@@ -1090,7 +1100,7 @@ export const actualizarSucursalService = async (
     CLAVES.sucursales,
     CLAVES.serviciosSucursal,
     CLAVES.profesionalesSucursal,
-    CLAVES.negociosAdmin,
+    CLAVES.negociosAdminGeneral,
   );
   return data;
 };
@@ -1145,6 +1155,8 @@ export const eliminarSucursalService = async (sucursalId: string) => {
     CLAVES.sucursales,
     CLAVES.serviciosSucursal,
     CLAVES.profesionalesSucursal,
+    CLAVES.negociosAdminGeneral,
+    CLAVES.sucursalDeUsuarioGeneral,
   );
   return { id: sucursalId, eliminado: true };
 };

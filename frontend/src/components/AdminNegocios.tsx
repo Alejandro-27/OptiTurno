@@ -178,7 +178,9 @@ export default function AdminNegocios() {
 
   useEffect(() => {
     recargar();
-  }, [recargar]);
+    // Precarga las solicitudes: el badge aparece sin abrir la pestaña
+    recargarSolicitudes();
+  }, [recargar, recargarSolicitudes]);
 
   const cargarEquipo = async (negocioId: string) => {
     if (usuariosNegocio[negocioId]) {

@@ -3,12 +3,14 @@ import { useNavigate } from "react-router-dom";
 import {
   ShieldAlert,
   X,
-  Mail,
+  Globe,
   MapPin,
+  Phone,
   FileText,
   AlertCircle,
 } from "lucide-react";
 import { crearSolicitudNegocio } from "../api/negocios.api";
+import { slugify } from "../utils/slugify";
 import type { CrearSolicitudNegocioInputDTO } from "../api/dto";
 import { esErrorInline, mensajeDeError } from "../api/dto";
 import { useToast } from "../contexts/toast";
@@ -239,28 +241,40 @@ export default function SolicitarNegocioForm({
             </Campo>
 
             <Campo label="Slug sugerido (URL del negocio)">
-              <div className="relative">
-                <Mail
-                  size={14}
-                  className="absolute left-3 top-3 text-slate-400"
-                />
-                <input
-                  type="text"
-                  required
-                  placeholder="ej: barberia-el-elegante"
-                  value={slugSugerido}
-                  onChange={(e) => handleSlugChange(e.target.value)}
-                  className={`${INPUT_CLS} pl-10`}
-                />
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Globe
+                    size={14}
+                    className="absolute left-3 top-3 text-slate-400"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="ej: barberia-el-elegante"
+                    value={slugSugerido}
+                    onChange={(e) => handleSlugChange(e.target.value)}
+                    className={`${INPUT_CLS} pl-10`}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSlugSugerido(slugify(nombreNegocio))}
+                  disabled={!nombreNegocio.trim()}
+                  title="Generar a partir del nombre del negocio"
+                  className="shrink-0 rounded-xl border border-border-subtle px-3 text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  Generar slug
+                </button>
               </div>
               <p className="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5">
-                Dirección web pública de tu negocio en OptiTurno.
+                Dirección web pública de tu negocio en OptiTurno. Puedes
+                escribirla o modificarla libremente.
               </p>
             </Campo>
 
             <Campo label="Teléfono de contacto">
               <div className="relative">
-                <MapPin
+                <Phone
                   size={14}
                   className="absolute left-3 top-3 text-slate-400"
                 />
@@ -269,19 +283,25 @@ export default function SolicitarNegocioForm({
                   placeholder="Ej. 3101234567"
                   value={telefono}
                   onChange={(e) => setTelefono(e.target.value)}
-                  className={INPUT_CLS}
+                  className={`${INPUT_CLS} pl-10`}
                 />
               </div>
             </Campo>
 
             <Campo label="Dirección de la sede principal">
-              <input
-                type="text"
-                placeholder="Ej. Calle 4 #5-12, Anapoima"
-                value={direccionSede}
-                onChange={(e) => setDireccionSede(e.target.value)}
-                className={INPUT_CLS}
-              />
+              <div className="relative">
+                <MapPin
+                  size={14}
+                  className="absolute left-3 top-3 text-slate-400"
+                />
+                <input
+                  type="text"
+                  placeholder="Ej. Calle 4 #5-12, Anapoima"
+                  value={direccionSede}
+                  onChange={(e) => setDireccionSede(e.target.value)}
+                  className={`${INPUT_CLS} pl-10`}
+                />
+              </div>
             </Campo>
 
             <Campo label="Descripción (opcional)">

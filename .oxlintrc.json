@@ -37,5 +37,13 @@
     "no-implied-eval": "error",
     "no-new-func": "error",
     "no-var": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["backend/src/**"],
+      "rules": {
+        "no-console": "off"
+      }
+    }
+  ]
 }

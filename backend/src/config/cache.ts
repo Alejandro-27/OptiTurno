@@ -217,7 +217,10 @@ export const CLAVES = {
   sucursales: "ot:sucursales:all",
   sucursalPorId: (sucursalId: string) => `ot:sucursal:id:${sucursalId}`,
   sucursalDeUsuario: (usuarioId: string) => `ot:sucursal:usr:${usuarioId}`,
+  sucursalDeUsuarioGeneral: "ot:sucursal:usr:*",
+  // Las listas del panel se cachean por página/rol/usuario: se invalida el prefijo
   negociosAdmin: "ot:negocios:admin",
+  negociosAdminGeneral: "ot:negocios:admin:*",
   negociosPublico: "ot:negocios:publico",
   disponibilidad: (profesionalId: string, fecha: string) =>
     `ot:disp:${profesionalId}:${fecha}`,

@@ -75,7 +75,7 @@ export const crearNegocioHandler = async (
 ) => {
   const datos = validarCuerpo(crearNegocioSchema, request.body);
   const negocio = await crearNegocioConResponsableService(datos);
-  await invalidar(CLAVES.sucursales, CLAVES.negociosAdmin);
+  await invalidar(CLAVES.sucursales, CLAVES.negociosAdminGeneral);
   return reply.status(201).send(negocio);
 };
 
@@ -101,8 +101,8 @@ export const crearSucursalHandler = async (
   await invalidar(
     CLAVES.sucursales,
     CLAVES.sucursalPorId(data.id),
-    "ot:sucursal:usr:*",
-    CLAVES.negociosAdmin,
+    CLAVES.sucursalDeUsuarioGeneral,
+    CLAVES.negociosAdminGeneral,
   );
   return reply.status(201).send(data);
 };
@@ -244,7 +244,7 @@ export const ejecutarSeederHandler = async (
     CLAVES.dispSemanalGeneral,
     CLAVES.horariosGeneral,
     CLAVES.dispGeneral,
-    "ot:sucursal:usr:*",
+    CLAVES.sucursalDeUsuarioGeneral,
   );
   return reply.status(201).send(resultado);
 };
@@ -456,7 +456,7 @@ export const aprobarSolicitudNegocioHandler = async (
 ) => {
   const { id } = validarParams(idParamsSchema, request.params);
   const resultado = await aprobarSolicitudNegocioService(id);
-  await invalidar(CLAVES.negociosAdmin, CLAVES.sucursales);
+  await invalidar(CLAVES.negociosAdminGeneral, CLAVES.sucursales);
   return reply.status(200).send(resultado);
 };
 

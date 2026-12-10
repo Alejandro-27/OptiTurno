@@ -11,9 +11,8 @@ export const listarActividadHandler = async (
 ) => {
   const sucursal = await resolverSucursalDeUsuarioService(request.usuario!.id);
   if (!sucursal) {
-    return reply
-      .status(404)
-      .send({ error: "Aún no hay sucursales registradas." });
+    // Plataforma sin sucursales todavía: lista vacía, no es un error
+    return reply.status(200).send([]);
   }
   const actividad = await listarActividadService(sucursal.id);
   return reply.status(200).send(actividad);

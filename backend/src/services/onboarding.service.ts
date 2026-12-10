@@ -96,7 +96,12 @@ export const crearNegocioOnboardingService = async (
   }
 
   // Invalidar cachés de catálogos públicos
-  await invalidar(CLAVES.sucursales, CLAVES.sucursalPorId(sucursal.id));
+  await invalidar(
+    CLAVES.negociosAdminGeneral,
+    CLAVES.sucursales,
+    CLAVES.sucursalDeUsuarioGeneral,
+    CLAVES.sucursalPorId(sucursal.id),
+  );
 
   return {
     negocio: {
