@@ -7,6 +7,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 import ToastContainer from "./components/ToastContainer";
 import RealtimeSync from "./components/RealtimeSync";
 import NotFound from "./components/NotFound";
@@ -279,6 +280,7 @@ export default function App() {
       <ToastContainer />
       <RealtimeSync />
       <CookieBanner />
+      <Analytics />
     </ToastProvider>
   );
 }
