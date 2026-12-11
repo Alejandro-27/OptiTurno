@@ -3,6 +3,7 @@ export const env = {
   SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL || "",
   SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY || "",
   GA_MEASUREMENT_ID: import.meta.env.VITE_GA_MEASUREMENT_ID || "",
+  CLARITY_PROJECT_ID: import.meta.env.VITE_CLARITY_PROJECT_ID || "",
 };
 
 export function usarMocks(): boolean {

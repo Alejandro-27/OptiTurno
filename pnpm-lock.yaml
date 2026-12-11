@@ -75,6 +75,9 @@ importers:
 
   frontend:
     dependencies:
+      '@microsoft/clarity':
+        specifier: ^1.0.2
+        version: 1.0.2
       '@supabase/supabase-js':
         specifier: ^2.108.1
         version: 2.108.1
@@ -724,6 +727,9 @@ packages:
   '@lukeed/ms@2.0.2':
     resolution: {integrity: sha512-9I2Zn6+NJLfaGoz9jN3lpwDgAYvfGeNYdbAIjJOqzs4Tpc+VU3Jqq4IofSUBKajiDS8k9fZIg18/z13mpk1bsA==}
     engines: {node: '>=8'}
+
+  '@microsoft/clarity@1.0.2':
+    resolution: {integrity: sha512-9EZYROFpJxEGmQpHvUFqvD3ZJ7QQSqnibYSWmS+1xusoZfG1QQ1/Al9yVBBc11DWMbJrs1pe1hLT273it/skJg==}
 
   '@node-cron/fastify@0.1.0':
     resolution: {integrity: sha512-rXP9c/f5rOd5TZv4l7cf4iW0ppj7mGslV/lhpoY5Hgt5rTsypi9BtHQLHbgpU3jrF55MlF8t0VzxmhmaXbSyzA==}
@@ -2963,6 +2969,8 @@ snapshots:
   '@keyv/serialize@1.1.1': {}
 
   '@lukeed/ms@2.0.2': {}
+
+  '@microsoft/clarity@1.0.2': {}
 
   '@node-cron/fastify@0.1.0(fastify@5.8.5)(node-cron@4.6.0)':
     dependencies:
