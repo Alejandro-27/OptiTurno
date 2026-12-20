@@ -68,7 +68,8 @@ export const actualizarNegocioSchema = z
     (d) =>
       d.nombre !== undefined ||
       d.slug !== undefined ||
-      d.categoria !== undefined,
+      d.categoria !== undefined ||
+      d.logo_url !== undefined,
     {
       message: "No hay campos para actualizar.",
     },

@@ -401,6 +401,7 @@ export interface ActualizarNegocioInputDTO {
   nombre?: string;
   slug?: string;
   categoria?: string;
+  logo_url?: string | null;
 }
 
 export interface CrearSucursalInputDTO {

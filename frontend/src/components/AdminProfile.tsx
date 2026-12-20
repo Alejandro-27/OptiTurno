@@ -1,17 +1,59 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Building2, MapPin, Phone, Globe, X } from "lucide-react";
+import { Building2, MapPin, Phone, Globe, X, Cloud } from "lucide-react";
 import { useToast } from "../contexts/toast";
 import {
   obtenerMiNegocio,
   actualizarNegocio,
   listarNegocios,
 } from "../api/negocios.api";
+import {
+  obtenerFirmaSubida,
+  subirImagenCloudinary,
+} from "../api/cloudinary.api";
 import type { NegocioAdminDTO, ActualizarNegocioInputDTO } from "../api/dto";
 import { esErrorInline, mensajeDeError } from "../api/dto";
 import { useStore } from "../store";
 
 const INPUT_CLS =
   "w-full bg-surface border border-border-subtle rounded-xl py-3 px-3 text-base md:text-sm font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors";
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+];
+
+/** Valida los magic bytes (cabecera binaria) de un archivo de imagen */
+async function validarMagicBytes(archivo: File): Promise<boolean> {
+  const cabecera = archivo.slice(0, 12);
+  const bytes = await cabecera.arrayBuffer();
+  const arr = new Uint8Array(bytes);
+
+  switch (archivo.type) {
+    case "image/jpeg":
+    case "image/jpg":
+      return arr[0] === 0xff && arr[1] === 0xd8 && arr[2] === 0xff;
+    case "image/png":
+      return (
+        arr[0] === 0x89 && arr[1] === 0x50 && arr[2] === 0x4e && arr[3] === 0x47
+      );
+    case "image/webp":
+      return (
+        arr[0] === 0x52 &&
+        arr[1] === 0x49 &&
+        arr[2] === 0x46 &&
+        arr[3] === 0x46 &&
+        arr[8] === 0x57 &&
+        arr[9] === 0x45 &&
+        arr[10] === 0x42 &&
+        arr[11] === 0x50
+      );
+    default:
+      return false;
+  }
+}
 
 const CATEGORIAS_PREDEFINIDAS = [
   "Estética & Barberías",
@@ -28,6 +70,7 @@ interface NegocioEditable {
   nombre: string;
   slug: string;
   categoria: string | null;
+  logo_url?: string | null;
   sucursales: Array<{
     id: string;
     nombre: string;
@@ -42,6 +85,7 @@ const desdeAdmin = (n: NegocioAdminDTO): NegocioEditable => ({
   nombre: n.nombre,
   slug: n.slug,
   categoria: n.categoria,
+  logo_url: n.logo_url ?? null,
   sucursales: n.sucursales.map((s) => ({
     id: s.id,
     nombre: s.nombre,
@@ -87,6 +131,14 @@ export default function AdminProfile() {
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
 
+  // Estados del logo del comercio
+  const [logoArchivo, setLogoArchivo] = useState<File | null>(null);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+  const [logoUrlNuevo, setLogoUrlNuevo] = useState<string | null>(null);
+  const [subiendoLogo, setSubiendoLogo] = useState(false);
+  const [logoEliminado, setLogoEliminado] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+
   const aplicarNegocio = useCallback((data: NegocioEditable) => {
     setNegocio(data);
     setName(data.nombre);
@@ -104,6 +156,11 @@ export default function AdminProfile() {
     const primeraSucursal = data.sucursales?.[0];
     setAddress(primeraSucursal?.direccion || "");
     setPhone(primeraSucursal?.telefono || "");
+    // Resetear estados del logo al cambiar de comercio
+    setLogoArchivo(null);
+    setLogoUrlNuevo(data.logo_url || null);
+    setLogoEliminado(false);
+    setLogoError(null);
   }, []);
 
   const cargarNegocio = useCallback(async () => {
@@ -142,7 +199,14 @@ export default function AdminProfile() {
 
   useEffect(() => {
     cargarNegocio();
-  }, [cargarNegocio]);
+
+    // Liberar URL de objeto al desmontar
+    return () => {
+      if (logoPreviewUrl) {
+        URL.revokeObjectURL(logoPreviewUrl);
+      }
+    };
+  }, [cargarNegocio, logoPreviewUrl]);
 
   const handleCategoryChange = (valor: string) => {
     setCategory(valor);
@@ -152,6 +216,71 @@ export default function AdminProfile() {
       setShowCustomCategory(false);
       setCategoryCustom("");
     }
+  };
+
+  // ---- Logo del comercio ----
+
+  const manejarSeleccionLogo = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const archivo = e.target.files?.[0] ?? null;
+    e.target.value = "";
+    setLogoError(null);
+
+    if (!archivo) {
+      return;
+    }
+
+    if (!ALLOWED_IMAGE_TYPES.includes(archivo.type)) {
+      setLogoError(
+        `Tipo de archivo no válido: ${archivo.name}. Usa JPG, PNG o WEBP.`,
+      );
+      return;
+    }
+    if (archivo.size > MAX_FILE_SIZE) {
+      setLogoError(`Archivo demasiado grande: ${archivo.name}. Máximo 5 MB.`);
+      return;
+    }
+
+    const esValido = await validarMagicBytes(archivo);
+    if (!esValido) {
+      setLogoError(`Archivo no es una imagen válida: ${archivo.name}.`);
+      return;
+    }
+
+    setLogoArchivo(archivo);
+    setLogoEliminado(false);
+    setLogoPreviewUrl(URL.createObjectURL(archivo));
+  };
+
+  const subirLogo = async () => {
+    if (!logoArchivo) {
+      return;
+    }
+    setSubiendoLogo(true);
+    setLogoError(null);
+    try {
+      const firma = await obtenerFirmaSubida("optiturno/logos");
+      const url = await subirImagenCloudinary(logoArchivo, firma);
+      setLogoUrlNuevo(url);
+      setLogoArchivo(null);
+      setLogoPreviewUrl(null);
+      setLogoEliminado(false);
+    } catch (err) {
+      setLogoError(
+        err instanceof Error ? err.message : "Error al subir el logo.",
+      );
+    } finally {
+      setSubiendoLogo(false);
+    }
+  };
+
+  const quitarLogo = () => {
+    setLogoArchivo(null);
+    setLogoPreviewUrl(null);
+    setLogoUrlNuevo(null);
+    setLogoEliminado(true);
+    setLogoError(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -169,6 +298,14 @@ export default function AdminProfile() {
       slug: subdomain.trim(),
       categoria: categoriaFinal,
     };
+
+    // Resolver el valor de logo_url a enviar
+    if (logoEliminado) {
+      campos.logo_url = null;
+    } else if (logoUrlNuevo) {
+      campos.logo_url = logoUrlNuevo;
+    }
+    // Si no hay cambios en el logo, no se envía el campo (se conserva el actual)
     setSaving(true);
     setError(null);
     try {
@@ -373,6 +510,92 @@ export default function AdminProfile() {
               </div>
             </Campo>
           </div>
+
+          {/* Logo del comercio */}
+          <Campo label="Logo del Comercio">
+            <div className="flex flex-col items-center gap-3">
+              <div className="relative w-32 h-32 rounded-xl bg-slate-100 dark:bg-slate-800 border border-border-subtle overflow-hidden flex items-center justify-center">
+                {logoUrlNuevo ? (
+                  <img
+                    src={logoUrlNuevo}
+                    alt="Logo del comercio"
+                    className="w-full h-full object-contain"
+                  />
+                ) : negocio.logo_url ? (
+                  <img
+                    src={negocio.logo_url}
+                    alt="Logo del comercio"
+                    className="w-full h-full object-contain"
+                  />
+                ) : logoPreviewUrl ? (
+                  <img
+                    src={logoPreviewUrl}
+                    alt="Vista previa del logo"
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <Cloud
+                    size={32}
+                    className="text-slate-400 dark:text-slate-500"
+                  />
+                )}
+                {logoEliminado && (
+                  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 bg-white/90 dark:bg-slate-900/90 text-[10px] font-semibold text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full">
+                    Se quitará al guardar
+                  </span>
+                )}
+              </div>
+              {logoError && (
+                <div className="flex items-center gap-1 text-[10px] text-rose-600 dark:text-rose-400">
+                  <X size={12} />
+                  {logoError}
+                </div>
+              )}
+              <div className="flex gap-2 w-full">
+                <label className="flex-1 cursor-pointer rounded-lg border border-border-subtle bg-surface dark:bg-slate-800 px-4 py-2.5 text-xs font-semibold text-text-muted hover:border-primary hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                    onChange={manejarSeleccionLogo}
+                    disabled={subiendoLogo}
+                    className="sr-only"
+                  />
+                  {logoArchivo ? "Cambiar archivo" : "Subir logo"}
+                </label>
+                {logoArchivo && !subiendoLogo ? (
+                  <button
+                    type="button"
+                    onClick={subirLogo}
+                    disabled={subiendoLogo}
+                    className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {subiendoLogo ? (
+                      <span className="w-3 h-3 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                    ) : (
+                      "Subir a Cloudinary"
+                    )}
+                  </button>
+                ) : !logoUrlNuevo &&
+                  !negocio.logo_url &&
+                  !logoPreviewUrl ? null : (
+                  <button
+                    type="button"
+                    onClick={quitarLogo}
+                    disabled={subiendoLogo}
+                    className="flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Quitar logo
+                  </button>
+                )}
+              </div>
+              {!logoUrlNuevo && !negocio.logo_url && !logoPreviewUrl ? (
+                <p className="text-[10px] text-slate-400 dark:text-slate-500">
+                  El logo se muestra en el catálogo público y en el ticket de
+                  reserva.
+                </p>
+              ) : null}
+            </div>
+          </Campo>
 
           {error && (
             <div className="flex items-center gap-2 text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
