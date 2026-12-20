@@ -293,40 +293,50 @@ export default function AdminProfile() {
       category === "Otra (especificar)" && categoryCustom.trim()
         ? categoryCustom.trim()
         : category || null;
-    const campos: ActualizarNegocioInputDTO = {
+
+    // Construir el payload solo con campos que tienen valor real.
+    // No enviar strings vacíos ni nulos en campos opcionales: el backend
+    // rechaza null en campos que solo aceptan string (z.string sin .nullable()).
+    const campos: Record<string, string | null | undefined> = {
       nombre: name.trim(),
       slug: subdomain.trim(),
-      categoria: categoriaFinal,
     };
-
-    // Resolver el valor de logo_url a enviar
+    if (categoriaFinal) {
+      campos.categoria = categoriaFinal;
+    }
     if (logoEliminado) {
       campos.logo_url = null;
     } else if (logoUrlNuevo) {
       campos.logo_url = logoUrlNuevo;
     }
     // Si no hay cambios en el logo, no se envía el campo (se conserva el actual)
+
     setSaving(true);
     setError(null);
     try {
       if (!negocio) {
         return;
       }
-      await actualizarNegocio(negocio.id, campos);
+      await actualizarNegocio(negocio.id, campos as ActualizarNegocioInputDTO);
       mostrarToast("Comercio actualizado correctamente.", "exito");
       setNegocio((n) =>
         n
           ? {
               ...n,
               nombre: name.trim(),
-              categoria: categoriaFinal,
+              categoria: categoriaFinal ?? n.categoria ?? null,
               slug: subdomain.trim(),
+              logo_url: logoEliminado
+                ? null
+                : (logoUrlNuevo ?? n.logo_url ?? null),
             }
           : n,
       );
     } catch (err) {
       if (esErrorInline(err)) {
         setError(mensajeDeError(err, "No se pudo actualizar el comercio."));
+      } else {
+        setError("No se pudo actualizar el comercio.");
       }
     } finally {
       setSaving(false);

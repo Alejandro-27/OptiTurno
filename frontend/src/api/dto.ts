@@ -400,7 +400,7 @@ export interface CambiarEstadoNegocioInputDTO {
 export interface ActualizarNegocioInputDTO {
   nombre?: string;
   slug?: string;
-  categoria?: string;
+  categoria?: string | null;
   logo_url?: string | null;
 }
 

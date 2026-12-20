@@ -61,7 +61,7 @@ export const actualizarNegocioSchema = z
   .object({
     nombre: z.string().trim().min(2).optional(),
     slug: z.string().trim().min(2).optional(),
-    categoria: z.string().trim().min(1).optional(),
+    categoria: z.string().trim().min(1).optional().nullable(),
     logo_url: z.string().url().optional().nullable(),
   })
   .refine(

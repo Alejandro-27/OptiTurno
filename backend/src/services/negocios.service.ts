@@ -591,7 +591,7 @@ export const actualizarNegocioService = async (
   campos: {
     nombre?: string;
     slug?: string;
-    categoria?: string;
+    categoria?: string | null;
     logo_url?: string | null;
   },
 ) => {
