@@ -12,7 +12,7 @@ import {
 } from "../api/cloudinary.api";
 import type { NegocioAdminDTO, ActualizarNegocioInputDTO } from "../api/dto";
 import { esErrorInline, mensajeDeError } from "../api/dto";
-import { useStore } from "../store";
+import { useStore, actualizarLogoNegocio } from "../store";
 
 const INPUT_CLS =
   "w-full bg-surface border border-border-subtle rounded-xl py-3 px-3 text-base md:text-sm font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors";
@@ -260,16 +260,43 @@ export default function AdminProfile() {
     setSubiendoLogo(true);
     setLogoError(null);
     try {
+      // eslint-disable-next-line no-console
+      console.log("[Logo] Solicitando firma de subida a Cloudinary:", {
+        archivo: logoArchivo.name,
+        tipo: logoArchivo.type,
+        tamano: logoArchivo.size,
+        carpeta: "optiturno/logos",
+      });
       const firma = await obtenerFirmaSubida("optiturno/logos");
+      // eslint-disable-next-line no-console
+      console.log("[Logo] Firma obtenida:", {
+        timestamp: firma.timestamp,
+        carpeta: firma.folder,
+        cloudName: firma.cloudName,
+        url: firma.url,
+      });
+
       const url = await subirImagenCloudinary(logoArchivo, firma);
+      // eslint-disable-next-line no-console
+      console.log("[Logo] Subida a Cloudinary completada:", {
+        url,
+        archivo: logoArchivo.name,
+      });
       setLogoUrlNuevo(url);
       setLogoArchivo(null);
       setLogoPreviewUrl(null);
       setLogoEliminado(false);
+      mostrarToast("Logo subido a Cloudinary correctamente.", "exito");
     } catch (err) {
-      setLogoError(
-        err instanceof Error ? err.message : "Error al subir el logo.",
-      );
+      const mensaje =
+        err instanceof Error ? err.message : "Error al subir el logo.";
+      // eslint-disable-next-line no-console
+      console.error("[Logo] Error en subida a Cloudinary:", {
+        archivo: logoArchivo.name,
+        error: mensaje,
+      });
+      setLogoError(mensaje);
+      mostrarToast(mensaje, "error");
     } finally {
       setSubiendoLogo(false);
     }
@@ -319,6 +346,9 @@ export default function AdminProfile() {
       }
       await actualizarNegocio(negocio.id, campos as ActualizarNegocioInputDTO);
       mostrarToast("Comercio actualizado correctamente.", "exito");
+      actualizarLogoNegocio(
+        logoEliminado ? null : (logoUrlNuevo ?? negocio.logo_url ?? null),
+      );
       setNegocio((n) =>
         n
           ? {
@@ -333,6 +363,20 @@ export default function AdminProfile() {
           : n,
       );
     } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error("[Logo] Error al guardar negocio:", {
+        negocioId: negocio?.id,
+        campos: {
+          nombre: name.trim(),
+          slug: subdomain.trim(),
+          categoria: categoriaFinal ?? undefined,
+          logo_url: logoEliminado
+            ? null
+            : logoUrlNuevo
+              ? logoUrlNuevo
+              : undefined,
+        },
+      });
       if (esErrorInline(err)) {
         setError(mensajeDeError(err, "No se pudo actualizar el comercio."));
       } else {

@@ -614,7 +614,11 @@ export const actualizarNegocioService = async (
   if (!data) {
     throw { status: 404, message: "El negocio no existe." };
   }
-  await invalidar(CLAVES.sucursales, CLAVES.negociosAdminGeneral);
+  await invalidar(
+    CLAVES.sucursales,
+    CLAVES.negociosAdminGeneral,
+    CLAVES.negociosPublico,
+  );
   return data;
 };
 

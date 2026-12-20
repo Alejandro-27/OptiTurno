@@ -343,6 +343,15 @@ export default function ClientPwa() {
                         ))}
                       </select>
                     </Campo>
+                    {negocioSeleccionado?.logo_url && (
+                      <div className="flex items-center justify-center">
+                        <img
+                          src={negocioSeleccionado.logo_url}
+                          alt="Logo del negocio"
+                          className="h-16 w-auto rounded-xl object-contain bg-slate-100 dark:bg-slate-800 border border-border-subtle"
+                        />
+                      </div>
+                    )}
                   </div>
 
                   {/* Selector de sucursal */}

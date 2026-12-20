@@ -57,6 +57,8 @@ export interface AppState {
   tieneNegocio: boolean | null;
   // Nombre del comercio o sucursal activa
   nombreNegocio: string | null;
+  // Logo del comercio (para mostrar en header del admin y vistas públicas)
+  logoUrl: string | null;
 }
 
 const estadoInicial: AppState = {
@@ -79,6 +81,7 @@ const estadoInicial: AppState = {
   usuarios: [],
   tieneNegocio: null,
   nombreNegocio: null,
+  logoUrl: null,
 };
 
 let estado: AppState = estadoInicial;
@@ -527,6 +530,13 @@ export async function actualizarPerfil(datos: {
       : e,
   );
   return perfil;
+}
+
+export function actualizarLogoNegocio(logoUrl: string | null): void {
+  setEstado((e) => ({
+    ...e,
+    logoUrl,
+  }));
 }
 
 export async function guardarServicio(

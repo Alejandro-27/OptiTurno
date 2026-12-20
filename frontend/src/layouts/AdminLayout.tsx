@@ -123,6 +123,7 @@ const TABS: Record<string, { titulo: string; subtitulo: string }> = {
 export default function AdminLayout() {
   const sesion = useStore((s) => s.sesion);
   const errorDatos = useStore((s) => s.error);
+  const logoUrl = useStore((s) => s.logoUrl);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [sidebarAbierto, setSidebarAbierto] = useState(false);
@@ -218,9 +219,17 @@ export default function AdminLayout() {
               <Menu size={20} />
             </button>
             <Link to="/admin" className="flex items-center gap-3 min-w-0">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-base font-extrabold text-white shadow-lg shadow-indigo-600/25">
-                OT
-              </div>
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt="Logo del comercio"
+                  className="h-10 w-10 rounded-xl object-contain bg-slate-100 dark:bg-slate-800"
+                />
+              ) : (
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-base font-extrabold text-white shadow-lg shadow-indigo-600/25">
+                  OT
+                </div>
+              )}
               <div className="text-left min-w-0">
                 <h1 className="font-display text-base font-semibold leading-none tracking-tight text-slate-900 dark:text-slate-50">
                   OptiTurno

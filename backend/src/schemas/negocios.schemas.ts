@@ -62,7 +62,14 @@ export const actualizarNegocioSchema = z
     nombre: z.string().trim().min(2).optional(),
     slug: z.string().trim().min(2).optional(),
     categoria: z.string().trim().min(1).optional().nullable(),
-    logo_url: z.string().url().optional().nullable(),
+    logo_url: z
+      .string()
+      .url()
+      .optional()
+      .nullable()
+      .refine((url) => !url || url.startsWith("https://res.cloudinary.com/"), {
+        message: "La URL del logo debe ser de Cloudinary.",
+      }),
   })
   .refine(
     (d) =>
