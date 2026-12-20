@@ -19,6 +19,10 @@ export const apiClient = axios.create({
 // no sesión caída (no redirige, el formulario muestra el error inline).
 const RUTAS_AUTH = ["/usuarios/login", "/usuarios/registrar"];
 
+// Evita que varios 401 en paralelo disparen redirecciones y toasts duplicados.
+let manejando401 = false;
+let promesa401: Promise<void> | null = null;
+
 // Interceptor de petición: adjunta el token de sesión (Supabase o simulado) en cada petición
 apiClient.interceptors.request.use(async (config) => {
   const token = getSessionToken();
@@ -41,24 +45,44 @@ function mensajeDeHTTP(error: AxiosError): string {
 // sesión caída (401). Regla: nunca llega un texto técnico a la UI.
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<{ error?: string }>) => {
+  async (error: AxiosError<{ error?: string }>) => {
     const estatus = error.response?.status;
     const url = error.config?.url ?? "";
     const esFlujoAuth = RUTAS_AUTH.some((ruta) => url.includes(ruta));
     const mensaje = mensajeDeHTTP(error);
 
     // Sesión inválida/expirada (fuera del flujo de login): cerrar sesión,
-    // avisar y volver al inicio.
+    // avisar y volver al inicio. Se deduplica para evitar múltiples
+    // redirecciones/toasts cuando varias peticiones paralelas devuelven 401.
     if (estatus === 401 && !esFlujoAuth) {
-      setSessionToken(null);
-      setSesionPersistida(null);
-      notificarExterno(
-        "Tu sesión ha expirado. Por favor, iniciá sesión nuevamente.",
-        "info",
-      );
-      if (typeof window !== "undefined" && window.location.pathname !== "/") {
-        window.location.assign("/");
+      if (manejando401) {
+        return promesa401
+          ? promesa401.then(() =>
+              Promise.reject(new ApiError(mensaje, estatus)),
+            )
+          : Promise.reject(new ApiError(mensaje, estatus));
       }
+
+      manejando401 = true;
+      promesa401 = (async () => {
+        setSessionToken(null);
+        setSesionPersistida(null);
+        notificarExterno(
+          "Tu sesión ha expirado. Por favor, iniciá sesión nuevamente.",
+          "info",
+        );
+        if (typeof window !== "undefined" && window.location.pathname !== "/") {
+          window.location.assign("/");
+        }
+      })();
+
+      try {
+        await promesa401;
+      } finally {
+        manejando401 = false;
+        promesa401 = null;
+      }
+
       return Promise.reject(new ApiError(mensaje, estatus));
     }
 

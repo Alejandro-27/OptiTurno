@@ -81,6 +81,11 @@ function SoloAdminConNegocio() {
     return null;
   }
 
+  // Sin sesión válida (token expirado o inválido): volver al inicio
+  if (!sesion) {
+    return <Navigate to="/" replace />;
+  }
+
   // Superadmin siempre pasa; admin_negocio solo si tiene negocio
   if (esAdminNegocio && !tieneNegocio && !esSuperadmin) {
     return <Navigate to="/admin/onboarding" replace />;

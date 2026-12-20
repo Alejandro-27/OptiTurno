@@ -275,42 +275,46 @@ export async function iniciarApp(): Promise<void> {
       tieneNegocio = true;
     }
 
-    // Validar la sesión contra el backend: si el token expiró o el usuario
-    // fue eliminado, se limpia la sesión.
-    const validarPerfil = repositorios.auth
-      .obtenerPerfil()
-      .then((perfil) => {
-        // Reemplazamos la sesión con el perfil actualizado del backend.
-        sesion!.usuario = perfil;
-      })
-      .catch(async () => {
-        sesionValida = null;
-        errorSesion = "Tu sesión ha expirado. Inicia sesión nuevamente.";
-        await repositorios.auth.logout();
-      });
+    // Validar la sesión contra el backend PRIMERO: si el token expiró o el
+    // usuario fue eliminado, no se hacen más llamadas protegidas y la
+    // sesión se invalida. Esto evita que múltiples peticiones paralelas
+    // (obtenerPerfil + obtenerMiNegocio / listarSucursales) disparen 401
+    // simultáneos y toasts/redirecciones duplicadas.
+    let perfilValido = true;
+    try {
+      const perfil = await repositorios.auth.obtenerPerfil();
+      // Reemplazamos la sesión con el perfil actualizado del backend.
+      sesion!.usuario = perfil;
+    } catch {
+      sesionValida = null;
+      errorSesion = "Tu sesión ha expirado. Inicia sesión nuevamente.";
+      await repositorios.auth.logout();
+      perfilValido = false;
+    }
 
-    // Solo lo que decide la ruta: sucursales del superadmin o si el
-    // admin_negocio ya tiene comercio (onboarding vs panel).
-    const resolverRuta =
-      rol === "superadmin"
-        ? repositorios.sucursales
-            .listarSucursales()
-            .then((sucursales) => {
-              sucursalesIds = sucursales.map((s) => s.id);
-            })
-            .catch(() => undefined)
-        : rol === "admin_negocio"
+    // Solo si el perfil es válido, resolver lo que decide la ruta.
+    if (perfilValido) {
+      const resolverRuta =
+        rol === "superadmin"
           ? repositorios.sucursales
-              .obtenerMiNegocio()
-              .then((negocio) => {
-                tieneNegocio = Boolean(negocio);
+              .listarSucursales()
+              .then((sucursales) => {
+                sucursalesIds = sucursales.map((s) => s.id);
               })
-              .catch(() => {
-                tieneNegocio = false;
-              })
-          : Promise.resolve();
+              .catch(() => undefined)
+          : rol === "admin_negocio"
+            ? repositorios.sucursales
+                .obtenerMiNegocio()
+                .then((negocio) => {
+                  tieneNegocio = Boolean(negocio);
+                })
+                .catch(() => {
+                  tieneNegocio = false;
+                })
+            : Promise.resolve();
 
-    await Promise.all([validarPerfil, resolverRuta]);
+      await resolverRuta;
+    }
   }
 
   // admin_negocio y empleado solo ven su sucursal asignada en la sesión.

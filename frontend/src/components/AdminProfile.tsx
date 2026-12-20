@@ -115,6 +115,7 @@ function Campo({
 // Carga los datos reales desde la API (obtenerMiNegocio) y permite editarlos.
 export default function AdminProfile() {
   const { mostrarToast } = useToast();
+  const sesion = useStore((s) => s.sesion);
   const esSuperadmin = useStore((s) => s.sesion?.usuario.rol === "superadmin");
   const [negocio, setNegocio] = useState<NegocioEditable | null>(null);
   const [negocios, setNegocios] = useState<NegocioAdminDTO[]>([]);
@@ -164,6 +165,12 @@ export default function AdminProfile() {
   }, []);
 
   const cargarNegocio = useCallback(async () => {
+    // Sin sesión válida no se hacen llamadas protegidas (evita 401 en
+    // /onboarding/mi-negocio o /usuarios/me cuando el token expiró).
+    if (!sesion) {
+      setCargando(false);
+      return;
+    }
     try {
       setCargando(true);
       setError(null);
