@@ -15,37 +15,6 @@ export interface SucursalesRepositorio {
   obtenerMiNegocio(): Promise<MiNegocioDTO | null>;
 }
 
-const SUCURSAL_PRINCIPAL: SucursalDTO = {
-  id: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-  negocio_id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-  nombre: "Sede Central Anapoima",
-  direccion: "Calle 4 #5-12",
-  telefono: "3101234567",
-  negocios: { nombre: "Barbería El Elegante" },
-};
-
-const NEGOCIO_PRINCIPAL: MiNegocioDTO = {
-  id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-  nombre: "Barbería El Elegante",
-  slug: "barberia-el-elegante",
-  categoria: "Estética & Barberías",
-  admin_usuario_id: "11111111-1111-1111-1111-111111111111",
-  sucursales: [SUCURSAL_PRINCIPAL],
-};
-
-export const sucursalesRepositorioMock: SucursalesRepositorio = {
-  async listarSucursales() {
-    return [{ ...SUCURSAL_PRINCIPAL }];
-  },
-  async obtenerSucursalActiva() {
-    return { ...SUCURSAL_PRINCIPAL };
-  },
-  async obtenerMiNegocio() {
-    // En mock, el admin_negocio de prueba SÍ tiene negocio
-    return { ...NEGOCIO_PRINCIPAL };
-  },
-};
-
 export const sucursalesRepositorioApi: SucursalesRepositorio = {
   async listarSucursales() {
     return obtenerSucursales();

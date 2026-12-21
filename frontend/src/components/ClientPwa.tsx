@@ -1,11 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, ArrowRight, MapPin } from "lucide-react";
-import {
-  repositorios,
-  turnosRepositorioMock,
-  initialServices,
-} from "../data/index";
+import { repositorios } from "../data/index";
 import type { Service, Profesional } from "../types";
 import type { NegocioAdminDTO, SucursalAdminDTO } from "../api/dto";
 import { reservarTurno, listarProfesionales, useStore } from "../store";
@@ -169,15 +165,7 @@ export default function ClientPwa() {
         );
         setDisponibilidad(d);
       } catch {
-        try {
-          const d = await turnosRepositorioMock.obtenerDisponibilidad(
-            selectedProfesional.id,
-            selectedDateISO,
-          );
-          setDisponibilidad(d);
-        } catch {
-          setDisponibilidad(null);
-        }
+        setDisponibilidad(null);
       } finally {
         setDisponibilidadCargando(false);
       }
@@ -206,13 +194,17 @@ export default function ClientPwa() {
     setError(null);
     try {
       const clienteId = sesion?.usuario.id;
+      if (!clienteId) {
+        setError("Sesión no válida. Inicia sesión nuevamente.");
+        return;
+      }
       await reservarTurno({
-        cliente_id: clienteId || "cli-invitado",
+        cliente_id: clienteId,
         profesional_id: selectedProfesional!.id,
         servicio_id: selectedService!.id,
         fecha: selectedDateISO,
         hora_inicio: SACAR_HORA_24H(selectedHour),
-        cliente_nombre: sesion?.usuario.nombre || "Cliente",
+        cliente_nombre: sesion?.usuario.nombre || "",
         servicio_nombre: selectedService!.name,
         servicio_precio: selectedService!.price,
         acepto_condiciones: true,
@@ -284,7 +276,7 @@ export default function ClientPwa() {
             ) : (
               <div className="flex items-center gap-2">
                 <span className="font-display text-sm font-semibold text-slate-900 dark:text-slate-50">
-                  {nombreNegocio || "Studio OptiTurno"}
+                  {nombreNegocio || ""}
                 </span>
               </div>
             )}
@@ -409,9 +401,7 @@ export default function ClientPwa() {
                         <div className="relative z-20 space-y-1">
                           <div className="flex items-center">
                             <span className="rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-bold text-white">
-                              {serviciosFiltrados.length > 0
-                                ? serviciosFiltrados.length
-                                : initialServices.length}
+                              {serviciosFiltrados.length}
                               servicios disponibles
                             </span>
                             <span className="pl-2 text-[9px] font-bold text-white/90">
@@ -419,10 +409,11 @@ export default function ClientPwa() {
                             </span>
                           </div>
                           <h3 className="font-display text-sm font-semibold leading-none text-white">
-                            Cortes & Estilo Masculino
+                            {negocioSeleccionado?.nombre || "Negocio"}
                           </h3>
                           <p className="flex items-center gap-1 text-[10px] text-indigo-100 dark:text-slate-300">
-                            <MapPin size={10} /> Sede Bogotá Central
+                            <MapPin size={10} />
+                            {sucursalSeleccionada?.nombre || "Seleccionar sede"}
                           </p>
                         </div>
                       </div>
@@ -434,7 +425,7 @@ export default function ClientPwa() {
                         <div className="space-y-3">
                           {(serviciosFiltrados.length > 0
                             ? serviciosFiltrados
-                            : initialServices
+                            : []
                           ).map((svc) => (
                             <ServiceCard
                               key={svc.id}

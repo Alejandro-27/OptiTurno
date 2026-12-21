@@ -9,7 +9,6 @@ import {
   type CrearProfesionalInput,
   type EditarProfesionalInput,
 } from "../../api/profesionales.api";
-import { defaultAvailability } from "../../data/index";
 import { profesionalDtoToUI } from "../mappers";
 
 export interface DatosCrearProfesional {
@@ -46,95 +45,6 @@ export interface ProfesionalesRepositorio {
     schedule: DayAvailability[],
   ): Promise<DayAvailability[]>;
 }
-
-const profesionalesMock: Profesional[] = [
-  {
-    id: "elena",
-    nombre: "Elena Ríos",
-    especialidad: "Barbería y Estilismo",
-    usuarioId: "usr-1101",
-    email: "elena@elelegante.com",
-  },
-  {
-    id: "carlos",
-    nombre: "Carlos Méndez",
-    especialidad: "Cortes clásicos y degradados",
-    usuarioId: "usr-1102",
-    email: "carlos@elelegante.com",
-  },
-  {
-    id: "andres",
-    nombre: "Andrés Barbero",
-    especialidad: "Barba y arreglo facial",
-    usuarioId: "usr-1103",
-    email: "andres@elelegante.com",
-  },
-];
-
-export const profesionalesRepositorioMock: ProfesionalesRepositorio = {
-  async listarProfesionales() {
-    return profesionalesMock.map((p) => ({ ...p }));
-  },
-  async crearProfesional(datos, _sucursalId) {
-    const nuevo: Profesional = {
-      id: `prof-${Math.random().toString(36).slice(2, 10)}`,
-      nombre: datos.nombre,
-      especialidad: datos.especialidad || "General",
-      usuarioId: `usr-${Math.random().toString(36).slice(2, 10)}`,
-      email: datos.email,
-    };
-    profesionalesMock.push(nuevo);
-    return { ...nuevo };
-  },
-  async editarProfesional(id, datos) {
-    const indice = profesionalesMock.findIndex((p) => p.id === id);
-    if (indice === -1) {
-      throw new Error("El profesional no existe.");
-    }
-    const actualizado: Profesional = {
-      ...profesionalesMock[indice],
-      nombre: datos.nombre ?? profesionalesMock[indice].nombre,
-      especialidad:
-        datos.especialidad ?? profesionalesMock[indice].especialidad,
-    };
-    profesionalesMock[indice] = actualizado;
-    return { ...actualizado };
-  },
-  async eliminarProfesional(id) {
-    const indice = profesionalesMock.findIndex((p) => p.id === id);
-    if (indice === -1) {
-      throw new Error("El profesional no existe.");
-    }
-    profesionalesMock.splice(indice, 1);
-  },
-  async obtenerHorarioSemanal(id) {
-    const indice = profesionalesMock.findIndex((p) => p.id === id);
-    if (indice === -1) {
-      throw new Error("El profesional no existe.");
-    }
-    if (!horariosMock.has(id)) {
-      horariosMock.set(
-        id,
-        defaultAvailability.map((d) => ({ ...d })),
-      );
-    }
-    return horariosMock.get(id)!.map((d) => ({ ...d }));
-  },
-  async guardarHorarioSemanal(id, schedule) {
-    const indice = profesionalesMock.findIndex((p) => p.id === id);
-    if (indice === -1) {
-      throw new Error("El profesional no existe.");
-    }
-    horariosMock.set(
-      id,
-      schedule.map((d) => ({ ...d })),
-    );
-    return horariosMock.get(id)!.map((d) => ({ ...d }));
-  },
-};
-
-// Horarios semanales por profesional en memoria (entorno de prueba)
-const horariosMock = new Map<string, DayAvailability[]>();
 
 export const profesionalesRepositorioApi: ProfesionalesRepositorio = {
   async listarProfesionales(sucursalId) {

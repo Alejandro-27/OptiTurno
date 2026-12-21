@@ -1,5 +1,4 @@
 import type { Service } from "../../types";
-import { initialServices } from "../../data/index";
 import {
   obtenerServicios,
   crearServicio as crearServicioApi,
@@ -17,41 +16,6 @@ export interface ServiciosRepositorio {
   actualizarServicio(svc: Service): Promise<Service>;
   eliminarServicio(id: string): Promise<void>;
 }
-
-let cacheServicios: Service[] | null = null;
-
-const semillaServicios = (): Service[] =>
-  initialServices.map((s) => ({ ...s }));
-
-export const serviciosRepositorioMock: ServiciosRepositorio = {
-  async listarServicios() {
-    if (!cacheServicios) {
-      cacheServicios = semillaServicios();
-    }
-    return cacheServicios;
-  },
-  async crearServicio(svc) {
-    const nuevo: Service = {
-      ...svc,
-      id: crypto.randomUUID(),
-      sucursalId: svc.sucursalId,
-      icon: svc.icon || "scissors",
-    } as Service;
-    cacheServicios = [nuevo, ...(cacheServicios || semillaServicios())];
-    return nuevo;
-  },
-  async actualizarServicio(svc) {
-    cacheServicios = (cacheServicios || semillaServicios()).map((s) =>
-      s.id === svc.id ? { ...svc } : s,
-    );
-    return svc;
-  },
-  async eliminarServicio(id) {
-    cacheServicios = (cacheServicios || semillaServicios()).filter(
-      (s) => s.id !== id,
-    );
-  },
-};
 
 export const serviciosRepositorioApi: ServiciosRepositorio = {
   async listarServicios(sucursalId) {

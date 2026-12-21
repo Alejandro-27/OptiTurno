@@ -36,7 +36,7 @@ function enlaceGoogleCalendar(
     text: `${r.servicioNombre} — OptiTurno`,
     dates: `${formateoCalendario(inicio)}/${formateoCalendario(fin)}`,
     details: `Turno reservado con ${r.profesionalNombre} a través de OptiTurno.`,
-    location: "Studio OptiTurno",
+    location: "",
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
