@@ -128,7 +128,7 @@ export const obtenerMiNegocioService = async (usuarioId: string) => {
   const { data: dataDirecto, error: errorDirecto } = await supabase
     .from("negocios")
     .select(
-      "id, nombre, slug, admin_usuario_id, sucursales: sucursales (id, nombre, direccion, telefono)",
+      "id, nombre, slug, admin_usuario_id, logo_url, sucursales: sucursales (id, nombre, direccion, telefono)",
     )
     .eq("admin_usuario_id", usuarioId)
     .maybeSingle();
@@ -155,7 +155,7 @@ export const obtenerMiNegocioService = async (usuarioId: string) => {
     const { data: dataSucursal, error: errorSucursal } = await supabase
       .from("negocios")
       .select(
-        "id, nombre, slug, admin_usuario_id, sucursales: sucursales (id, nombre, direccion, telefono)",
+        "id, nombre, slug, admin_usuario_id, logo_url, sucursales: sucursales (id, nombre, direccion, telefono)",
       )
       .eq("sucursales.id", usuario.sucursal_id)
       .maybeSingle();
