@@ -177,7 +177,7 @@ export default function AdminCatalog() {
             </span>
             <input
               type="text"
-              placeholder="Buscar por servicio o categoría…"
+              placeholder="Buscar servicio…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full min-w-0 text-base md:text-sm bg-surface border border-border-subtle rounded-xl pl-11 pr-4 py-3 font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"

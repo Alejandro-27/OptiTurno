@@ -280,7 +280,7 @@ export default function AdminUsuarios() {
           </span>
           <input
             type="text"
-            placeholder="Buscar por nombre, correo o teléfono…"
+            placeholder="Buscar usuario…"
             value={busqueda}
             onChange={(e) => {
               setBusqueda(e.target.value);

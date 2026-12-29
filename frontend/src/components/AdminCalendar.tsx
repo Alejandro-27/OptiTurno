@@ -224,7 +224,7 @@ export default function AdminCalendar() {
             <Search size={14} className="absolute left-3 text-slate-400" />
             <input
               type="text"
-              placeholder="Buscar cliente o servicio..."
+              placeholder="Buscar turno…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-8 pr-3 py-1.5 text-base sm:text-xs bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg focus:outline-none focus:border-indigo-500 w-full md:w-48 min-w-0 transition-all"

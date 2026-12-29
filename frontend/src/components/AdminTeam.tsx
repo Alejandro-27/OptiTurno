@@ -86,18 +86,18 @@ export default function AdminTeam() {
         {!inicializado ? (
           <AdminTableSkeleton columnas={4} />
         ) : (
-          <div className="min-w-0 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl transition-colors duration-200 overflow-hidden">
+          <div className="min-w-0 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl transition-colors duration-200">
             {/* Search */}
-            <div className="relative min-w-0 p-4 border-b border-border-subtle dark:border-slate-800/80">
+            <div className="relative w-full min-w-0 p-4 border-b border-border-subtle dark:border-slate-800/80">
               <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-text-muted pointer-events-none">
                 <Search size={16} />
               </span>
               <input
                 type="text"
-                placeholder="Buscar por nombre, especialidad o email…"
+                placeholder="Buscar profesional…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full min-w-0 text-base md:text-sm bg-surface border border-border-subtle rounded-xl pl-11 pr-4 py-3 font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+                className="w-full min-w-0 truncate text-base md:text-sm bg-surface border border-border-subtle rounded-xl pl-10 pr-3 py-3 font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
               />
             </div>
 
