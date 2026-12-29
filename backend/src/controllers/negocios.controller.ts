@@ -128,6 +128,7 @@ export const crearServicioHandler = async (
       precio: datos.precio,
       duracion_minutos: datos.duracion_minutos,
       estado: datos.estado || "Activo",
+      imagenes: datos.imagenes,
     })
     .select()
     .single();

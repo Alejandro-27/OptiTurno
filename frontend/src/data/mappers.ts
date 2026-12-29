@@ -56,6 +56,7 @@ export function servicioDtoToUI(dto: ServicioDTO): Service {
     status: dto.estado === "Pausado" ? "Pausado" : "Activo",
     icon: iconoDesdeNombre(dto.nombre),
     sucursalId: dto.sucursal_id,
+    imagenes: dto.imagenes,
   };
 }
 
@@ -66,6 +67,7 @@ export function servicioUIToDto(svc: Service): Omit<ServicioDTO, "id"> {
     precio: svc.price,
     duracion_minutos: svc.duration,
     estado: svc.status,
+    imagenes: svc.imagenes,
   };
 }
 

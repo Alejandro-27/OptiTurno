@@ -39,13 +39,7 @@ export const serviciosRepositorioApi: ServiciosRepositorio = {
     return servicioDtoToUI(dto);
   },
   async actualizarServicio(svc) {
-    const dto = await actualizarServicioApi(svc.id, {
-      nombre: svc.name,
-      descripcion: svc.category,
-      precio: svc.price,
-      duracion_minutos: svc.duration,
-      estado: svc.status,
-    });
+    const dto = await actualizarServicioApi(svc.id, servicioUIToDto(svc));
     return servicioDtoToUI(dto);
   },
   async eliminarServicio(id) {
