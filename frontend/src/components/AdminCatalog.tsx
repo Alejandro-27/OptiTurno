@@ -166,12 +166,12 @@ export default function AdminCatalog() {
   });
 
   return (
-    <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 flex h-full overflow-hidden relative transition-colors duration-200">
+    <div className="min-w-0 space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 flex h-full overflow-hidden relative transition-colors duration-200">
       {/* List Container */}
-      <div className="flex-1 space-y-6 overflow-y-auto pr-2 custom-scrollbar">
+      <div className="min-w-0 flex-1 space-y-6 overflow-y-auto overflow-x-hidden pr-2 custom-scrollbar">
         {/* Search and Filters bar */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3 p-4 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-none transition-colors duration-200">
-          <div className="relative col-span-1 md:col-span-3 w-full">
+          <div className="relative col-span-1 md:col-span-3 w-full min-w-0">
             <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-text-muted pointer-events-none">
               <Search size={16} />
             </span>
@@ -180,7 +180,7 @@ export default function AdminCatalog() {
               placeholder="Buscar por servicio o categoría…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full text-base md:text-sm bg-surface border border-border-subtle rounded-xl pl-11 pr-4 py-3 font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+              className="w-full min-w-0 text-base md:text-sm bg-surface border border-border-subtle rounded-xl pl-11 pr-4 py-3 font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
             />
           </div>
 
@@ -219,7 +219,7 @@ export default function AdminCatalog() {
 
           <button
             onClick={openAddDrawer}
-            className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-3 font-semibold text-xs whitespace-nowrap transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98] md:whitespace-normal"
+            className="flex w-full md:w-auto items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-3 font-semibold text-xs whitespace-nowrap transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98] md:whitespace-normal"
           >
             <Plus size={14} />
             Agregar Servicio
@@ -240,8 +240,8 @@ export default function AdminCatalog() {
                     key={svc.id}
                     className="p-4 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl hover:bg-slate-50/80 dark:hover:bg-slate-900/10 transition-colors"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
                         <div className="w-10 h-10 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold flex-shrink-0">
                           ✂️
                         </div>
@@ -261,7 +261,7 @@ export default function AdminCatalog() {
                           </span>
                         </div>
                       </div>
-                      <div className="flex gap-1">
+                      <div className="flex shrink-0 gap-1">
                         <button
                           onClick={() => handleToggleStatus(svc)}
                           title="Alternar Estado"
@@ -428,20 +428,20 @@ export default function AdminCatalog() {
           }}
         >
           <div className="bg-surface border border-border-subtle rounded-2xl shadow-2xl w-full max-w-md max-h-[90dvh] overflow-y-auto flex flex-col animate-scale-up">
-            <div className="p-6">
-              <div className="flex justify-between items-center pb-4 border-b border-border-subtle dark:border-slate-800/80">
-                <div className="flex items-center gap-2">
+            <div className="min-w-0 p-4 sm:p-6">
+              <div className="flex justify-between items-center gap-2 pb-4 border-b border-border-subtle dark:border-slate-800/80">
+                <div className="flex min-w-0 items-center gap-2">
                   <Sparkles
                     size={16}
-                    className="text-indigo-600 dark:text-indigo-400"
+                    className="shrink-0 text-indigo-600 dark:text-indigo-400"
                   />
-                  <h3 className="text-sm font-bold text-text-primary dark:text-slate-100">
+                  <h3 className="break-words text-sm font-bold text-text-primary dark:text-slate-100">
                     {editingService ? "Editar Servicio" : "Nuevo Servicio"}
                   </h3>
                 </div>
                 <button
                   onClick={() => setIsDrawerOpen(false)}
-                  className="p-1.5 rounded-lg text-text-muted hover:text-slate-700 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  className="shrink-0 p-1.5 rounded-lg text-text-muted hover:text-slate-700 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
                   <X size={16} />
                 </button>
@@ -457,7 +457,7 @@ export default function AdminCatalog() {
                     required
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
-                    className="w-full bg-surface border border-border-subtle rounded-xl py-3 px-3 text-sm font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+                    className="w-full min-w-0 bg-surface border border-border-subtle rounded-xl py-3 px-3 text-base sm:text-sm font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
                     placeholder="Ej. Corte de caballero"
                   />
                 </div>
@@ -469,7 +469,7 @@ export default function AdminCatalog() {
                   <select
                     value={formCategory}
                     onChange={(e) => setFormCategory(e.target.value)}
-                    className="w-full bg-surface border border-border-subtle rounded-xl py-3 px-3 text-sm font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+                    className="w-full min-w-0 bg-surface border border-border-subtle rounded-xl py-3 px-3 text-base sm:text-sm font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
                   >
                     <option value="Estética Masculina">
                       Estética Masculina
@@ -491,7 +491,7 @@ export default function AdminCatalog() {
                       required
                       value={formPrice}
                       onChange={(e) => setFormPrice(Number(e.target.value))}
-                      className="w-full bg-surface border border-border-subtle rounded-xl py-3 px-3 text-sm font-mono font-bold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+                      className="w-full min-w-0 bg-surface border border-border-subtle rounded-xl py-3 px-3 text-base sm:text-sm font-mono font-bold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
                       placeholder="0"
                     />
                   </div>
@@ -504,7 +504,7 @@ export default function AdminCatalog() {
                       required
                       value={formDuration}
                       onChange={(e) => setFormDuration(Number(e.target.value))}
-                      className="w-full bg-surface border border-border-subtle rounded-xl py-3 px-3 text-sm font-mono font-bold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+                      className="w-full min-w-0 bg-surface border border-border-subtle rounded-xl py-3 px-3 text-base sm:text-sm font-mono font-bold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
                       placeholder="30"
                     />
                   </div>
@@ -519,7 +519,7 @@ export default function AdminCatalog() {
                     onChange={(e) =>
                       setFormStatus(e.target.value as "Activo" | "Pausado")
                     }
-                    className="w-full bg-surface border border-border-subtle rounded-xl py-3 px-3 text-sm font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+                    className="w-full min-w-0 bg-surface border border-border-subtle rounded-xl py-3 px-3 text-base sm:text-sm font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
                   >
                     <option value="Activo">Activo</option>
                     <option value="Pausado">Pausado</option>

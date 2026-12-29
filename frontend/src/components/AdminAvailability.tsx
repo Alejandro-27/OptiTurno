@@ -83,13 +83,22 @@ export default function AdminAvailability() {
     }
   };
 
-  const getCardClass = (enabled: boolean): string => {
+  const getCardClass = (enabled: boolean, index: number): string => {
     const base =
-      "p-4 md:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 transition-colors";
+      "min-w-0 p-4 md:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 transition-colors";
+    const par = index % 2 === 0;
     if (enabled) {
-      return `${base} bg-transparent dark:bg-slate-950/20`;
+      return `${base} ${
+        par
+          ? "bg-white dark:bg-slate-950/20"
+          : "bg-slate-50 dark:bg-slate-900/40"
+      }`;
     }
-    return `${base} bg-slate-100 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/30`;
+    return `${base} ${
+      par
+        ? "bg-slate-100 dark:bg-slate-900/50"
+        : "bg-slate-200/70 dark:bg-slate-800/50"
+    }`;
   };
 
   const getStatusClass = (enabled: boolean): string => {
@@ -100,7 +109,7 @@ export default function AdminAvailability() {
   };
 
   const getInputClass = (): string => {
-    return "w-full bg-surface border border-border-subtle rounded-xl py-2.5 px-3 pl-8 text-base sm:text-sm font-mono font-semibold tabular-nums text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 min-h-[44px] transition-colors";
+    return "min-w-0 w-full bg-surface border border-border-subtle rounded-xl py-2 sm:py-2.5 px-2 sm:px-3 pl-7 sm:pl-8 text-base sm:text-sm font-mono font-semibold tabular-nums text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 min-h-[44px] transition-colors";
   };
 
   const getToggleClass = (enabled: boolean): string => {
@@ -113,12 +122,12 @@ export default function AdminAvailability() {
   return (
     <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 flex flex-col relative pb-12 transition-colors duration-200">
       {/* Header card with alert block */}
-      <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm dark:shadow-xl space-y-4 transition-colors duration-200">
-        <div className="flex items-start gap-4">
-          <div className="p-2 bg-indigo-50 dark:bg-indigo-500/10 rounded-xl text-indigo-600 dark:text-indigo-400 mt-1">
+      <div className="min-w-0 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 shadow-sm dark:shadow-xl space-y-4 transition-colors duration-200">
+        <div className="flex items-start gap-3 sm:gap-4">
+          <div className="p-2 bg-indigo-50 dark:bg-indigo-500/10 rounded-xl text-indigo-600 dark:text-indigo-400 mt-1 shrink-0">
             <Sparkles size={18} className="animate-pulse" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
               Define Tu Disponibilidad Laboral
             </h3>
@@ -140,7 +149,7 @@ export default function AdminAvailability() {
       </div>
 
       {/* Working Matrix */}
-      <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-xl transition-colors duration-200">
+      <div className="min-w-0 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-xl transition-colors duration-200">
         <div className="p-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
           <span className="text-xs uppercase tracking-wider font-bold text-slate-700 dark:text-slate-300">
             Horarios Operacionales por Día
@@ -150,10 +159,10 @@ export default function AdminAvailability() {
           </span>
         </div>
 
-        <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
-          {schedule.map((slot) => {
+        <div className="divide-y divide-slate-200/80 dark:divide-slate-800/60">
+          {schedule.map((slot, index) => {
             const enabled = slot.enabled;
-            const cardClass = getCardClass(enabled);
+            const cardClass = getCardClass(enabled, index);
             const statusClass = getStatusClass(enabled);
             const toggleClass = getToggleClass(enabled);
             const opacity = enabled ? "" : "opacity-50";
@@ -161,7 +170,7 @@ export default function AdminAvailability() {
             return (
               <div key={slot.day} className={cardClass}>
                 {/* Day info name & status check */}
-                <div className="flex items-center justify-between pointer-events-auto w-full gap-3 md:justify-start">
+                <div className="flex items-center justify-between pointer-events-auto w-full gap-3 md:w-auto md:justify-start md:shrink-0">
                   <button
                     onClick={() => handleToggleDay(slot.day)}
                     className={`flex items-center flex-shrink-0 ${toggleClass}`}
@@ -186,14 +195,14 @@ export default function AdminAvailability() {
 
                 {/* Work shift bounds */}
                 <div
-                  className={`mt-4 md:mt-0 w-full md:w-auto flex flex-col md:flex-row items-center gap-2 md:items-center select-none ${opacity}`}
+                  className={`mt-1 md:mt-0 w-full md:w-auto flex flex-row items-center gap-1.5 sm:gap-2 select-none ${opacity}`}
                 >
-                  <span className="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 flex-shrink-0 w-8">
+                  <span className="text-[10px] sm:text-xs uppercase tracking-normal sm:tracking-wider font-bold text-slate-500 dark:text-slate-400 flex-shrink-0 w-[72px]">
                     Turno:
                   </span>
-                  <div className="flex items-center gap-1.5 flex-1 select-none">
-                    <div className="relative flex-1">
-                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 dark:text-slate-600 pointer-events-none">
+                  <div className="flex min-w-0 items-center gap-1 sm:gap-1.5 flex-1 select-none">
+                    <div className="relative min-w-0 flex-1">
+                      <span className="absolute inset-y-0 left-0 pl-2 sm:pl-3 flex items-center text-slate-400 dark:text-slate-600 pointer-events-none">
                         <Sun size={12} />
                       </span>
                       <input
@@ -213,8 +222,8 @@ export default function AdminAvailability() {
                     <span className="text-xs text-slate-400 dark:text-slate-600 font-bold">
                       -
                     </span>
-                    <div className="relative flex-1">
-                      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 dark:text-slate-600 pointer-events-none">
+                    <div className="relative min-w-0 flex-1">
+                      <span className="absolute inset-y-0 left-0 pl-2 sm:pl-3 flex items-center text-slate-400 dark:text-slate-600 pointer-events-none">
                         <Moon size={12} />
                       </span>
                       <input
@@ -236,13 +245,13 @@ export default function AdminAvailability() {
 
                 {/* Rest shift bounds */}
                 <div
-                  className={`mt-4 md:mt-0 w-full md:w-auto flex flex-col md:flex-row items-center gap-2 md:items-center select-none ${opacity}`}
+                  className={`mt-1 md:mt-0 w-full md:w-auto flex flex-row items-center gap-1.5 sm:gap-2 select-none ${opacity}`}
                 >
-                  <span className="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 flex-shrink-0 w-12 flex items-center gap-0.5">
-                    <Coffee size={10} className="text-amber-500" />
+                  <span className="text-[10px] sm:text-xs uppercase tracking-normal sm:tracking-wider font-bold text-slate-500 dark:text-slate-400 flex-shrink-0 w-[72px] flex items-center gap-0.5">
+                    <Coffee size={10} className="shrink-0 text-amber-500" />
                     Almuerzo:
                   </span>
-                  <div className="flex items-center gap-1.5 flex-1">
+                  <div className="flex min-w-0 items-center gap-1 sm:gap-1.5 flex-1">
                     <input
                       type="text"
                       disabled={!enabled}

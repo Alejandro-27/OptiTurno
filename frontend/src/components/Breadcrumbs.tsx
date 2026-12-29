@@ -58,19 +58,22 @@ export default function Breadcrumbs() {
   }
 
   return (
-    <nav aria-label="Ruta de navegación" className="text-[10px] font-semibold">
+    <nav
+      aria-label="Ruta de navegación"
+      className="min-w-0 text-[10px] font-semibold"
+    >
       <ol className="flex flex-wrap items-center gap-1 text-slate-500 dark:text-slate-400">
         {migas.map((miga, index) => {
           const esUltima = index === migas.length - 1;
           return (
             <li
               key={`${miga.etiqueta}-${index}`}
-              className="flex items-center gap-1"
+              className="flex min-w-0 items-center gap-1"
             >
               {miga.to && !esUltima ? (
                 <Link
                   to={miga.to}
-                  className="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
+                  className="break-words transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
                 >
                   {miga.etiqueta}
                 </Link>
@@ -79,8 +82,8 @@ export default function Breadcrumbs() {
                   aria-current={esUltima ? "page" : undefined}
                   className={
                     esUltima
-                      ? "text-slate-900 dark:text-slate-100"
-                      : "transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
+                      ? "break-words text-slate-900 dark:text-slate-100"
+                      : "break-words transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
                   }
                 >
                   {miga.etiqueta}

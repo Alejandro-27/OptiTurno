@@ -86,9 +86,9 @@ export default function AdminAusencias() {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl p-6 shadow-sm dark:shadow-xl space-y-5 transition-colors duration-200">
-      <div className="flex items-start gap-4">
-        <div className="p-2 bg-rose-500/10 rounded-xl text-rose-600 dark:text-rose-400 mt-1">
+    <div className="min-w-0 bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl p-4 sm:p-6 shadow-sm dark:shadow-xl space-y-5 transition-colors duration-200">
+      <div className="flex items-start gap-3 sm:gap-4">
+        <div className="shrink-0 p-2 bg-rose-500/10 rounded-xl text-rose-600 dark:text-rose-400 mt-1">
           <CalendarOff size={18} />
         </div>
         <div className="min-w-0">
@@ -152,13 +152,13 @@ export default function AdminAusencias() {
             Ausencia todo el día
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 w-full sm:w-auto items-center gap-2">
             <input
               type="time"
               disabled={todoElDia}
               value={horaInicio}
               onChange={(e) => setHoraInicio(e.target.value)}
-              className="bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 disabled:opacity-50 transition-colors"
+              className="min-w-0 flex-1 sm:flex-none bg-surface border border-border-subtle rounded-xl py-2 px-2 sm:px-3 text-base md:text-sm font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 disabled:opacity-50 transition-colors"
             />
             <span className="text-xs text-slate-400 font-bold">-</span>
             <input
@@ -166,14 +166,14 @@ export default function AdminAusencias() {
               disabled={todoElDia}
               value={horaFin}
               onChange={(e) => setHoraFin(e.target.value)}
-              className="bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 disabled:opacity-50 transition-colors"
+              className="min-w-0 flex-1 sm:flex-none bg-surface border border-border-subtle rounded-xl py-2 px-2 sm:px-3 text-base md:text-sm font-mono font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 disabled:opacity-50 transition-colors"
             />
           </div>
 
           <select
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}
-            className="bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 transition-colors"
+            className="min-w-0 max-w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-semibold text-slate-800 dark:text-slate-300 focus:outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 transition-colors"
           >
             <option>Ausencia personal</option>
             <option>Vacaciones</option>

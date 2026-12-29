@@ -39,6 +39,8 @@ const HOURS = [
 const INICIO_JORNADA = minutosDe(HOURS[0]);
 const PIXELES_POR_HORA = 96;
 const ALTURA_GRILLA = HOURS.length * PIXELES_POR_HORA;
+const GRID_COLS =
+  "grid-cols-[56px_repeat(2,minmax(0,1fr))] md:grid-cols-[100px_repeat(5,minmax(0,1fr))]";
 
 function minutosDe(hora: string): number {
   const [h = 0, m = 0] = hora.split(":").map(Number);
@@ -183,12 +185,12 @@ export default function AdminCalendar() {
   return (
     <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 h-full flex flex-col relative transition-colors duration-200 overflow-y-auto pr-1">
       {/* Header controls for Calendar */}
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900/40 p-4 border border-border-subtle dark:border-slate-800 rounded-xl flex-wrap gap-4 shadow-sm dark:shadow-none transition-colors duration-200">
-        <div className="flex items-center gap-4 flex-wrap">
-          <div className="flex bg-slate-100 dark:bg-slate-950 p-1 rounded-full border border-border-subtle dark:border-slate-800">
+      <div className="flex min-w-0 justify-between items-center bg-white dark:bg-slate-900/40 p-4 border border-border-subtle dark:border-slate-800 rounded-xl flex-wrap gap-4 shadow-sm dark:shadow-none transition-colors duration-200">
+        <div className="flex min-w-0 items-center gap-4 flex-wrap w-full md:w-auto md:flex-1">
+          <div className="flex w-full sm:w-auto bg-slate-100 dark:bg-slate-950 p-1 rounded-full border border-border-subtle dark:border-slate-800">
             <button
               onClick={() => setViewMode("diario")}
-              className={`px-4 py-1 text-xs font-bold rounded-full transition-all ${
+              className={`flex-1 sm:flex-none px-4 py-1 text-xs font-bold rounded-full transition-all ${
                 viewMode === "diario"
                   ? "bg-indigo-600 text-white shadow-sm"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -198,7 +200,7 @@ export default function AdminCalendar() {
             </button>
             <button
               onClick={() => setViewMode("semanal")}
-              className={`px-4 py-1 text-xs font-bold rounded-full transition-all ${
+              className={`flex-1 sm:flex-none px-4 py-1 text-xs font-bold rounded-full transition-all ${
                 viewMode === "semanal"
                   ? "bg-indigo-600 text-white shadow-sm"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -208,7 +210,7 @@ export default function AdminCalendar() {
             </button>
             <button
               onClick={() => setViewMode("mensual")}
-              className={`px-4 py-1 text-xs font-bold rounded-full transition-all ${
+              className={`flex-1 sm:flex-none px-4 py-1 text-xs font-bold rounded-full transition-all ${
                 viewMode === "mensual"
                   ? "bg-indigo-600 text-white shadow-sm"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
@@ -218,14 +220,14 @@ export default function AdminCalendar() {
             </button>
           </div>
 
-          <div className="relative flex items-center w-full sm:w-auto">
+          <div className="relative flex min-w-0 flex-1 items-center w-full sm:w-auto sm:min-w-[160px]">
             <Search size={14} className="absolute left-3 text-slate-400" />
             <input
               type="text"
               placeholder="Buscar cliente o servicio..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg focus:outline-none focus:border-indigo-500 w-full md:w-48 transition-all"
+              className="pl-8 pr-3 py-1.5 text-base sm:text-xs bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg focus:outline-none focus:border-indigo-500 w-full md:w-48 min-w-0 transition-all"
             />
           </div>
 
@@ -233,7 +235,7 @@ export default function AdminCalendar() {
           <button
             onClick={() => setMostrarCancelados((v) => !v)}
             aria-pressed={mostrarCancelados}
-            className={`flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
+            className={`flex w-full sm:w-auto items-center justify-center gap-2 px-3 py-1.5 text-xs font-bold rounded-lg border transition-all ${
               mostrarCancelados
                 ? "bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400"
                 : "bg-slate-50 dark:bg-slate-950 border-border-subtle dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700"
@@ -244,7 +246,7 @@ export default function AdminCalendar() {
           </button>
         </div>
 
-        <div className="flex items-center gap-4 justify-between w-full md:w-auto">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-4 justify-between w-full md:w-auto">
           <button
             onClick={() => {
               setTempDay(currentDate.getDate());
@@ -252,18 +254,18 @@ export default function AdminCalendar() {
               setTempYear(currentDate.getFullYear());
               setShowDatePickerModal(true);
             }}
-            className="flex items-center gap-2 bg-slate-50 dark:bg-slate-950/80 px-4 py-2 rounded-lg border border-border-subtle dark:border-slate-800 hover:border-indigo-500 transition-all cursor-pointer group"
+            className="flex min-w-0 flex-1 md:flex-none items-center justify-center gap-2 bg-slate-50 dark:bg-slate-950/80 px-3 sm:px-4 py-2 rounded-lg border border-border-subtle dark:border-slate-800 hover:border-indigo-500 transition-all cursor-pointer group"
           >
             <CalendarIcon
               size={14}
-              className="text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform"
+              className="shrink-0 text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform"
             />
-            <span className="text-xs font-semibold font-mono text-slate-700 dark:text-slate-300 capitalize">
+            <span className="truncate text-xs font-semibold font-mono text-slate-700 dark:text-slate-300 capitalize">
               {formattedDateLabel}
             </span>
           </button>
 
-          <div className="flex gap-1">
+          <div className="flex shrink-0 gap-1">
             <button
               onClick={() => handleNavigateDate("prev")}
               className="p-2 rounded bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors"
@@ -284,12 +286,12 @@ export default function AdminCalendar() {
 
       {/* VISTA DIARIA */}
       {viewMode === "diario" && (
-        <div className="border border-border-subtle dark:border-slate-800/80 rounded-xl overflow-hidden bg-white dark:bg-slate-950/90 shadow-sm dark:shadow-2xl flex-grow flex flex-col transition-colors duration-200">
-          <div className="flex-1 min-h-0 overflow-x-auto overflow-y-auto custom-scrollbar">
-            <div className="min-w-[520px] md:min-w-[1000px]">
+        <div className="min-w-0 border border-border-subtle dark:border-slate-800/80 rounded-xl overflow-hidden bg-white dark:bg-slate-950/90 shadow-sm dark:shadow-2xl flex-grow flex flex-col transition-colors duration-200">
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto custom-scrollbar">
+            <div className="min-w-0 w-full">
               {/* Encabezado de columnas */}
-              <div className="grid grid-cols-[70px_repeat(2,1fr)] md:grid-cols-[100px_repeat(5,1fr)] sticky top-0 z-30">
-                <div className="bg-slate-50 dark:bg-slate-950 h-14 border-b border-r border-border-subtle dark:border-slate-800/50 flex items-center justify-center">
+              <div className={`grid ${GRID_COLS} sticky top-0 z-30 min-w-0`}>
+                <div className="sticky left-0 z-40 bg-slate-50 dark:bg-slate-950 h-14 border-b border-r border-border-subtle dark:border-slate-800/50 flex items-center justify-center">
                   <Clock
                     size={16}
                     className="text-slate-400 dark:text-slate-500"
@@ -298,11 +300,11 @@ export default function AdminCalendar() {
                 {columns.map((col, i) => (
                   <div
                     key={col.id}
-                    className={`bg-slate-50 dark:bg-slate-950 h-14 border-b border-r border-border-subtle dark:border-slate-800/50 flex flex-col items-center justify-center p-2 text-center transition-all hover:bg-slate-100 dark:hover:bg-slate-900/60 ${
+                    className={`min-w-0 bg-slate-50 dark:bg-slate-950 h-14 border-b border-r border-border-subtle dark:border-slate-800/50 flex flex-col items-center justify-center p-2 text-center transition-all hover:bg-slate-100 dark:hover:bg-slate-900/60 ${
                       i >= 2 ? "hidden md:flex" : ""
                     }`}
                   >
-                    <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 tracking-wider">
+                    <span className="max-w-full truncate text-xs font-bold text-indigo-600 dark:text-indigo-400 tracking-wider">
                       {col.name}
                     </span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate max-w-full">
@@ -313,21 +315,27 @@ export default function AdminCalendar() {
               </div>
 
               {/* Cuerpo horario con posicionamiento proporcional */}
-              <div className="grid grid-cols-[70px_repeat(2,1fr)] md:grid-cols-[100px_repeat(5,1fr)]">
+              <div className={`grid ${GRID_COLS} min-w-0`}>
                 <div
-                  className="relative border-r border-border-subtle dark:border-slate-800/50 bg-slate-50/50 dark:bg-slate-950"
+                  className="sticky left-0 z-20 min-w-0 border-r border-border-subtle dark:border-slate-800/50 bg-slate-50 dark:bg-slate-950"
                   style={{ height: ALTURA_GRILLA }}
                 >
                   {HOURS.map((hour, i) => (
                     <div
                       key={hour}
-                      className="absolute inset-x-0 border-b border-border-subtle dark:border-slate-800/50 text-[10px] font-bold text-slate-400 dark:text-slate-500 font-mono"
+                      className={`absolute inset-x-0 border-b border-border-subtle dark:border-slate-800/50 text-[10px] font-bold text-slate-400 dark:text-slate-500 font-mono ${
+                        i % 2 === 0
+                          ? "bg-slate-50 dark:bg-slate-950"
+                          : "bg-slate-100/80 dark:bg-slate-900/70"
+                      }`}
                       style={{
                         top: i * PIXELES_POR_HORA,
                         height: PIXELES_POR_HORA,
                       }}
                     >
-                      <span className="absolute right-2 top-1.5">{hour}</span>
+                      <span className="absolute right-1.5 top-1.5 md:right-2">
+                        {hour}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -337,16 +345,25 @@ export default function AdminCalendar() {
                   return (
                     <div
                       key={col.id}
-                      className={`relative border-r border-border-subtle/80 dark:border-slate-800/20 bg-white dark:bg-slate-950/30 ${
-                        i >= 2 ? "hidden md:block" : ""
-                      }`}
+                      className={`relative min-w-0 overflow-hidden border-r border-border-subtle/80 dark:border-slate-800/20 ${
+                        i % 2 === 0
+                          ? "bg-white dark:bg-slate-950/30"
+                          : "bg-slate-50/60 dark:bg-slate-900/30"
+                      } ${i >= 2 ? "hidden md:block" : ""}`}
                       style={{ height: ALTURA_GRILLA }}
                     >
                       {HOURS.map((hour, j) => (
                         <div
                           key={hour}
-                          className="absolute inset-x-0 border-b border-border-subtle/80 dark:border-slate-800/20"
-                          style={{ top: j * PIXELES_POR_HORA }}
+                          className={`pointer-events-none absolute inset-x-0 border-b border-border-subtle/80 dark:border-slate-800/20 ${
+                            j % 2 === 0
+                              ? "bg-transparent"
+                              : "bg-slate-500/[0.04] dark:bg-slate-100/[0.03]"
+                          }`}
+                          style={{
+                            top: j * PIXELES_POR_HORA,
+                            height: PIXELES_POR_HORA,
+                          }}
                         />
                       ))}
                       {citas.map((b) => {
@@ -363,7 +380,7 @@ export default function AdminCalendar() {
                           <div
                             key={b.id}
                             onClick={() => setSelectedBooking(b)}
-                            className={`absolute left-1 right-1 z-10 rounded-xl p-2 border-l-4 text-left overflow-hidden transition-all hover:scale-[1.01] hover:z-20 cursor-pointer shadow-md dark:shadow-lg ${
+                            className={`absolute left-1 right-1 z-10 min-w-0 overflow-hidden rounded-xl p-1.5 md:p-2 border-l-4 text-left transition-all hover:scale-[1.01] hover:z-20 cursor-pointer shadow-md dark:shadow-lg ${
                               b.color === "primary"
                                 ? "bg-indigo-50/90 dark:bg-indigo-600/15 border-indigo-500 text-indigo-950 dark:text-indigo-100 hover:bg-indigo-100/90 dark:hover:bg-indigo-600/25"
                                 : b.color === "secondary"
@@ -403,10 +420,10 @@ export default function AdminCalendar() {
 
                 {columns.length === 0 && (
                   <div
-                    className="col-span-2 md:col-span-5 border-r border-border-subtle dark:border-slate-800/20"
+                    className="col-span-2 md:col-span-5 min-w-0 flex items-center justify-center border-r border-border-subtle dark:border-slate-800/20 p-4"
                     style={{ height: ALTURA_GRILLA }}
                   >
-                    <p className="p-4 text-center text-xs text-slate-400">
+                    <p className="w-full max-w-xs text-center text-xs text-slate-400 dark:text-slate-500 break-words">
                       No hay profesionales configurados todavía.
                     </p>
                   </div>
@@ -554,58 +571,58 @@ export default function AdminCalendar() {
       )}
 
       {/* Métricas dinámicas */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 p-4 bg-white dark:bg-slate-900 border border-border-subtle dark:border-slate-800 rounded-xl text-left shadow-sm dark:shadow-none select-none transition-colors duration-200">
-        <div className="bg-slate-50 dark:bg-slate-950/80 p-3 rounded-lg border border-border-subtle/80 dark:border-slate-800/80 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-            <Check size={18} />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 p-4 bg-white dark:bg-slate-900 border border-border-subtle dark:border-slate-800 rounded-xl text-left shadow-sm dark:shadow-none select-none transition-colors duration-200">
+        <div className="min-w-0 bg-slate-50 dark:bg-slate-950/80 p-2.5 sm:p-3 rounded-lg border border-border-subtle/80 dark:border-slate-800/80 flex items-center gap-2 sm:gap-3">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-indigo-500/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <Check size={16} />
           </div>
-          <div>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-widest font-bold">
+          <div className="min-w-0">
+            <p className="text-[10px] leading-tight text-slate-500 dark:text-slate-400 uppercase tracking-wider font-bold">
               Turnos diarios
             </p>
-            <p className="text-lg font-bold text-slate-900 dark:text-slate-100 font-sans">
+            <p className="break-words text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 font-sans">
               {turnosHoy.length} / {slotsHoy}
             </p>
           </div>
         </div>
 
-        <div className="bg-slate-50 dark:bg-slate-950/80 p-3 rounded-lg border border-border-subtle/80 dark:border-slate-800/80 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-            <DollarSign size={18} />
+        <div className="min-w-0 bg-slate-50 dark:bg-slate-950/80 p-2.5 sm:p-3 rounded-lg border border-border-subtle/80 dark:border-slate-800/80 flex items-center gap-2 sm:gap-3">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+            <DollarSign size={16} />
           </div>
-          <div>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-widest font-bold">
+          <div className="min-w-0">
+            <p className="text-[10px] leading-tight text-slate-500 dark:text-slate-400 uppercase tracking-wider font-bold">
               Ingresos proyectados
             </p>
-            <p className="text-lg font-bold text-slate-900 dark:text-slate-100 font-sans">
+            <p className="break-words text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 font-sans">
               {formatearMoneda(ingresosHoy)}
             </p>
           </div>
         </div>
 
-        <div className="bg-slate-50 dark:bg-slate-950/80 p-3 rounded-lg border border-border-subtle/80 dark:border-slate-800/80 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-500">
-            <Clock size={18} />
+        <div className="min-w-0 bg-slate-50 dark:bg-slate-950/80 p-2.5 sm:p-3 rounded-lg border border-border-subtle/80 dark:border-slate-800/80 flex items-center gap-2 sm:gap-3">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-500">
+            <Clock size={16} />
           </div>
-          <div>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-widest font-bold">
+          <div className="min-w-0">
+            <p className="text-[10px] leading-tight text-slate-500 dark:text-slate-400 uppercase tracking-wider font-bold">
               Sin confirmar
             </p>
-            <p className="text-lg font-bold text-slate-900 dark:text-slate-100 font-sans">
+            <p className="break-words text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 font-sans">
               {String(pendientesHoy.length).padStart(2, "0")}
             </p>
           </div>
         </div>
 
-        <div className="bg-slate-50 dark:bg-slate-950/80 p-3 rounded-lg border border-border-subtle/80 dark:border-slate-800/80 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center text-red-600 dark:text-red-400">
-            <CalendarX size={18} />
+        <div className="min-w-0 bg-slate-50 dark:bg-slate-950/80 p-2.5 sm:p-3 rounded-lg border border-border-subtle/80 dark:border-slate-800/80 flex items-center gap-2 sm:gap-3">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-red-500/10 flex items-center justify-center text-red-600 dark:text-red-400">
+            <CalendarX size={16} />
           </div>
-          <div>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-widest font-bold">
+          <div className="min-w-0">
+            <p className="text-[10px] leading-tight text-slate-500 dark:text-slate-400 uppercase tracking-wider font-bold">
               Cancelaciones
             </p>
-            <p className="text-lg font-bold text-slate-900 dark:text-slate-100 font-sans">
+            <p className="break-words text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 font-sans">
               {String(canceladosHoy.length).padStart(2, "0")}
             </p>
           </div>

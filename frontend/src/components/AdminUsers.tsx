@@ -114,7 +114,7 @@ export default function AdminUsers() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-w-0 space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 transition-colors duration-200">
       {errorText && !editing && (
         <div className="flex items-center gap-2 text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2">
           <ShieldAlert size={14} />
@@ -123,15 +123,15 @@ export default function AdminUsers() {
       )}
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-white dark:bg-slate-900/40 border border-border-subtle dark:border-slate-800 rounded-xl shadow-sm dark:shadow-none transition-colors duration-200">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-amber-500/10 rounded-xl text-amber-600 dark:text-amber-400">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="shrink-0 p-2.5 bg-amber-500/10 rounded-xl text-amber-600 dark:text-amber-400">
             <Users size={18} />
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          <div className="min-w-0">
+            <h3 className="break-words text-sm font-bold text-slate-900 dark:text-slate-100">
               Usuarios del sistema
             </h3>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400">
+            <p className="break-words text-[10px] text-slate-500 dark:text-slate-400">
               {usuarios.length} cuenta(s). Podés editar el correo (único) y el
               rol, salvo el tuyo.
             </p>
@@ -144,7 +144,7 @@ export default function AdminUsers() {
       ) : (
         <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl overflow-hidden shadow-sm dark:shadow-xl transition-colors duration-200">
           <div className="p-4 border-b border-slate-100 dark:border-slate-800/80">
-            <div className="relative max-w-md">
+            <div className="relative w-full max-w-md min-w-0">
               <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
                 <Search size={16} />
               </span>
@@ -153,7 +153,7 @@ export default function AdminUsers() {
                 placeholder="Buscar por nombre, correo o rol..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg pl-10 pr-4 py-2 text-xs font-medium text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+                className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg pl-10 pr-4 py-2 text-base sm:text-xs font-medium text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
               />
             </div>
           </div>
@@ -244,9 +244,9 @@ export default function AdminUsers() {
             }
           }}
         >
-          <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4 animate-scale-up">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800/80">
-              <div className="flex items-center gap-2">
+          <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md p-4 sm:p-6 space-y-4 animate-scale-up">
+            <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800/80">
+              <div className="flex min-w-0 items-center gap-2">
                 <Edit3
                   size={16}
                   className="text-indigo-600 dark:text-indigo-400"
@@ -277,7 +277,7 @@ export default function AdminUsers() {
                   required
                   value={formEmail}
                   onChange={(e) => setFormEmail(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg py-2.5 px-3 text-xs font-semibold font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors"
+                  className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg py-2.5 px-3 text-base sm:text-xs font-semibold font-mono text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors"
                 />
               </div>
 
@@ -293,7 +293,7 @@ export default function AdminUsers() {
                   value={formRol}
                   disabled={esPropio}
                   onChange={(e) => setFormRol(e.target.value as Rol)}
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg py-2.5 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full min-w-0 bg-slate-50 dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-lg py-2.5 px-3 text-base sm:text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {ROLES.map((r) => (
                     <option key={r} value={r}>
@@ -315,7 +315,7 @@ export default function AdminUsers() {
                 </div>
               )}
 
-              <div className="flex gap-4 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 pt-2">
                 <button
                   type="button"
                   onClick={() => setEditing(null)}

@@ -60,23 +60,23 @@ export default function AdminDashboard({
   const sinDatos = metricas.total === 0;
 
   return (
-    <div className="animate-fade-in space-y-6 text-slate-800 transition-colors duration-200 dark:text-slate-100">
+    <div className="min-w-0 animate-fade-in space-y-6 text-slate-800 transition-colors duration-200 dark:text-slate-100">
       {/* KPI Grid — todos derivados del calendario real */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
         {/* KPI 1: Ingresos del mes (turnos completados) */}
-        <div className="group relative overflow-hidden rounded-xl border border-border-subtle bg-white p-6 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700">
-          <div className="flex items-start justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="group relative min-w-0 overflow-hidden rounded-xl border border-border-subtle bg-white p-4 sm:p-6 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700">
+          <div className="flex items-start justify-between gap-2">
+            <span className="min-w-0 break-words text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Ingresos del mes
             </span>
-            <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
+            <div className="shrink-0 rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
               <DollarSign size={18} />
             </div>
           </div>
-          <p className="mt-4 text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+          <p className="mt-4 break-words text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400">
             ${metricas.ingresosMes.toLocaleString("es-CO")}
           </p>
-          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+          <span className="mt-1 block break-words text-xs text-slate-500 dark:text-slate-400">
             {sinDatos
               ? "Sin turnos aún"
               : `de ${metricas.total} turnos registrados`}
@@ -84,19 +84,19 @@ export default function AdminDashboard({
         </div>
 
         {/* KPI 2: Reservas activas */}
-        <div className="group relative overflow-hidden rounded-xl border border-border-subtle bg-white p-6 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700">
-          <div className="flex items-start justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="group relative min-w-0 overflow-hidden rounded-xl border border-border-subtle bg-white p-4 sm:p-6 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700">
+          <div className="flex items-start justify-between gap-2">
+            <span className="min-w-0 break-words text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Reservas activas
             </span>
-            <div className="rounded-lg bg-indigo-500/10 p-2 text-indigo-600 dark:text-indigo-400">
+            <div className="shrink-0 rounded-lg bg-indigo-500/10 p-2 text-indigo-600 dark:text-indigo-400">
               <Calendar size={18} />
             </div>
           </div>
-          <p className="mt-4 text-3xl font-bold text-indigo-600 dark:text-indigo-300">
+          <p className="mt-4 text-2xl sm:text-3xl font-bold text-indigo-600 dark:text-indigo-300">
             {metricas.activas}
           </p>
-          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+          <span className="mt-1 block break-words text-xs text-slate-500 dark:text-slate-400">
             {metricas.citasHoy === 0
               ? "Sin citas para hoy"
               : `${metricas.citasHoy} citas para hoy`}
@@ -104,51 +104,51 @@ export default function AdminDashboard({
         </div>
 
         {/* KPI 3: Citas para hoy */}
-        <div className="group relative overflow-hidden rounded-xl border border-border-subtle bg-white p-6 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700">
-          <div className="flex items-start justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="group relative min-w-0 overflow-hidden rounded-xl border border-border-subtle bg-white p-4 sm:p-6 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700">
+          <div className="flex items-start justify-between gap-2">
+            <span className="min-w-0 break-words text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Citas hoy
             </span>
-            <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
+            <div className="shrink-0 rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
               <CheckCircle size={18} />
             </div>
           </div>
-          <p className="mt-4 text-3xl font-bold text-emerald-600 dark:text-emerald-400">
+          <p className="mt-4 text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400">
             {metricas.citasHoy}
           </p>
-          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+          <span className="mt-1 block break-words text-xs text-slate-500 dark:text-slate-400">
             turnos confirmados o pendientes
           </span>
         </div>
 
         {/* KPI 4: Tasa de cancelación */}
-        <div className="group relative overflow-hidden rounded-xl border border-border-subtle bg-white p-6 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700">
-          <div className="flex items-start justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="group relative min-w-0 overflow-hidden rounded-xl border border-border-subtle bg-white p-4 sm:p-6 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700">
+          <div className="flex items-start justify-between gap-2">
+            <span className="min-w-0 break-words text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Cancelaciones
             </span>
-            <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-500">
+            <div className="shrink-0 rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-500">
               <AlertCircle size={18} />
             </div>
           </div>
-          <p className="mt-4 text-3xl font-bold text-amber-600 dark:text-amber-500">
+          <p className="mt-4 text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-500">
             {metricas.inasistencia}%
           </p>
-          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+          <span className="mt-1 block break-words text-xs text-slate-500 dark:text-slate-400">
             de los turnos fueron cancelados
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         {/* Resumen del día / calendario */}
-        <div className="flex flex-col justify-between rounded-xl border border-border-subtle bg-white p-6 shadow-sm transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl lg:col-span-2">
-          <div className="flex items-center justify-between">
-            <div>
+        <div className="flex min-w-0 flex-col justify-between rounded-xl border border-border-subtle bg-white p-4 sm:p-6 shadow-sm transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl lg:col-span-2">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
               <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                 Agenda de hoy
               </h3>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 break-words text-xs text-slate-500 dark:text-slate-400">
                 Citas confirmadas y pendientes para este día
               </p>
             </div>
@@ -179,7 +179,7 @@ export default function AdminDashboard({
                 .map((t) => (
                   <div
                     key={t.id}
-                    className="flex items-center gap-3 rounded-xl border border-border-subtle bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-950"
+                    className="flex min-w-0 items-center gap-3 rounded-xl border border-border-subtle bg-slate-50 px-3 sm:px-4 py-2.5 dark:border-slate-800 dark:bg-slate-950"
                   >
                     <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                       <Clock size={14} />
@@ -188,12 +188,12 @@ export default function AdminDashboard({
                       <p className="truncate text-xs font-bold text-slate-900 dark:text-slate-100">
                         {t.clientName} · {t.serviceName}
                       </p>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                      <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
                         {t.timeStart}–{t.timeEnd} ·{" "}
                         {t.profesionalNombre || "Sin asignar"}
                       </p>
                     </div>
-                    <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                       {t.estado}
                     </span>
                   </div>
@@ -211,12 +211,12 @@ export default function AdminDashboard({
         </div>
 
         {/* Flujo de actividad en tiempo real (logs reales del store) */}
-        <div className="flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-white shadow-sm transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl">
-          <div className="flex items-center justify-between border-b border-border-subtle bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
-            <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+        <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border-subtle bg-white shadow-sm transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
+            <h3 className="flex min-w-0 items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
               Actividad reciente
             </h3>
-            <span className="rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 font-mono text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="shrink-0 rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 font-mono text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
               EN VIVO
             </span>
           </div>
@@ -228,8 +228,8 @@ export default function AdminDashboard({
               </p>
             ) : (
               logs.map((log) => (
-                <div key={log.id} className="flex gap-3">
-                  <div className="mt-0.5 rounded-lg bg-slate-100 p-1 text-slate-500 dark:bg-slate-950">
+                <div key={log.id} className="flex min-w-0 gap-3">
+                  <div className="mt-0.5 h-fit shrink-0 rounded-lg bg-slate-100 p-1 text-slate-500 dark:bg-slate-950">
                     {log.icon === "clock" && (
                       <Clock
                         size={14}
@@ -249,7 +249,7 @@ export default function AdminDashboard({
                       <Mail size={14} className="text-slate-400" />
                     )}
                   </div>
-                  <div className="flex-1 border-l border-border-subtle pl-3 dark:border-slate-800">
+                  <div className="min-w-0 flex-1 break-words border-l border-border-subtle pl-3 dark:border-slate-800">
                     <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                       {log.timeSpan}
                     </p>

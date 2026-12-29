@@ -228,7 +228,7 @@ export default function AdminNegocios() {
   }
 
   return (
-    <div className="space-y-6 animate-fade-in text-text-primary dark:text-slate-100 transition-colors duration-200">
+    <div className="min-w-0 space-y-6 animate-fade-in text-text-primary dark:text-slate-100 transition-colors duration-200">
       {errorText && (
         <div
           className="flex items-center gap-2 text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2"
@@ -239,16 +239,16 @@ export default function AdminNegocios() {
       )}
 
       {/* Título + acción principal */}
-      <div className="flex items-center justify-between gap-3 p-4 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl md:flex-nowrap">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl md:flex-nowrap">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="p-2.5 bg-indigo-500/10 rounded-xl text-indigo-600 dark:text-indigo-400">
+          <div className="shrink-0 p-2.5 bg-indigo-500/10 rounded-xl text-indigo-600 dark:text-indigo-400">
             <Building2 size={18} />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-bold text-text-primary dark:text-slate-100">
+            <h3 className="break-words text-sm font-bold text-text-primary dark:text-slate-100">
               Negocios de la plataforma
             </h3>
-            <p className="text-[10px] text-text-muted truncate">
+            <p className="break-words text-[10px] text-text-muted">
               {negocios.length} negocio(s). Crea, edita y desactiva negocios y
               sucursales.
             </p>
@@ -256,7 +256,7 @@ export default function AdminNegocios() {
         </div>
         <button
           onClick={() => setNegocioForm({ abierto: true, negocio: null })}
-          className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-3 font-semibold text-xs whitespace-nowrap transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98] md:whitespace-normal"
+          className="flex w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-3 font-semibold text-xs whitespace-nowrap transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98] md:whitespace-normal"
         >
           <Plus size={14} />
           Crear negocio
@@ -264,7 +264,7 @@ export default function AdminNegocios() {
       </div>
 
       {/* Pestañas: Negocios / Solicitudes pendientes */}
-      <div className="flex gap-2 border-b border-border-subtle pb-2">
+      <div className="flex flex-wrap gap-2 border-b border-border-subtle pb-2">
         <button
           onClick={() => setSolicitudesTab(false)}
           className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors active:scale-[0.95] ${

@@ -102,8 +102,8 @@ function Campo({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
+    <div className="min-w-0 space-y-1.5">
+      <label className="break-words text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
         {label}
       </label>
       {children}
@@ -436,9 +436,9 @@ export default function AdminProfile() {
   }
 
   return (
-    <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 max-w-4xl mx-auto transition-colors duration-200">
+    <div className="min-w-0 space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 max-w-4xl mx-auto transition-colors duration-200">
       {esSuperadmin && negocios.length > 0 && (
-        <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl p-6 shadow-sm dark:shadow-xl">
+        <div className="min-w-0 bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl p-4 sm:p-6 shadow-sm dark:shadow-xl">
           <Campo label="Comercio a editar">
             <select
               value={negocio.id}
@@ -460,7 +460,7 @@ export default function AdminProfile() {
         </div>
       )}
 
-      <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl p-6 shadow-sm dark:shadow-xl">
+      <div className="min-w-0 bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 rounded-xl p-4 sm:p-6 shadow-sm dark:shadow-xl">
         <div className="flex items-center gap-2 mb-4">
           <Building2
             size={16}
@@ -472,7 +472,7 @@ export default function AdminProfile() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <Campo label="Nombre de Marca">
               <input
                 type="text"
@@ -529,9 +529,9 @@ export default function AdminProfile() {
                       e.target.value.toLowerCase().replace(/[^a-z0-9]/g, ""),
                     )
                   }
-                  className={`${INPUT_CLS} pl-11 pr-24`}
+                  className={`${INPUT_CLS} pl-10 sm:pl-11 pr-20 sm:pr-24`}
                 />
-                <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-[10px] text-slate-400 dark:text-slate-500 font-bold font-mono">
+                <span className="absolute inset-y-0 right-0 pr-2 sm:pr-3 flex items-center text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 font-bold font-mono">
                   .optiturno.com
                 </span>
               </div>
@@ -612,8 +612,8 @@ export default function AdminProfile() {
                   {logoError}
                 </div>
               )}
-              <div className="flex gap-2 w-full">
-                <label className="flex-1 cursor-pointer rounded-lg border border-border-subtle bg-surface dark:bg-slate-800 px-4 py-2.5 text-xs font-semibold text-text-muted hover:border-primary hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+              <div className="flex w-full flex-col sm:flex-row gap-2">
+                <label className="flex flex-1 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface dark:bg-slate-800 px-4 py-2.5 text-xs font-semibold text-text-muted hover:border-primary hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                   <input
                     type="file"
                     accept="image/jpeg,image/jpg,image/png,image/webp"
@@ -628,7 +628,7 @@ export default function AdminProfile() {
                     type="button"
                     onClick={subirLogo}
                     disabled={subiendoLogo}
-                    className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex flex-1 items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {subiendoLogo ? (
                       <span className="w-3 h-3 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
@@ -643,7 +643,7 @@ export default function AdminProfile() {
                     type="button"
                     onClick={quitarLogo}
                     disabled={subiendoLogo}
-                    className="flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex flex-1 items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Quitar logo
                   </button>
@@ -669,7 +669,7 @@ export default function AdminProfile() {
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl px-6 py-3 font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98]"
+              className="flex w-full sm:w-auto items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl px-6 py-3 font-bold text-xs uppercase tracking-wider transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98]"
             >
               {saving ? (
                 <span className="w-4 h-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>

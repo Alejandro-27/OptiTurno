@@ -44,26 +44,29 @@ export default function AdminTeam() {
   });
 
   return (
-    <div className="space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 flex h-full overflow-hidden relative transition-colors duration-200">
-      <div className="flex-1 space-y-6 overflow-y-auto pr-2 custom-scrollbar">
+    <div className="min-w-0 space-y-6 animate-fade-in text-slate-800 dark:text-slate-100 flex h-full overflow-hidden relative transition-colors duration-200">
+      <div className="min-w-0 flex-1 space-y-6 overflow-y-auto overflow-x-hidden pr-2 custom-scrollbar">
         {sucursalActivaId && profesionales.length === 0 && (
-          <div className="flex items-center gap-2 text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
-            <AlertTriangle size={14} />
-            Aún no hay profesionales. Agrega el primero para habilitar reservas.
+          <div className="flex items-start gap-2 text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
+            <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+            <span className="min-w-0 break-words">
+              Aún no hay profesionales. Agrega el primero para habilitar
+              reservas.
+            </span>
           </div>
         )}
 
         {/* Header + acción */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl transition-colors duration-200 md:flex-nowrap">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2.5 bg-indigo-500/10 rounded-xl text-indigo-600 dark:text-indigo-400">
+            <div className="shrink-0 p-2.5 bg-indigo-500/10 rounded-xl text-indigo-600 dark:text-indigo-400">
               <Users size={18} />
             </div>
-            <div className="min-w-0">
-              <h3 className="text-sm font-bold text-text-primary dark:text-slate-100">
+            <div className="min-w-0 flex-1">
+              <h3 className="break-words text-sm font-bold text-text-primary dark:text-slate-100">
                 Equipo de profesionales
               </h3>
-              <p className="text-[10px] text-text-muted truncate">
+              <p className="break-words text-[10px] text-text-muted">
                 {sucursalActivaId
                   ? `${profesionales.length} profesional(es) activos en tu sucursal`
                   : "Sin sucursal activa asignada"}
@@ -73,7 +76,7 @@ export default function AdminTeam() {
           <button
             onClick={openAddDrawer}
             disabled={!sucursalActivaId}
-            className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl px-4 py-3 font-semibold text-xs whitespace-nowrap transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98] md:whitespace-normal"
+            className="flex w-full md:w-auto shrink-0 items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl px-4 py-3 font-semibold text-xs whitespace-nowrap transition-all shadow-md shadow-indigo-600/15 active:scale-[0.98] md:whitespace-normal"
           >
             <UserPlus size={14} />
             Agregar Profesional
@@ -83,9 +86,9 @@ export default function AdminTeam() {
         {!inicializado ? (
           <AdminTableSkeleton columnas={4} />
         ) : (
-          <div className="bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl transition-colors duration-200 overflow-hidden">
+          <div className="min-w-0 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl transition-colors duration-200 overflow-hidden">
             {/* Search */}
-            <div className="relative p-4 border-b border-border-subtle dark:border-slate-800/80">
+            <div className="relative min-w-0 p-4 border-b border-border-subtle dark:border-slate-800/80">
               <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-text-muted pointer-events-none">
                 <Search size={16} />
               </span>
@@ -94,7 +97,7 @@ export default function AdminTeam() {
                 placeholder="Buscar por nombre, especialidad o email…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full text-base md:text-sm bg-surface border border-border-subtle rounded-xl pl-11 pr-4 py-3 font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+                className="w-full min-w-0 text-base md:text-sm bg-surface border border-border-subtle rounded-xl pl-11 pr-4 py-3 font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
               />
             </div>
 
@@ -105,8 +108,8 @@ export default function AdminTeam() {
                   key={p.id}
                   className="p-4 bg-surface border border-border-subtle rounded-xl shadow-sm dark:shadow-xl hover:bg-slate-50/80 dark:hover:bg-slate-900/10 transition-colors"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold flex-shrink-0">
                         {p.nombre
                           .split(" ")
@@ -129,7 +132,7 @@ export default function AdminTeam() {
                         )}
                       </div>
                     </div>
-                    <div className="flex gap-1">
+                    <div className="flex shrink-0 gap-1">
                       <button
                         onClick={() => openEditDrawer(p)}
                         title="Editar"

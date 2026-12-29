@@ -27,7 +27,7 @@ const ROLES_ALTA = [
 ] as const;
 
 const INPUT_CLS =
-  "w-full bg-surface border border-border-subtle rounded-xl py-3 px-3 text-base md:text-sm font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors";
+  "w-full min-w-0 bg-surface border border-border-subtle rounded-xl py-3 px-3 text-base md:text-sm font-semibold text-text-primary placeholder-text-muted focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors";
 
 function Campo({
   label,
@@ -142,20 +142,20 @@ export default function AdminTeamForm({
       }}
     >
       <div className="bg-white dark:bg-slate-950 border border-border-subtle dark:border-slate-800 w-full max-w-md max-h-[90vh] overflow-y-auto custom-scrollbar shadow-2xl rounded-2xl animate-scale-up flex flex-col">
-        <div className="p-6">
-          <div className="flex justify-between items-center pb-4 border-b border-slate-100 dark:border-slate-800/80">
-            <div className="flex items-center gap-2">
+        <div className="min-w-0 p-4 sm:p-6">
+          <div className="flex justify-between items-center gap-2 pb-4 border-b border-slate-100 dark:border-slate-800/80">
+            <div className="flex min-w-0 items-center gap-2">
               <UserPlus
                 size={16}
-                className="text-indigo-600 dark:text-indigo-400"
+                className="shrink-0 text-indigo-600 dark:text-indigo-400"
               />
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="break-words text-base font-bold text-slate-900 dark:text-slate-100">
                 {esEdicion ? "Editar Profesional" : "Agregar Profesional"}
               </h3>
             </div>
             <button
               onClick={onCerrar}
-              className="p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="shrink-0 p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               <X size={16} />
             </button>

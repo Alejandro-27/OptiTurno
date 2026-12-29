@@ -210,7 +210,7 @@ export default function AdminLayout() {
     >
       <div className="flex min-h-screen flex-col overflow-x-hidden bg-slate-50 font-sans text-slate-800 selection:bg-indigo-500/30 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
         <header className="sticky top-0 z-50 flex items-center justify-between gap-4 border-b border-border-subtle bg-surface/80 px-4 py-4 backdrop-blur-xl md:px-6">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setSidebarAbierto(true)}
               className="rounded-lg bg-slate-100 p-2.5 text-slate-700 transition-all hover:text-slate-900 active:scale-[0.95] md:hidden dark:bg-slate-800 dark:text-slate-300 dark:hover:text-slate-100"
@@ -241,7 +241,7 @@ export default function AdminLayout() {
             </Link>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <ThemeToggle />
           </div>
         </header>
@@ -279,17 +279,17 @@ export default function AdminLayout() {
 
           <main
             id="contenido"
-            className="custom-scrollbar flex-grow overflow-y-auto p-4 max-h-[calc(100dvh-64px)] md:max-h-[calc(100vh-73px)] md:p-6 lg:p-8"
+            className="custom-scrollbar min-w-0 flex-grow overflow-y-auto p-4 max-h-[calc(100dvh-64px)] md:max-h-[calc(100vh-73px)] md:p-6 lg:p-8"
           >
-            <div className="mb-5 space-y-1 text-left">
+            <div className="mb-5 min-w-0 space-y-1 text-left">
               <Breadcrumbs />
             </div>
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-2 text-left">
-              <div>
-                <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-slate-50 md:text-2xl">
+            <div className="mb-6 flex min-w-0 flex-wrap items-center justify-between gap-2 text-left">
+              <div className="min-w-0">
+                <h2 className="break-words font-display text-xl font-semibold text-slate-900 dark:text-slate-50 md:text-2xl">
                   {encabezado.titulo}
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 break-words text-xs text-slate-500 dark:text-slate-400">
                   {encabezado.subtitulo}
                 </p>
               </div>
