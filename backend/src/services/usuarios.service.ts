@@ -177,7 +177,7 @@ export const usuariosService = {
   async obtenerPerfil(usuarioId: string) {
     const { data: perfil, error } = await supabase
       .from("usuarios")
-      .select("id, email, nombre, telefono, rol")
+      .select("id, email, nombre, telefono, rol, sucursal_id")
       .eq("id", usuarioId)
       .single();
 
