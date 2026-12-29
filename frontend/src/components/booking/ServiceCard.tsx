@@ -1,5 +1,5 @@
 import React from "react";
-import { Clock } from "lucide";
+import { Clock } from "lucide-react";
 import type { Service } from "../../types";
 
 interface Props {
