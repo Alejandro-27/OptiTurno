@@ -1,9 +1,15 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, ArrowRight, MapPin } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  MapPin,
+  Search,
+} from "lucide-react";
 import { repositorios } from "../data/index";
 import type { Service, Profesional } from "../types";
-import type { NegocioAdminDTO, SucursalAdminDTO } from "../api/dto";
+import type { NegocioAdminDTO, SucursalPublicaDTO } from "../api/dto";
 import { reservarTurno, listarProfesionales, useStore } from "../store";
 import type { DisponibilidadDTO } from "../api/dto";
 import { guardarUltimoTurno } from "../utils/ultimoTurno";
@@ -78,7 +84,6 @@ const fechaDesdeOffset = (
 };
 
 export default function ClientPwa() {
-  const servicios = useStore((s) => s.servicios);
   const sesion = useStore((s) => s.sesion);
   const inicializado = useStore((s) => s.inicializado);
   const nombreNegocio = useStore((s) => s.nombreNegocio);
@@ -88,9 +93,11 @@ export default function ClientPwa() {
   const [negocioSeleccionado, setNegocioSeleccionado] =
     useState<NegocioAdminDTO | null>(null);
   const [sucursalSeleccionada, setSucursalSeleccionada] =
-    useState<SucursalAdminDTO | null>(null);
+    useState<SucursalPublicaDTO | null>(null);
   const [negociosPublico, setNegociosPublico] = useState<NegocioAdminDTO[]>([]);
   const [serviciosFiltrados, setServiciosFiltrados] = useState<Service[]>([]);
+  const servicios = useStore((s) => s.servicios);
+  const [cargandoServicios, setCargandoServicios] = useState(false);
 
   const [selectedService, setSelectedService] = useState<Service | null>(null);
   const [profesionales, setProfesionales] = useState<Profesional[]>([]);
@@ -108,22 +115,70 @@ export default function ClientPwa() {
 
   const fechas = Array.from({ length: 14 }, (_, i) => fechaDesdeOffset(i));
 
+  // Cargar negocios públicos
   useEffect(() => {
-    repositorios.negocios.listarNegociosPublico().then((datos) => {
-      setNegociosPublico(datos.datos);
-    });
+    repositorios.negocios
+      .listarNegociosPublico()
+      .then((datos) => setNegociosPublico(datos.datos))
+      .catch(() => setNegociosPublico([]));
   }, []);
 
+  // Cargar servicios directamente de la API cuando cambia la sucursal
+  const cargarServicios = useCallback(async (sucursalId: string) => {
+    if (!sucursalId) {
+      setServiciosFiltrados([]);
+      return;
+    }
+    setCargandoServicios(true);
+    try {
+      const serviciosApi =
+        await repositorios.servicios.listarServicios(sucursalId);
+      setServiciosFiltrados(serviciosApi);
+    } catch {
+      setError("No pudimos cargar los servicios. Intenta de nuevo.");
+      setServiciosFiltrados([]);
+    } finally {
+      setCargandoServicios(false);
+    }
+  }, []);
+
+  // Cuando cambia el negocio: auto-seleccionar sucursal única y cargar servicios
+  useEffect(() => {
+    if (!negocioSeleccionado) {
+      setSucursalSeleccionada(null);
+      setServiciosFiltrados([]);
+      return;
+    }
+    const sucursalesActivas =
+      negocioSeleccionado.sucursales?.filter((s) => s.activo !== false) ?? [];
+    if (sucursalesActivas.length === 1) {
+      const unicaSucursal = sucursalesActivas[0];
+      setSucursalSeleccionada(unicaSucursal);
+      cargarServicios(unicaSucursal.id);
+    }
+  }, [negocioSeleccionado, cargarServicios]);
+
+  // Cuando cambia la sucursal seleccionada
   useEffect(() => {
     if (!sucursalSeleccionada) {
       setServiciosFiltrados([]);
       return;
     }
+    cargarServicios(sucursalSeleccionada.id);
+  }, [sucursalSeleccionada, cargarServicios]);
+
+  // Mantener compatibilidad: filtrar servicios del store por sucursal seleccionada (fallback)
+  useEffect(() => {
+    if (!sucursalSeleccionada || serviciosFiltrados.length > 0) {
+      return;
+    }
     const filtro = servicios.filter(
       (s) => s.sucursalId === sucursalSeleccionada.id,
     );
-    setServiciosFiltrados(filtro);
-  }, [sucursalSeleccionada, servicios]);
+    if (filtro.length > 0) {
+      setServiciosFiltrados(filtro);
+    }
+  }, [sucursalSeleccionada, servicios, serviciosFiltrados]);
 
   useEffect(() => {
     if (step !== 2) {
@@ -401,8 +456,7 @@ export default function ClientPwa() {
                         <div className="relative z-20 space-y-1">
                           <div className="flex items-center">
                             <span className="rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-bold text-white">
-                              {serviciosFiltrados.length}
-                              servicios disponibles
+                              {serviciosFiltrados.length} servicios disponibles
                             </span>
                             <span className="pl-2 text-[9px] font-bold text-white/90">
                               Agenda en tiempo real
@@ -422,18 +476,44 @@ export default function ClientPwa() {
                         <span className="label-overline block">
                           Servicios Disponibles
                         </span>
-                        <div className="space-y-3">
-                          {(serviciosFiltrados.length > 0
-                            ? serviciosFiltrados
-                            : []
-                          ).map((svc) => (
-                            <ServiceCard
-                              key={svc.id}
-                              svc={svc}
-                              onSelect={handleElegirServicio}
-                            />
-                          ))}
-                        </div>
+
+                        {/* Estado de carga */}
+                        {cargandoServicios ? (
+                          <div className="space-y-4">
+                            {[...Array(3)].map((_, i) => (
+                              <div
+                                key={i}
+                                className="h-24 bg-slate-200 dark:bg-slate-700 rounded-lg animate-pulse"
+                              />
+                            ))}
+                          </div>
+                        ) : serviciosFiltrados.length === 0 ? (
+                          /* Estado vacío explícito */
+                          <div className="flex flex-col items-center justify-center py-12 text-center">
+                            <div className="w-16 h-16 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center mb-3">
+                              <Search className="w-8 h-8 text-slate-400" />
+                            </div>
+                            <h4 className="text-lg font-bold text-slate-900 dark:text-slate-50 mb-2">
+                              No hay servicios disponibles
+                            </h4>
+                            <p className="text-slate-500 dark:text-slate-400 max-w-xs">
+                              Este comercio aún no ha configurado servicios para
+                              reservar. Por favor, vuelve más tarde o contacta
+                              directamente.
+                            </p>
+                          </div>
+                        ) : (
+                          /* Lista de servicios */
+                          <div className="space-y-3">
+                            {serviciosFiltrados.map((svc) => (
+                              <ServiceCard
+                                key={svc.id}
+                                svc={svc}
+                                onSelect={handleElegirServicio}
+                              />
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </>
                   )}
