@@ -15,6 +15,7 @@ import {
   actualizarEstadoTurno,
   cancelarTurno,
   reagendarTurnoAdmin,
+  useStore,
 } from "../store";
 import { useToast } from "../contexts/toast";
 import { mensajeDeError } from "../api/dto";
@@ -72,6 +73,9 @@ interface Props {
 export default function ModalEditarCita({ booking, onClose }: Props) {
   const { mostrarToast } = useToast();
   const estaCancelado = booking.estado === "cancelado";
+  // PATCH /turnos/:id/estado solo permite admin_negocio/superadmin: al empleado
+  // se le oculta la acción para no disparar un 403 en consola.
+  const esEmpleado = useStore((s) => s.sesion?.usuario.rol === "empleado");
 
   const [estadoSel, setEstadoSel] = useState<"completado" | "no_asistio">(
     "completado",
@@ -233,38 +237,42 @@ export default function ModalEditarCita({ booking, onClose }: Props) {
 
         {!estaCancelado && (
           <div className="space-y-4">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Check size={13} className="text-emerald-500" />
-                <span className="label-overline">Cambiar estado</span>
+            {!esEmpleado && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Check size={13} className="text-emerald-500" />
+                  <span className="label-overline">Cambiar estado</span>
+                </div>
+                <div className="flex gap-2">
+                  <select
+                    value={estadoSel}
+                    onChange={(e) =>
+                      setEstadoSel(
+                        e.target.value as "completado" | "no_asistio",
+                      )
+                    }
+                    disabled={Boolean(ocupada)}
+                    className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+                    aria-label="Estado del turno"
+                  >
+                    <option value="completado">Completado</option>
+                    <option value="no_asistio">No asistió</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={alCambiarEstado}
+                    disabled={Boolean(ocupada)}
+                    className="btn btn-primary px-3 py-3 text-sm"
+                  >
+                    {ocupada === "estado" ? (
+                      <Loader2 size={12} className="animate-spin" />
+                    ) : (
+                      "Aplicar"
+                    )}
+                  </button>
+                </div>
               </div>
-              <div className="flex gap-2">
-                <select
-                  value={estadoSel}
-                  onChange={(e) =>
-                    setEstadoSel(e.target.value as "completado" | "no_asistio")
-                  }
-                  disabled={Boolean(ocupada)}
-                  className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
-                  aria-label="Estado del turno"
-                >
-                  <option value="completado">Completado</option>
-                  <option value="no_asistio">No asistió</option>
-                </select>
-                <button
-                  type="button"
-                  onClick={alCambiarEstado}
-                  disabled={Boolean(ocupada)}
-                  className="btn btn-primary px-3 py-3 text-sm"
-                >
-                  {ocupada === "estado" ? (
-                    <Loader2 size={12} className="animate-spin" />
-                  ) : (
-                    "Aplicar"
-                  )}
-                </button>
-              </div>
-            </div>
+            )}
 
             <div className="space-y-2">
               <div className="flex items-center gap-2">

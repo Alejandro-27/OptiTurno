@@ -82,8 +82,9 @@ export const cancelarTurnoHandler = async (
 ) => {
   const { id } = validarParams(idParamsSchema, request.params);
   const usuario = request.usuario!;
-  // Estado de cancelación validado aquí (motivo acotado a 500 chars).
-  const body = validarCuerpo(cancelarTurnoSchema, request.body);
+  // Motivo opcional: un PATCH sin body llega con request.body = undefined y
+  // sin este fallback zod devolvía 400 por "cuerpo inválido".
+  const body = validarCuerpo(cancelarTurnoSchema, request.body ?? {});
   const esCliente = usuario.rol === "cliente";
   const turno = esCliente
     ? await cancelarTurnoClienteService(usuario.id, id, body.motivo)

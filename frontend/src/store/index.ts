@@ -184,13 +184,17 @@ function hidratarDatos(sesion: SesionDTO | null): void {
       () => repositorios.turnos.listarTurnos(),
       (turnos) => setEstado((e) => ({ ...e, turnos })),
     );
-    // Actividad y ausencias son informativas: si fallan NO muestran el banner
-    // de error de conexión (era la fuente del toast al abrir el calendario).
-    void enSegundoPlano(
-      () => repositorios.actividad.listarActividad(),
-      (logs) => setEstado((e) => ({ ...e, logs })),
-      true,
-    );
+    // GET /actividad solo permite admin_negocio/superadmin: el empleado NO la
+    // llama (evita un 403 seguro en consola). Ausencias sí admite empleado.
+    const rol = sesion?.usuario.rol;
+    if (rol === "admin_negocio" || rol === "superadmin") {
+      // Actividad es informativa: si falla NO muestra el banner de conexión.
+      void enSegundoPlano(
+        () => repositorios.actividad.listarActividad(),
+        (logs) => setEstado((e) => ({ ...e, logs })),
+        true,
+      );
+    }
     void enSegundoPlano(
       () => repositorios.ausencias.listarAusencias(),
       (ausencias) => setEstado((e) => ({ ...e, ausencias })),

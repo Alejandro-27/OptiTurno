@@ -307,6 +307,10 @@ body {
   .chip-disabled {
     @apply cursor-not-allowed border-slate-300/40 bg-slate-200/50 text-slate-400 line-through dark:border-slate-800/40 dark:bg-slate-900/40 dark:text-slate-600;
   }
+  /* Slot ocupado (reserva o ausencia): rojo/rosa distintivo en claro y oscuro */
+  .chip-ocupado {
+    @apply cursor-not-allowed border-rose-300/70 bg-rose-50 text-rose-500 line-through dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-rose-400;
+  }
 
   .input {
     @apply w-full rounded-xl border border-border-subtle bg-surface py-2.5 pl-10 pr-3 text-xs font-semibold text-text-primary placeholder-text-muted transition-all focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15;

@@ -103,7 +103,21 @@ export default function SlotScheduler({
       </div>
 
       <div className="space-y-3">
-        <span className="label-overline block">Horas Disponibles</span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="label-overline block">Horas Disponibles</span>
+          {!cargando && fechaSeleccionadaISO !== "" && (
+            <span className="flex shrink-0 items-center gap-3 text-[9px] font-bold text-slate-500 dark:text-slate-400">
+              <span className="flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                Disponible
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-rose-400" />
+                Ocupado
+              </span>
+            </span>
+          )}
+        </div>
 
         {cargando ? (
           <div
@@ -134,26 +148,24 @@ export default function SlotScheduler({
                 </button>
               );
             })}
-            {disponible.length === 0 && (
+            {/* Slots ocupados: bloqueados, con tachado y color rose distintivo */}
+            {ocupado.map((hr) => (
+              <button
+                key={hr}
+                type="button"
+                disabled
+                title="Horario ocupado"
+                aria-label={`${A_HORA12(hr)} — ocupado`}
+                className="chip chip-ocupado"
+              >
+                {A_HORA12(hr)}
+              </button>
+            ))}
+            {disponible.length === 0 && ocupado.length === 0 && (
               <p className="col-span-full py-4 text-center text-[11px] text-slate-400 dark:text-slate-500">
                 Sin horarios disponibles en esta fecha.
               </p>
             )}
-          </div>
-        )}
-
-        {ocupado.length > 0 && (
-          <div className="space-y-2">
-            <span className="label-overline block text-slate-400 dark:text-slate-600">
-              Horas ocupadas
-            </span>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {ocupado.map((hr) => (
-                <span key={hr} className="chip chip-disabled">
-                  {A_HORA12(hr)}
-                </span>
-              ))}
-            </div>
           </div>
         )}
       </div>

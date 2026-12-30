@@ -57,10 +57,14 @@ export const cancelarTurno = async (
   id: string,
   motivo?: string,
 ): Promise<MisTurnoDTO> => {
+  // Motivo opcional: se envía siempre un objeto JSON (nunca body undefined)
+  // para que el backend no rechace la petición con 400.
   const { data } = await apiClient.patch<{
     message: string;
     turno: MisTurnoDTO;
-  }>(`/turnos/${id}/cancelar`, motivo ? { motivo } : undefined);
+  }>(`/turnos/${id}/cancelar`, {
+    motivo: motivo?.trim() || undefined,
+  });
   return data.turno;
 };
 
