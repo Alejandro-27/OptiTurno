@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Sparkles,
   Plus,
@@ -12,7 +12,12 @@ import {
   ToggleRight,
 } from "lucide-react";
 import { Service } from "../types";
-import { guardarServicio, eliminarServicio, useStore } from "../store";
+import {
+  guardarServicio,
+  eliminarServicio,
+  cargarServicios,
+  useStore,
+} from "../store";
 import { esErrorInline, mensajeDeError } from "../api/dto";
 import { useToast } from "../contexts/toast";
 import AdminTableSkeleton from "./skeletons/AdminTableSkeleton";
@@ -35,7 +40,14 @@ const ESTADO_BADGE: Record<string, { bg: string; text: string; dot: string }> =
 export default function AdminCatalog() {
   const servicios = useStore((s) => s.servicios);
   const inicializado = useStore((s) => s.inicializado);
+  const sucursalActivaId = useStore((s) => s.sucursalActivaId);
   const { mostrarToast } = useToast();
+
+  // Revalida el catálogo al montar y al cambiar de sucursal (el backend
+  // invalida su caché en cada mutación; aquí se refresca el estado local).
+  useEffect(() => {
+    void cargarServicios();
+  }, [sucursalActivaId]);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<
     "all" | "activo" | "pausado"

@@ -498,29 +498,24 @@ export async function cancelarTurnoCliente(
 }
 
 // Reagendamiento de un turno propio del cliente
-// El backend marca el turno original como "reagendado" y crea uno nuevo con
-// estado "confirmado" (el que devuelve la API). El store refleja ambos: el
-// original pasa al historial y el nuevo queda activo con botones de acción.
+// El backend edita el registro existente (mismo id, nueva fecha/hora y estado
+// confirmado), así que el store solo reemplaza la fila en su posición: nunca
+// se duplica el turno en "Mis Turnos" ni en los KPIs.
 export async function reagendarTurnoCliente(
   id: string,
   nuevaFecha: string,
   nuevaHoraInicio: string,
 ): Promise<MisTurnoDTO> {
-  const nuevoTurno = await repositorios.turnos.reagendarTurnoCliente(
+  const actualizado = await repositorios.turnos.reagendarTurnoCliente(
     id,
     nuevaFecha,
     nuevaHoraInicio,
   );
   setEstado((e) => ({
     ...e,
-    misTurnos: [
-      ...e.misTurnos.map((t) =>
-        t.id === id ? { ...t, estado: "reagendado" as const } : t,
-      ),
-      nuevoTurno,
-    ],
+    misTurnos: e.misTurnos.map((t) => (t.id === id ? actualizado : t)),
   }));
-  return nuevoTurno;
+  return actualizado;
 }
 
 // Actualización del perfil propio (nombre/teléfono)
@@ -547,6 +542,31 @@ export function actualizarLogoNegocio(logoUrl: string | null): void {
   }));
 }
 
+// Revalidación de catálogos contra la API (el backend invalida su caché en
+// cada mutación): se llama al montar Calendario/Catálogo/Equipo y tras cada
+// creación/edición/eliminación para que la UI nunca quede con datos stale.
+export async function cargarServicios(): Promise<void> {
+  try {
+    const servicios = await repositorios.servicios.listarServicios(
+      getEstado().sucursalActivaId ?? undefined,
+    );
+    setEstado((e) => ({ ...e, servicios }));
+  } catch {
+    // Sin red: se conserva el estado local ya aplicado.
+  }
+}
+
+export async function cargarProfesionales(): Promise<void> {
+  try {
+    const profesionales = await repositorios.profesionales.listarProfesionales(
+      getEstado().sucursalActivaId ?? undefined,
+    );
+    setEstado((e) => ({ ...e, profesionales }));
+  } catch {
+    // Sin red: se conserva el estado local ya aplicado.
+  }
+}
+
 export async function guardarServicio(
   svc: Omit<Service, "id"> & { id?: string },
 ): Promise<Service> {
@@ -561,6 +581,7 @@ export async function guardarServicio(
         s.id === actualizado.id ? { ...actualizado } : s,
       ),
     }));
+    void cargarServicios();
     return actualizado;
   }
   const creado = await repositorios.servicios.crearServicio(
@@ -574,6 +595,7 @@ export async function guardarServicio(
     ...e,
     servicios: [{ ...creado }, ...e.servicios],
   }));
+  void cargarServicios();
   return creado;
 }
 
@@ -583,6 +605,7 @@ export async function eliminarServicio(id: string): Promise<void> {
     ...e,
     servicios: e.servicios.filter((s) => s.id !== id),
   }));
+  void cargarServicios();
 }
 
 export async function reservarTurno(
@@ -704,6 +727,7 @@ export async function crearProfesional(
     ...e,
     profesionales: [...e.profesionales, creado],
   }));
+  void cargarProfesionales();
   return creado;
 }
 
@@ -722,6 +746,7 @@ export async function editarProfesional(
       p.id === id ? { ...actualizado } : p,
     ),
   }));
+  void cargarProfesionales();
   return actualizado;
 }
 
@@ -732,6 +757,7 @@ export async function eliminarProfesional(id: string): Promise<void> {
     ...e,
     profesionales: e.profesionales.filter((p) => p.id !== id),
   }));
+  void cargarProfesionales();
 }
 
 // Ausencias: consulta, alta y baja (panel empleado)

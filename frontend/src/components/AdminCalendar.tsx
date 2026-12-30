@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Calendar as CalendarIcon,
   ChevronLeft,
@@ -13,7 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { BookingEvent } from "../types";
-import { useStore } from "../store";
+import { refrescarTurnosAdmin, useStore } from "../store";
 import ModalEditarCita from "./ModalEditarCita";
 
 type ViewMode = "diario" | "semanal" | "mensual";
@@ -73,6 +73,12 @@ export default function AdminCalendar() {
   const [selectedBooking, setSelectedBooking] = useState<BookingEvent | null>(
     null,
   );
+
+  // Revalida la agenda al montar la vista (sin F5): el store hidrata una sola
+  // vez al arrancar la app y los turnos pueden haber cambiado desde entonces.
+  useEffect(() => {
+    void refrescarTurnosAdmin();
+  }, []);
 
   // ESTADOS DE CONTROL DEL CALENDARIO
   const [currentDate, setCurrentDate] = useState<Date>(new Date());

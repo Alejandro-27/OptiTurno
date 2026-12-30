@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   UserPlus,
   Users,
@@ -7,7 +7,7 @@ import {
   Trash2,
   AlertTriangle,
 } from "lucide-react";
-import { useStore } from "../store";
+import { cargarProfesionales, useStore } from "../store";
 import type { Profesional } from "../types";
 import AdminTableSkeleton from "./skeletons/AdminTableSkeleton";
 import AdminTeamForm from "./AdminTeamForm";
@@ -17,6 +17,11 @@ export default function AdminTeam() {
   const profesionales = useStore((s) => s.profesionales);
   const sucursalActivaId = useStore((s) => s.sucursalActivaId);
   const inicializado = useStore((s) => s.inicializado);
+
+  // Revalida el equipo al montar y al cambiar de sucursal (sin F5).
+  useEffect(() => {
+    void cargarProfesionales();
+  }, [sucursalActivaId]);
 
   const [searchQuery, setSearchQuery] = useState("");
 

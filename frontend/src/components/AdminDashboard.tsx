@@ -9,6 +9,8 @@ import {
   AlertTriangle,
   Mail,
   Inbox,
+  BookOpen,
+  Users,
 } from "lucide-react";
 import { useStore } from "../store";
 
@@ -24,6 +26,20 @@ const MES_ACTUAL = HOY_ISO.slice(0, 7);
 
 const ACTIVOS = new Set(["confirmado", "pendiente_pago"]);
 
+// Acceso rápido desde el dashboard a los módulos del panel.
+// `soloNoEmpleado` respeta el bloqueo de Catálogo/Equipo para el rol empleado.
+const ACCESOS = [
+  { tab: "calendar", etiqueta: "Calendario", icono: Calendar },
+  {
+    tab: "catalog",
+    etiqueta: "Catálogo",
+    icono: BookOpen,
+    soloNoEmpleado: true,
+  },
+  { tab: "team", etiqueta: "Equipo", icono: Users, soloNoEmpleado: true },
+  { tab: "availability", etiqueta: "Disponibilidad", icono: Clock },
+] as const;
+
 export default function AdminDashboard({
   onNavigate,
 }: {
@@ -31,6 +47,10 @@ export default function AdminDashboard({
 }) {
   const turnos = useStore((s) => s.turnos);
   const logs = useStore((s) => s.logs);
+  const esEmpleado = useStore((s) => s.sesion?.usuario.rol === "empleado");
+  const accesos = ACCESOS.filter(
+    (a) => !("soloNoEmpleado" in a && a.soloNoEmpleado) || !esEmpleado,
+  );
 
   // Métricas calculadas sobre datos reales (no hardcodeadas).
   const metricas = useMemo(() => {
@@ -64,7 +84,12 @@ export default function AdminDashboard({
       {/* KPI Grid — todos derivados del calendario real */}
       <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
         {/* KPI 1: Ingresos del mes (turnos completados) */}
-        <div className="group relative min-w-0 overflow-hidden rounded-xl border border-border-subtle bg-white p-4 sm:p-6 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700">
+        <button
+          type="button"
+          onClick={() => onNavigate("calendar")}
+          aria-label="Ver en el Calendario Maestro"
+          className="group relative min-w-0 w-full overflow-hidden rounded-xl border border-border-subtle bg-white p-4 sm:p-6 text-left shadow-sm transition-all hover:border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700"
+        >
           <div className="flex items-start justify-between gap-2">
             <span className="min-w-0 break-words text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Ingresos del mes
@@ -81,10 +106,15 @@ export default function AdminDashboard({
               ? "Sin turnos aún"
               : `de ${metricas.total} turnos registrados`}
           </span>
-        </div>
+        </button>
 
         {/* KPI 2: Reservas activas */}
-        <div className="group relative min-w-0 overflow-hidden rounded-xl border border-border-subtle bg-white p-4 sm:p-6 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700">
+        <button
+          type="button"
+          onClick={() => onNavigate("calendar")}
+          aria-label="Ver en el Calendario Maestro"
+          className="group relative min-w-0 w-full overflow-hidden rounded-xl border border-border-subtle bg-white p-4 sm:p-6 text-left shadow-sm transition-all hover:border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700"
+        >
           <div className="flex items-start justify-between gap-2">
             <span className="min-w-0 break-words text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Reservas activas
@@ -101,10 +131,15 @@ export default function AdminDashboard({
               ? "Sin citas para hoy"
               : `${metricas.citasHoy} citas para hoy`}
           </span>
-        </div>
+        </button>
 
         {/* KPI 3: Citas para hoy */}
-        <div className="group relative min-w-0 overflow-hidden rounded-xl border border-border-subtle bg-white p-4 sm:p-6 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700">
+        <button
+          type="button"
+          onClick={() => onNavigate("calendar")}
+          aria-label="Ver en el Calendario Maestro"
+          className="group relative min-w-0 w-full overflow-hidden rounded-xl border border-border-subtle bg-white p-4 sm:p-6 text-left shadow-sm transition-all hover:border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700"
+        >
           <div className="flex items-start justify-between gap-2">
             <span className="min-w-0 break-words text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Citas hoy
@@ -119,10 +154,15 @@ export default function AdminDashboard({
           <span className="mt-1 block break-words text-xs text-slate-500 dark:text-slate-400">
             turnos confirmados o pendientes
           </span>
-        </div>
+        </button>
 
         {/* KPI 4: Tasa de cancelación */}
-        <div className="group relative min-w-0 overflow-hidden rounded-xl border border-border-subtle bg-white p-4 sm:p-6 shadow-sm transition-all hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700">
+        <button
+          type="button"
+          onClick={() => onNavigate("calendar")}
+          aria-label="Ver en el Calendario Maestro"
+          className="group relative min-w-0 w-full overflow-hidden rounded-xl border border-border-subtle bg-white p-4 sm:p-6 text-left shadow-sm transition-all hover:border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:shadow-xl dark:hover:border-slate-700"
+        >
           <div className="flex items-start justify-between gap-2">
             <span className="min-w-0 break-words text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Cancelaciones
@@ -137,8 +177,31 @@ export default function AdminDashboard({
           <span className="mt-1 block break-words text-xs text-slate-500 dark:text-slate-400">
             de los turnos fueron cancelados
           </span>
-        </div>
+        </button>
       </div>
+
+      {/* Acceso rápido a módulos del panel (teclado: botones nativos) */}
+      <nav
+        aria-label="Acceso rápido a módulos"
+        className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-4"
+      >
+        {accesos.map(({ tab, etiqueta, icono: Icono }) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => onNavigate(tab)}
+            className="flex min-w-0 items-center gap-2 rounded-xl border border-border-subtle bg-white p-3 text-left shadow-sm transition-all hover:border-indigo-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-slate-800 dark:bg-slate-900 sm:p-4"
+          >
+            <span className="shrink-0 rounded-lg bg-indigo-500/10 p-2 text-indigo-600 dark:text-indigo-400">
+              <Icono size={16} />
+            </span>
+            <span className="min-w-0 truncate text-xs font-bold text-slate-700 dark:text-slate-200">
+              {etiqueta}
+            </span>
+            <ArrowRight size={12} className="ml-auto shrink-0 text-slate-400" />
+          </button>
+        ))}
+      </nav>
 
       <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
         {/* Resumen del día / calendario */}

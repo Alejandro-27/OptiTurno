@@ -435,28 +435,19 @@ export const reagendarTurnoService = async (
     }
   }
 
-  const { error: errUpd } = await supabase
+  // Edición in-place del turno existente: misma fila (mismo id) con la
+  // nueva fecha/hora y estado confirmado. Antes se marcaba el original como
+  // "reagendado" y se insertaba uno nuevo, lo que duplicaba bloques en el
+  // calendario del profesional y descuadraba KPIs y cancelaciones.
+  const { data: actualizado, error: errUpd } = await supabase
     .from("turnos")
-    .update({ estado: "reagendado" })
-    .eq("id", turnoId);
-
-  if (errUpd) {
-    throw { status: 400, message: "No se pudo marcar el turno original." };
-  }
-
-  const { data: nuevoTurno, error: errIns } = await supabase
-    .from("turnos")
-    .insert([
-      {
-        cliente_id: turno.cliente_id,
-        profesional_id: turno.profesional_id,
-        servicio_id: turno.servicio_id,
-        fecha: nuevaFecha,
-        hora_inicio: nuevaHoraInicio,
-        hora_fin: nuevaHoraFin,
-        estado: "confirmado",
-      },
-    ])
+    .update({
+      fecha: nuevaFecha,
+      hora_inicio: nuevaHoraInicio,
+      hora_fin: nuevaHoraFin,
+      estado: "confirmado",
+    })
+    .eq("id", turnoId)
     .select(
       `
         id, fecha, hora_inicio, hora_fin, estado, created_at,
@@ -466,22 +457,22 @@ export const reagendarTurnoService = async (
     )
     .single();
 
-  if (errIns) {
+  if (errUpd) {
     if (
-      errIns.code === "23P01" ||
-      errIns.message.includes("no_solapar_turnos")
+      errUpd.code === "23P01" ||
+      errUpd.message.includes("no_solapar_turnos")
     ) {
       throw {
         status: 409,
         message: "Horario no disponible. Ya existe una reserva en este rango.",
       };
     }
-    throw errIns;
+    throw { status: 400, message: "No se pudo reagendar el turno." };
   }
 
   await invalidarDatosTurnos();
 
-  return nuevoTurno;
+  return actualizado;
 };
 
 export const listarTurnosAdminService = async (
