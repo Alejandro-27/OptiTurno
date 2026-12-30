@@ -184,13 +184,17 @@ function hidratarDatos(sesion: SesionDTO | null): void {
       () => repositorios.turnos.listarTurnos(),
       (turnos) => setEstado((e) => ({ ...e, turnos })),
     );
+    // Actividad y ausencias son informativas: si fallan NO muestran el banner
+    // de error de conexión (era la fuente del toast al abrir el calendario).
     void enSegundoPlano(
       () => repositorios.actividad.listarActividad(),
       (logs) => setEstado((e) => ({ ...e, logs })),
+      true,
     );
     void enSegundoPlano(
       () => repositorios.ausencias.listarAusencias(),
       (ausencias) => setEstado((e) => ({ ...e, ausencias })),
+      true,
     );
   }
 

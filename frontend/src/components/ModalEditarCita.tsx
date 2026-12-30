@@ -150,7 +150,7 @@ export default function ModalEditarCita({ booking, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="editar-cita-title"
-        className="card w-full max-w-md space-y-4 p-6 shadow-2xl animate-scale-up"
+        className="card w-full max-w-md min-w-0 max-h-[90dvh] overflow-y-auto space-y-4 p-4 sm:p-6 shadow-2xl animate-scale-up"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -271,36 +271,38 @@ export default function ModalEditarCita({ booking, onClose }: Props) {
                 <CalendarCheck size={13} className="text-indigo-500" />
                 <span className="label-overline">Reagendar</span>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <input
                   type="date"
                   value={reagFecha}
                   onChange={(e) => setReagFecha(e.target.value)}
                   disabled={Boolean(ocupada)}
-                  className="w-full bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+                  className="w-full sm:w-auto sm:flex-1 min-w-0 bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
                   aria-label="Nueva fecha"
                 />
-                <input
-                  type="text"
-                  value={reagHora}
-                  onChange={(e) => setReagHora(e.target.value)}
-                  placeholder="14:30"
-                  disabled={Boolean(ocupada)}
-                  className="w-20 bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
-                  aria-label="Nueva hora"
-                />
-                <button
-                  type="button"
-                  onClick={alReagendar}
-                  disabled={Boolean(ocupada)}
-                  className="btn btn-primary px-3 py-3 text-sm"
-                >
-                  {ocupada === "reagendar" ? (
-                    <Loader2 size={12} className="animate-spin" />
-                  ) : (
-                    "Reagendar"
-                  )}
-                </button>
+                <div className="flex flex-1 sm:flex-none gap-2">
+                  <input
+                    type="text"
+                    value={reagHora}
+                    onChange={(e) => setReagHora(e.target.value)}
+                    placeholder="14:30"
+                    disabled={Boolean(ocupada)}
+                    className="w-full sm:w-20 min-w-0 bg-surface border border-border-subtle rounded-xl py-2 px-3 text-base md:text-sm font-mono font-semibold text-text-primary focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-colors"
+                    aria-label="Nueva hora"
+                  />
+                  <button
+                    type="button"
+                    onClick={alReagendar}
+                    disabled={Boolean(ocupada)}
+                    className="btn btn-primary shrink-0 px-3 py-3 text-sm"
+                  >
+                    {ocupada === "reagendar" ? (
+                      <Loader2 size={12} className="animate-spin" />
+                    ) : (
+                      "Reagendar"
+                    )}
+                  </button>
+                </div>
               </div>
               <p className="text-[10px] text-slate-400">
                 Hora en formato HH:MM, según la jornada del profesional.

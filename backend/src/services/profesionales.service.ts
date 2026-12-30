@@ -228,10 +228,25 @@ export const profesionalesService = {
     const pwd =
       password || `OptiTurno#${Math.random().toString(36).slice(2, 8)}`;
 
+    // Normalizar y validar unicidad del correo ANTES de tocar Auth:
+    // 409 con mensaje claro para mostrarlo inline en el campo de correo.
+    const emailNormalizado = email.trim().toLowerCase();
+    const { data: existente } = await supabase
+      .from("usuarios")
+      .select("id")
+      .eq("email", emailNormalizado)
+      .maybeSingle();
+    if (existente) {
+      throw {
+        status: 409,
+        message: "El correo ya está registrado. Usá otro correo.",
+      };
+    }
+
     // 1. Crear la cuenta en Supabase Auth
     const { data: authData, error: authError } =
       await supabase.auth.admin.createUser({
-        email,
+        email: emailNormalizado,
         password: pwd,
         email_confirm: true,
         user_metadata: { nombre, telefono: telefono || null },
@@ -239,9 +254,9 @@ export const profesionalesService = {
 
     if (authError) {
       throw {
-        status: 400,
+        status: authError.message.includes("already registered") ? 409 : 400,
         message: authError.message.includes("already registered")
-          ? "Ya existe una cuenta con ese correo."
+          ? "El correo ya está registrado. Usá otro correo."
           : "No se pudo crear la cuenta del profesional.",
       };
     }
@@ -253,7 +268,7 @@ export const profesionalesService = {
       {
         id: usuarioId,
         nombre,
-        email,
+        email: emailNormalizado,
         telefono: telefono || null,
         rol,
         sucursal_id: (sucursal_ids && sucursal_ids[0]) || sucursalPrincipal, // sede principal
@@ -277,18 +292,28 @@ export const profesionalesService = {
         ? sucursal_ids
         : [sucursalPrincipal];
 
-    // Primero crear/actualizar el profesional (tabla profesionales)
+    // Primero crear el profesional (tabla profesionales).
+    // La especialidad elegida se persiste tal cual; solo si viene vacía
+    // se usa el valor por defecto "General".
+    const especialidadFinal = especialidad?.trim() || "General";
     const { data: prof, error: profErr } = await supabase
       .from("profesionales")
       .insert({
         usuario_id: usuarioId,
         sucursal_id: sucursalPrincipal,
-        especialidad: especialidad || "General",
+        especialidad: especialidadFinal,
       })
       .select()
       .single();
 
     if (profErr) {
+      // Rollback: eliminar el usuario de Auth huérfano para no dejar
+      // una cuenta sin perfil profesional.
+      await supabase.auth.admin.deleteUser(usuarioId).catch(() => {
+        console.warn(
+          `[rollback] No se pudo eliminar el usuario de Auth huérfano ${usuarioId}`,
+        );
+      });
       throw {
         status: 400,
         message: "No se pudo crear/actualizar el profesional.",
@@ -346,9 +371,9 @@ export const profesionalesService = {
 
     return {
       id: profesionalId,
-      especialidad: "General",
+      especialidad: especialidadFinal,
       sucursal_id: sucursalPrincipal,
-      usuarios: { nombre, email },
+      usuarios: { nombre, email: emailNormalizado },
     };
   },
 
@@ -497,7 +522,31 @@ export const profesionalesService = {
       throw { status: 404, message: "Profesional no encontrado." };
     }
 
-    // Eliminar el vínculo (cascada: turnos y horarios_laborales del profesional)
+    const usuarioId = profesional.usuario_id;
+
+    // ¿Tiene otra membresía profesional activa? (debe consultarse ANTES del
+    // borrado: profesional_sucursales tiene ON DELETE CASCADE sobre
+    // profesional_id y professional_sucursales no guarda usuario_id)
+    let tieneOtraMembresia = false;
+    if (usuarioId) {
+      const { data: otrosProfesionales } = await supabase
+        .from("profesionales")
+        .select("id")
+        .eq("usuario_id", usuarioId)
+        .neq("id", id);
+      const otrosIds = (otrosProfesionales ?? []).map((p) => p.id);
+      if (otrosIds.length > 0) {
+        const { count } = await supabase
+          .from("profesional_sucursales")
+          .select("profesional_id", { count: "exact", head: true })
+          .in("profesional_id", otrosIds)
+          .eq("activo", true);
+        tieneOtraMembresia = (count ?? 0) > 0;
+      }
+    }
+
+    // Eliminar el profesional (cascada: profesional_sucursales, turnos y
+    // horarios_laborales del profesional)
     const { error: deleteError } = await supabase
       .from("profesionales")
       .delete()
@@ -507,27 +556,23 @@ export const profesionalesService = {
       throw { status: 400, message: "No se pudo eliminar el profesional." };
     }
 
-    // Limpiar el perfil espejo 'usuarios' (mejor esfuerzo)
-    await supabase
-      .from("usuarios")
-      .delete()
-      .eq(
-        "id",
-        (
-          await supabase
-            .from("profesionales")
-            .select("usuario_id")
-            .eq("id", id)
-            .single()
-        ).data?.usuario_id,
-      )
-      .eq("rol", "empleado");
+    // Revocar el acceso de empleado: si no queda otra membresía activa,
+    // el usuario vuelve a 'cliente' y se limpia su sucursal_id. Así un
+    // ex-profesional no puede seguir operando con rol 'empleado'.
+    if (usuarioId && !tieneOtraMembresia) {
+      await supabase
+        .from("usuarios")
+        .update({ rol: "cliente", sucursal_id: null })
+        .eq("id", usuarioId)
+        .eq("rol", "empleado");
+    }
 
     await invalidar(
       CLAVES.profesionalesSucursal,
       CLAVES.dispSemanalGeneral,
       CLAVES.horariosGeneral,
       CLAVES.dispGeneral,
+      CLAVES.sucursalDeUsuarioGeneral,
     );
 
     return { id, eliminado: true };

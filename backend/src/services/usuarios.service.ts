@@ -45,10 +45,26 @@ export const usuariosService = {
         ? datos.rol
         : "cliente";
 
+    // Normalizar el correo (minúsculas/sin espacios) y verificar unicidad
+    // contra la tabla espejo ANTES de tocar Auth: 409 claro para el formulario.
+    const emailNormalizado = datos.email.trim().toLowerCase();
+    const { data: existente } = await supabase
+      .from("usuarios")
+      .select("id")
+      .eq("email", emailNormalizado)
+      .maybeSingle();
+    if (existente) {
+      throw {
+        status: 409,
+        message:
+          "El correo ya está registrado. Inicia sesión o recupera tu acceso.",
+      };
+    }
+
     // USAR EL MODULO ADMIN: Registra y confirma al usuario de un solo golpe automáticamente
     const { data: authData, error: authError } =
       await supabase.auth.admin.createUser({
-        email: datos.email,
+        email: emailNormalizado,
         password: datos.password,
         email_confirm: true, // <--- Esto lo activa de inmediato sin mandar correos
         user_metadata: {
@@ -90,7 +106,7 @@ export const usuariosService = {
         {
           id: userUUID,
           nombre: datos.nombre,
-          email: datos.email,
+          email: emailNormalizado,
           telefono: datos.telefono || null,
           rol,
           // El schema exige true: consentimiento RGPD registrado como provable.

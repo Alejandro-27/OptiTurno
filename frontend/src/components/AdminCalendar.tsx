@@ -390,7 +390,7 @@ export default function AdminCalendar() {
                             style={{ top, height: alto }}
                           >
                             <p
-                              className={`flex justify-between items-center text-[10px] font-bold uppercase tracking-wider truncate ${
+                              className={`text-[10px] font-bold uppercase leading-tight break-words ${
                                 b.color === "primary"
                                   ? "text-indigo-600 dark:text-indigo-400"
                                   : b.color === "secondary"
