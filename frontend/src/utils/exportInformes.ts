@@ -87,57 +87,97 @@ export const exportarXlsx = (
   XLSX.writeFile(libro, `${nombreBase(negocio, inicio, fin)}.xlsx`);
 };
 
-// Exporta PDF legible: encabezado del negocio + período, resumen y tabla paginada
+// Exporta PDF legible en A4 horizontal: encabezado del negocio + período,
+// resumen KPI compacto, tabla detallada que ocupa exactamente el ancho útil
+// y numeración "Página X de Y" al pie.
 export const exportarPdf = (
   informe: InformeKpiDTO,
   negocio: string,
   inicio: string,
   fin: string,
 ): void => {
-  const doc = new jsPDF();
-  const anchoUtil = doc.internal.pageSize.getWidth() - 28;
+  const doc = new jsPDF({
+    orientation: "landscape",
+    unit: "mm",
+    format: "a4",
+  });
+  const MARGEN = 14;
+  const anchoPagina = doc.internal.pageSize.getWidth(); // 297mm
+  const altoPagina = doc.internal.pageSize.getHeight();
+  const anchoUtil = anchoPagina - MARGEN * 2; // 269mm
 
   doc.setFontSize(16);
-  doc.text(`Informe KPI — ${negocio}`, 14, 18);
+  doc.text(`Informe KPI — ${negocio}`, MARGEN, 18);
   doc.setFontSize(10);
   doc.setTextColor(100);
   doc.text(
     `Período: ${inicio || "—"} a ${fin || "—"}  ·  Generado: ${new Date().toLocaleDateString("es-CO")}`,
-    14,
+    MARGEN,
     25,
   );
 
+  // Resumen KPI compacto (no se estira a todo el ancho; Valor a la derecha)
   autoTable(doc, {
     startY: 32,
     head: [["Indicador", "Valor"]],
     body: filasResumen(informe),
     theme: "striped",
     headStyles: { fillColor: [79, 70, 229] },
-    styles: { fontSize: 10 },
+    styles: { fontSize: 10, cellPadding: 2.5 },
+    tableWidth: 130,
+    columnStyles: {
+      0: { cellWidth: 88 },
+      1: { cellWidth: 42, halign: "right" },
+    },
+    margin: { left: MARGEN, right: MARGEN },
   });
 
   const finalY =
     (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable
       ?.finalY ?? 32;
 
+  // Columnas proporcionales que suman EXACTAMENTE el ancho útil (269mm):
+  // 22+28+57+26+30+56 = 219; Profesional absorbe el resto para no truncar.
+  const anchoFijas = 22 + 28 + 57 + 26 + 30 + 56;
   autoTable(doc, {
-    startY: finalY + 10,
+    startY: finalY + 8,
     head: [CABECERAS_DETALLE],
     body: filasDetalle(informe.turnos),
     theme: "grid",
     headStyles: { fillColor: [79, 70, 229] },
-    styles: { fontSize: 8, cellPadding: 2 },
-    columnStyles: {
-      0: { cellWidth: 20 },
-      1: { cellWidth: 24 },
-      2: { cellWidth: anchoUtil * 0.24 },
-      3: { cellWidth: 22 },
-      4: { cellWidth: 24 },
-      5: { cellWidth: anchoUtil * 0.22 },
-      6: { cellWidth: anchoUtil * 0.22 },
+    styles: {
+      fontSize: 8.5,
+      cellPadding: 2,
+      overflow: "linebreak",
+      valign: "middle",
     },
-    margin: { left: 14, right: 14 },
+    columnStyles: {
+      0: { cellWidth: 22 }, // Fecha
+      1: { cellWidth: 28, halign: "center" }, // Horario
+      2: { cellWidth: 57 }, // Servicio
+      3: { cellWidth: 26, halign: "right" }, // Precio
+      4: { cellWidth: 30, halign: "center" }, // Estado
+      5: { cellWidth: 56 }, // Cliente
+      6: { cellWidth: anchoUtil - anchoFijas }, // Profesional (resto exacto)
+    },
+    margin: { left: MARGEN, right: MARGEN },
   });
+
+  // Numeración de página al pie: "Página X de Y"
+  const totalPaginas = doc.getNumberOfPages();
+  for (let i = 1; i <= totalPaginas; i++) {
+    doc.setPage(i);
+    doc.setFontSize(8);
+    doc.setTextColor(120);
+    doc.text(
+      `Página ${i} de ${totalPaginas}`,
+      anchoPagina - MARGEN,
+      altoPagina - 8,
+      {
+        align: "right",
+      },
+    );
+  }
 
   doc.save(`${nombreBase(negocio, inicio, fin)}.pdf`);
 };
