@@ -7,6 +7,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
+  BarChart3,
   BookOpen,
   Building2,
   Calendar,
@@ -75,6 +76,12 @@ const ITEMS: ItemNav[] = [
     visible: () => true,
   },
   {
+    to: "/admin/informes",
+    etiqueta: "Informes",
+    icono: BarChart3,
+    visible: (empleado) => !empleado,
+  },
+  {
     to: "/admin/perfil",
     etiqueta: "Editar Comercio",
     icono: UserCheck,
@@ -112,6 +119,10 @@ const TABS: Record<string, { titulo: string; subtitulo: string }> = {
   "/admin/disponibilidad": {
     titulo: "Semanas Horarias Laborales",
     subtitulo: "Gestión de recursos y automatizaciones de OptiTurno",
+  },
+  "/admin/informes": {
+    titulo: "Informes y KPIs",
+    subtitulo: "Rendimiento de turnos, ventas y asistencias del comercio",
   },
   "/admin/perfil": {
     titulo: "Perfil Onboarding del Comercio",

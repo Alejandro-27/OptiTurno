@@ -11,6 +11,7 @@ import {
   Inbox,
   BookOpen,
   Users,
+  BarChart3,
 } from "lucide-react";
 import { useStore } from "../store";
 
@@ -38,6 +39,12 @@ const ACCESOS = [
   },
   { tab: "team", etiqueta: "Equipo", icono: Users, soloNoEmpleado: true },
   { tab: "availability", etiqueta: "Disponibilidad", icono: Clock },
+  {
+    tab: "reports",
+    etiqueta: "Informes",
+    icono: BarChart3,
+    soloNoEmpleado: true,
+  },
 ] as const;
 
 export default function AdminDashboard({

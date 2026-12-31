@@ -41,6 +41,11 @@ const MIGAS_POR_RUTA: Record<string, Miga[]> = {
     { etiqueta: "Panel", to: "/admin" },
     { etiqueta: "Disponibilidad" },
   ],
+  "/admin/informes": [
+    { etiqueta: "Inicio", to: "/" },
+    { etiqueta: "Panel", to: "/admin" },
+    { etiqueta: "Informes y KPIs" },
+  ],
   "/admin/perfil": [
     { etiqueta: "Inicio", to: "/" },
     { etiqueta: "Panel", to: "/admin" },

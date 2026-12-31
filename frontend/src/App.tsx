@@ -34,6 +34,7 @@ const AdminProfile = lazy(() => import("./components/AdminProfile"));
 const AdminTeam = lazy(() => import("./components/AdminTeam"));
 const AdminNegocios = lazy(() => import("./components/AdminNegocios"));
 const AdminUsuarios = lazy(() => import("./components/AdminUsuarios"));
+const AdminReports = lazy(() => import("./components/AdminReports"));
 const OnboardingWizard = lazy(() => import("./components/OnboardingWizard"));
 const SolicitarNegocioForm = lazy(
   () => import("./components/SolicitarNegocioForm"),
@@ -47,6 +48,7 @@ const RUTA_DE_TAB: Record<string, string> = {
   negocios: "/admin/negocios",
   availability: "/admin/disponibilidad",
   profile: "/admin/perfil",
+  reports: "/admin/informes",
 };
 
 function DashboardAdmin() {
@@ -256,6 +258,14 @@ export default function App() {
                 }
               />
               <Route path="disponibilidad" element={<AdminAvailability />} />
+              <Route
+                path="informes"
+                element={
+                  <SoloNoEmpleado>
+                    <AdminReports />
+                  </SoloNoEmpleado>
+                }
+              />
               <Route
                 path="perfil"
                 element={

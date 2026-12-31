@@ -13,6 +13,7 @@ import usuariosRoutes from "./routes/usuarios.routes";
 import { actividadRoutes } from "./routes/actividad.routes";
 import { disponibilidadRoutes } from "./routes/disponibilidad.routes";
 import { ausenciasRoutes } from "./routes/ausencias.routes";
+import { informesRoutes } from "./routes/informes.routes";
 import { recordatoriosRoutes } from "./routes/recordatorios.routes";
 import { onboardingRoutes } from "./routes/onboarding.routes";
 import { recordatoriosPlugin } from "./plugins/recordatorios";
@@ -76,6 +77,7 @@ const start = async () => {
       prefix: "/api/disponibilidad-semanal",
     }); // Disponibilidad semanal (panel admin)
     await fastify.register(ausenciasRoutes, { prefix: "/api/ausencias" }); // Ausencias de profesionales (panel empleado)
+    await fastify.register(informesRoutes, { prefix: "/api/informes" }); // Informes KPI (panel admin)
 
     // Recordatorios automáticos de WhatsApp (Evolution API): rutas + cron.
     await fastify.register(recordatoriosRoutes, {

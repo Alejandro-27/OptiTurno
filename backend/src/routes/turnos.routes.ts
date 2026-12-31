@@ -69,12 +69,14 @@ export const turnosRouter = async (fastify: FastifyInstance) => {
     reagendarTurnoHandler,
   );
 
+  // El empleado también puede cerrar turnos (solo los asignados a su
+  // perfil profesional; la propiedad se valida en el service).
   fastify.patch(
     "/:id/estado",
     {
       preHandler: [
         verificarAutenticacion,
-        permitirRoles(["superadmin", "admin_negocio"]),
+        permitirRoles(["superadmin", "admin_negocio", "empleado"]),
       ],
     },
     cambiarEstadoTurnoHandler,

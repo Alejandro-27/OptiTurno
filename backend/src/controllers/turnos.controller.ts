@@ -136,6 +136,7 @@ export const cambiarEstadoTurnoHandler = async (
     usuario.id,
     id,
     cuerpo.estado,
+    usuario.rol,
   );
   return reply.status(200).send({
     message: "Turno actualizado con éxito.",

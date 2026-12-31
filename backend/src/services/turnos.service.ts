@@ -1,5 +1,6 @@
 import { supabase } from "../config/database.js";
 import { resolverSucursalDeUsuarioService } from "./negocios.service.js";
+import { resolverProfesionalDeUsuarioService } from "./ausencias.service.js";
 import { CLAVES, invalidar, leerConCache } from "../config/cache.js";
 
 // Las mutaciones sobre turnos afectan: agenda admin, turnos de clientes,
@@ -612,12 +613,14 @@ export const cancelarTurnoAdminService = async (
   return actualizado;
 };
 
-// Cierra un turno desde el panel admin (completado / no_asistio).
-// Valida pertenencia a la sucursal del usuario logueado.
+// Cierra un turno desde el panel (completado / no_asistio).
+// Valida pertenencia a la sucursal del usuario logueado. Un empleado solo
+// puede cerrar turnos ASIGNADOS A ÉL (su propio profesional_id).
 export const cambiarEstadoTurnoAdminService = async (
   usuarioId: string,
   turnoId: string,
   estado: "completado" | "no_asistio",
+  rol: string,
 ) => {
   const sucursal = await resolverSucursalDeUsuarioService(usuarioId);
   if (!sucursal) {
@@ -660,6 +663,18 @@ export const cambiarEstadoTurnoAdminService = async (
       status: 403,
       message: "No puedes modificar turnos de otra sucursal.",
     };
+  }
+
+  // Empleado: además de la sede, el turno debe estar asignado a su propio
+  // perfil profesional (no puede cerrar turnos de colegas).
+  if (rol === "empleado") {
+    const propio = await resolverProfesionalDeUsuarioService(usuarioId);
+    if (!propio || propio.id !== turno.profesional_id) {
+      throw {
+        status: 403,
+        message: "Solo puedes gestionar los turnos asignados a ti.",
+      };
+    }
   }
 
   if (turno.estado === "cancelado") {
