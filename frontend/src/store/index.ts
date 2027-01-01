@@ -246,7 +246,8 @@ export async function iniciarApp(): Promise<void> {
   if (estado.listo) {
     return;
   }
-  setEstado((e) => ({ ...e, cargando: true, listo: false }));
+  // Un arranque nuevo empieza sin banner de error heredado.
+  setEstado((e) => ({ ...e, cargando: true, listo: false, error: null }));
 
   // Si no hay sesión de OptiTurno persistida pero sí una sesión de Supabase
   // (después de un redirect de Google OAuth), sincronizarla con el backend.
@@ -402,6 +403,8 @@ export async function refrescarDatosAdmin(): Promise<void> {
     sucursalesIds,
     sucursalActivaId,
     tieneNegocio,
+    // Reconfigurar el panel (login/registro de comercio) reinicia el banner.
+    error: null,
   }));
   hidratarDatos(sesion);
 }
@@ -411,7 +414,8 @@ export async function login(
   password: string,
 ): Promise<SesionDTO> {
   const sesion = await repositorios.auth.login(email, password);
-  setEstado((e) => ({ ...e, sesion }));
+  // error:null — el banner de la sesión anterior no debe sobrevivir al login
+  setEstado((e) => ({ ...e, sesion, error: null }));
   if (sesion.usuario.rol === "cliente") {
     hidratarDatos(sesion);
   } else {
@@ -424,7 +428,7 @@ export async function registrar(
   datos: RegistrarCuentaInput,
 ): Promise<SesionDTO> {
   const sesion = await repositorios.auth.registrar(datos);
-  setEstado((e) => ({ ...e, sesion }));
+  setEstado((e) => ({ ...e, sesion, error: null }));
   if (sesion.usuario.rol === "cliente") {
     hidratarDatos(sesion);
   } else {
@@ -439,7 +443,7 @@ export async function googleOAuth(): Promise<void> {
   // la sesión ya se configuró en el repo; leerla y setearla.
   const sesion = await repositorios.auth.recuperarSesion();
   if (sesion) {
-    setEstado((e) => ({ ...e, sesion }));
+    setEstado((e) => ({ ...e, sesion, error: null }));
     if (sesion.usuario.rol === "cliente") {
       hidratarDatos(sesion);
     } else {
@@ -629,15 +633,29 @@ export async function cancelarTurno(
   motivo?: string,
 ): Promise<void> {
   await repositorios.turnos.cancelarTurno(id, motivo);
+  // Patch optimista: diaria y semanal reflejan el estado al instante
+  // (ambas vistas leen este mismo s.turnos); el refresco confirma contra el
+  // backend y corrige cualquier diferencia.
+  setEstado((e) => ({
+    ...e,
+    turnos: e.turnos.map((t) =>
+      t.id === id ? { ...t, estado: "cancelado" as const } : t,
+    ),
+  }));
   await refrescarTurnos();
 }
 
-// El comercio cierra un turno (completado / no_asistio)
+// El comercio (o el empleado asignado al turno) cierra un turno
+// (completado / no_asistio)
 export async function actualizarEstadoTurno(
   id: string,
   estado: "completado" | "no_asistio",
 ): Promise<void> {
   await repositorios.turnos.cambiarEstadoTurno(id, estado);
+  setEstado((e) => ({
+    ...e,
+    turnos: e.turnos.map((t) => (t.id === id ? { ...t, estado } : t)),
+  }));
   await refrescarTurnos();
 }
 

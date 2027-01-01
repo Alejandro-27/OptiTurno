@@ -67,7 +67,13 @@ function duracionMin(b: BookingEvent): number {
 // Confirmado/pendiente conservan el estilo base (paleta por profesional).
 const ESTADO_TARJETA: Record<
   string,
-  { etiqueta: string; tarjeta: string; badge: string; titulo: string }
+  {
+    etiqueta: string;
+    tarjeta: string;
+    badge: string;
+    titulo: string;
+    acento: string;
+  }
 > = {
   completado: {
     etiqueta: "Completado",
@@ -76,6 +82,7 @@ const ESTADO_TARJETA: Record<
     badge:
       "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
     titulo: "text-emerald-600 dark:text-emerald-400",
+    acento: "border-l-emerald-500",
   },
   no_asistio: {
     etiqueta: "No asistió",
@@ -84,6 +91,7 @@ const ESTADO_TARJETA: Record<
     badge:
       "bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
     titulo: "text-amber-600 dark:text-amber-500",
+    acento: "border-l-amber-500",
   },
   cancelado: {
     etiqueta: "Cancelado",
@@ -91,7 +99,19 @@ const ESTADO_TARJETA: Record<
       "bg-red-50/90 dark:bg-red-500/15 border-red-500 text-red-950 dark:text-red-100 hover:bg-red-100/90 dark:hover:bg-red-500/25",
     badge: "bg-red-500/15 text-red-700 dark:bg-red-500/20 dark:text-red-300",
     titulo: "text-red-600 dark:text-red-400",
+    acento: "border-l-red-500",
   },
+};
+
+// Normaliza variantes de estado ("ausente" = no asistió) contra el mapa
+const estiloDeEstado = (
+  estado: string | undefined,
+): (typeof ESTADO_TARJETA)[string] | undefined => {
+  if (!estado) {
+    return undefined;
+  }
+  const clave = estado === "ausente" ? "no_asistio" : estado;
+  return ESTADO_TARJETA[clave];
 };
 
 function formatearMoneda(n: number): string {
@@ -413,13 +433,9 @@ export default function AdminCalendar() {
                             PIXELES_POR_HORA,
                           4,
                         );
-                        // Normaliza variantes ("ausente" = no asistió); el
-                        // color de estado manda sobre la paleta del profesional
-                        const estadoClave =
-                          b.estado === "ausente" ? "no_asistio" : b.estado;
-                        const estadoTarjeta = estadoClave
-                          ? ESTADO_TARJETA[estadoClave]
-                          : undefined;
+                        // El color de estado manda sobre la paleta del
+                        // profesional (misma normalización que la vista semanal)
+                        const estadoTarjeta = estiloDeEstado(b.estado);
                         const tarjeta =
                           estadoTarjeta?.tarjeta ??
                           (b.color === "primary"
@@ -524,23 +540,37 @@ export default function AdminCalendar() {
                     </div>
 
                     <div className="mt-3 space-y-2">
-                      {citas.slice(0, 3).map((b) => (
-                        <div
-                          key={b.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedBooking(b);
-                          }}
-                          className="p-2 rounded-lg text-left bg-white dark:bg-slate-900 border border-border-subtle dark:border-slate-800 shadow-sm text-[10px]"
-                        >
-                          <p className="font-bold text-indigo-600 dark:text-indigo-400 truncate">
-                            {b.clientName}
-                          </p>
-                          <p className="text-slate-500 dark:text-slate-400">
-                            {b.timeStart} - {b.timeEnd}
-                          </p>
-                        </div>
-                      ))}
+                      {citas.slice(0, 3).map((b) => {
+                        const estadoSem = estiloDeEstado(b.estado);
+                        return (
+                          <div
+                            key={b.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedBooking(b);
+                            }}
+                            className={`p-2 rounded-lg text-left bg-white dark:bg-slate-900 border border-border-subtle dark:border-slate-800 shadow-sm text-[10px] ${
+                              estadoSem ? `border-l-4 ${estadoSem.acento}` : ""
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-1.5 min-w-0">
+                              <p className="min-w-0 truncate font-bold text-indigo-600 dark:text-indigo-400">
+                                {b.clientName}
+                              </p>
+                              {estadoSem && (
+                                <span
+                                  className={`shrink-0 whitespace-nowrap rounded-full px-1 py-0.5 text-[8px] font-bold uppercase ${estadoSem.badge}`}
+                                >
+                                  {estadoSem.etiqueta}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-slate-500 dark:text-slate-400">
+                              {b.timeStart} - {b.timeEnd}
+                            </p>
+                          </div>
+                        );
+                      })}
                       {citas.length === 0 && (
                         <p className="text-center text-[10px] text-slate-300 dark:text-slate-600">
                           Sin turnos
