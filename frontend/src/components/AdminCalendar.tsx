@@ -63,6 +63,37 @@ function duracionMin(b: BookingEvent): number {
   return b.duracionMin || 30;
 }
 
+// Tarjetas con estado cerrado: el color manda sobre la paleta del profesional.
+// Confirmado/pendiente conservan el estilo base (paleta por profesional).
+const ESTADO_TARJETA: Record<
+  string,
+  { etiqueta: string; tarjeta: string; badge: string; titulo: string }
+> = {
+  completado: {
+    etiqueta: "Completado",
+    tarjeta:
+      "bg-emerald-50/90 dark:bg-emerald-500/15 border-emerald-500 text-emerald-950 dark:text-emerald-100 hover:bg-emerald-100/90 dark:hover:bg-emerald-500/25",
+    badge:
+      "bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
+    titulo: "text-emerald-600 dark:text-emerald-400",
+  },
+  no_asistio: {
+    etiqueta: "No asistió",
+    tarjeta:
+      "bg-amber-50/90 dark:bg-amber-500/15 border-amber-500 text-amber-950 dark:text-amber-100 hover:bg-amber-100/90 dark:hover:bg-amber-500/25",
+    badge:
+      "bg-amber-500/15 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
+    titulo: "text-amber-600 dark:text-amber-500",
+  },
+  cancelado: {
+    etiqueta: "Cancelado",
+    tarjeta:
+      "bg-red-50/90 dark:bg-red-500/15 border-red-500 text-red-950 dark:text-red-100 hover:bg-red-100/90 dark:hover:bg-red-500/25",
+    badge: "bg-red-500/15 text-red-700 dark:bg-red-500/20 dark:text-red-300",
+    titulo: "text-red-600 dark:text-red-400",
+  },
+};
+
 function formatearMoneda(n: number): string {
   return `$${n.toLocaleString("es-AR", { minimumFractionDigits: 2 })}`;
 }
@@ -382,41 +413,57 @@ export default function AdminCalendar() {
                             PIXELES_POR_HORA,
                           4,
                         );
+                        // Normaliza variantes ("ausente" = no asistió); el
+                        // color de estado manda sobre la paleta del profesional
+                        const estadoClave =
+                          b.estado === "ausente" ? "no_asistio" : b.estado;
+                        const estadoTarjeta = estadoClave
+                          ? ESTADO_TARJETA[estadoClave]
+                          : undefined;
+                        const tarjeta =
+                          estadoTarjeta?.tarjeta ??
+                          (b.color === "primary"
+                            ? "bg-indigo-50/90 dark:bg-indigo-600/15 border-indigo-500 text-indigo-950 dark:text-indigo-100 hover:bg-indigo-100/90 dark:hover:bg-indigo-600/25"
+                            : b.color === "secondary"
+                              ? "bg-emerald-50/90 dark:bg-emerald-500/15 border-emerald-500 text-emerald-950 dark:text-emerald-100 hover:bg-emerald-100/90 dark:hover:bg-emerald-500/25"
+                              : "bg-amber-50/90 dark:bg-amber-500/15 border-amber-500 text-amber-950 dark:text-amber-100 hover:bg-amber-100/90 dark:hover:bg-amber-500/25");
+                        const titulo =
+                          estadoTarjeta?.titulo ??
+                          (b.color === "primary"
+                            ? "text-indigo-600 dark:text-indigo-400"
+                            : b.color === "secondary"
+                              ? "text-emerald-600 dark:text-emerald-400"
+                              : "text-amber-600 dark:text-amber-500");
                         return (
                           <div
                             key={b.id}
                             onClick={() => setSelectedBooking(b)}
-                            className={`absolute left-1 right-1 z-10 min-w-0 overflow-hidden rounded-xl p-1.5 md:p-2 border-l-4 text-left transition-all hover:scale-[1.01] hover:z-20 cursor-pointer shadow-md dark:shadow-lg ${
-                              b.color === "primary"
-                                ? "bg-indigo-50/90 dark:bg-indigo-600/15 border-indigo-500 text-indigo-950 dark:text-indigo-100 hover:bg-indigo-100/90 dark:hover:bg-indigo-600/25"
-                                : b.color === "secondary"
-                                  ? "bg-emerald-50/90 dark:bg-emerald-500/15 border-emerald-500 text-emerald-950 dark:text-emerald-100 hover:bg-emerald-100/90 dark:hover:bg-emerald-500/25"
-                                  : "bg-amber-50/90 dark:bg-amber-500/15 border-amber-500 text-amber-950 dark:text-amber-100 hover:bg-amber-100/90 dark:hover:bg-amber-500/25"
-                            }`}
+                            className={`absolute left-1 right-1 z-10 min-w-0 overflow-hidden rounded-xl p-1.5 md:p-2 border-l-4 text-left transition-all hover:scale-[1.01] hover:z-20 cursor-pointer shadow-md dark:shadow-lg ${tarjeta}`}
                             style={{ top, height: alto }}
                           >
-                            <p
-                              className={`text-[10px] font-bold uppercase leading-tight break-words ${
-                                b.color === "primary"
-                                  ? "text-indigo-600 dark:text-indigo-400"
-                                  : b.color === "secondary"
-                                    ? "text-emerald-600 dark:text-emerald-400"
-                                    : "text-amber-600 dark:text-amber-500"
-                              }`}
-                            >
-                              {b.serviceName}
-                            </p>
+                            {/* Header flexible: servicio + badge de estado en
+                                la esquina superior derecha (no se superpone
+                                ni rompe tarjetas estrechas) */}
+                            <div className="flex items-start justify-between gap-1.5 min-w-0">
+                              <p
+                                className={`min-w-0 truncate text-[10px] font-bold uppercase leading-tight ${titulo}`}
+                              >
+                                {b.serviceName}
+                              </p>
+                              {estadoTarjeta && (
+                                <span
+                                  className={`shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide ${estadoTarjeta.badge}`}
+                                >
+                                  {estadoTarjeta.etiqueta}
+                                </span>
+                              )}
+                            </div>
                             <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
                               {b.clientName}
                             </p>
                             <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate">
                               {b.timeStart} - {b.timeEnd}
                             </p>
-                            {b.estado === "cancelado" && (
-                              <p className="text-[10px] font-bold text-red-500 dark:text-red-400 uppercase tracking-wide">
-                                Cancelado
-                              </p>
-                            )}
                           </div>
                         );
                       })}
